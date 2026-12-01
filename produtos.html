@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Catálogo | Hágil Terapêutica</title>
-<meta name="description" content="Catálogo de medicamentos homeopáticos veterinários Hágil por espécie, fase e necessidade (estudo de UI/UX).">
+<meta name="description" content="Catálogo completo de medicamentos homeopáticos veterinários Hágil — 38 soluções únicas para 9 espécies.">
 <link rel="icon" type="image/png" href="img/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -24,10 +24,11 @@
     <button class="menu-toggle" aria-expanded="false" aria-controls="menu-principal">Menu</button>
     <nav class="site-nav" id="menu-principal" aria-label="Navegação principal">
       <a href="index.html#especies">Espécies</a>
+      <a href="index.html#campanhas">Campanhas</a>
       <a href="index.html#empresa">Empresa</a>
       <a href="index.html#ciencia">Ciência</a>
       <a href="index.html#conteudo">Conteúdo</a>
-      <a href="index.html#distribuidores">Distribuidores</a>
+      <a href="index.html#distribuidores" data-abrir-distribuidores>Distribuidores</a>
       <a class="btn btn--luz ativo" href="produtos.html" aria-current="page">Produtos</a>
     </nav>
   </div>
@@ -42,14 +43,6 @@
     </picture>
     <div class="catalogo-hero__veu" aria-hidden="true"></div>
 
-    <!-- A prateleira sobre a qual o catálogo abre. Espaço negativo
-         deliberado vira acervo: as embalagens aparecem antes de
-         qualquer filtro, cortadas pela borda inferior da seção. -->
-    <!-- A prateleira sobre a qual o catálogo abre. Três embalagens
-         bastam: o espaço negativo vira acervo entrevisto sem virar
-         grade. A profundidade é óptica — escala, oclusão e foco.
-         Nenhuma delas é alterada em cor: a regra do sistema é que o
-         packshot nunca recebe grading. -->
     <div class="catalogo-hero__prateleira" aria-hidden="true">
       <img src="assets/images/produtos/otimizados/Hagil_Bovinos_Bovinos de Corte_Reprodução Gold.webp" alt="" width="845" height="1100" loading="lazy" decoding="async">
       <img src="assets/images/produtos/otimizados/Hagil_Bovinos_Bovinos 1ª Fase_Máximo Baby H1000.webp" alt="" width="845" height="1100" loading="lazy" decoding="async">
@@ -57,30 +50,44 @@
     </div>
 
     <div class="container catalogo-hero__inner">
-      <p class="eyebrow" data-entrada style="--i:1">Catálogo · uso veterinário</p>
+      <p class="eyebrow" data-entrada style="--i:1"><span class="gota" aria-hidden="true"></span>Catálogo oficial · uso veterinário</p>
       <h1 id="catalogo-titulo" data-entrada style="--i:2">Soluções veterinárias para cada fase do ciclo.</h1>
-      <p class="catalogo-hero__lead" data-entrada style="--i:3">Medicamentos homeopáticos veterinários para nove espécies, formulados para desempenho e equilíbrio livre de resíduos.</p>
+      <p class="catalogo-hero__lead" data-entrada style="--i:3">38 medicamentos homeopáticos únicos para nove espécies — da pecuária de produção à linha Pet, livres de resíduos e com carência zero.</p>
     </div>
 
     <div class="container catalogo-hero__base" data-entrada style="--i:4">
       <dl class="catalogo-hero__numeros">
-        <div><dt>Produtos</dt><dd>38</dd></div>
+        <div><dt>Produtos únicos</dt><dd>38</dd></div>
         <div><dt>Espécies</dt><dd>9</dd></div>
+        <div><dt>Distribuidores</dt><dd>72</dd></div>
         <div><dt>Registro</dt><dd>MAPA</dd></div>
       </dl>
     </div>
   </section>
 
-  <!-- ===== Busca e filtros ===== -->
+  <!-- ===== Busca e filtros (sticky abaixo do header) ===== -->
   <div class="filtros" id="filtros">
     <div class="container">
+      <div class="filtros__topo-linha">
+        <div class="filtros__segmento-macro" id="filtros-linhas" role="group" aria-label="Filtrar por linha">
+          <button type="button" class="filtro-macro ativo" data-linha="todos" aria-pressed="true">Todos <span>38</span></button>
+          <button type="button" class="filtro-macro" data-linha="grandes" aria-pressed="false">Grandes animais <span>20</span></button>
+          <button type="button" class="filtro-macro" data-linha="pet" aria-pressed="false">Linha Pet <span>20</span></button>
+        </div>
+
+        <button type="button" class="btn btn--fantasma btn--pequeno filtros__dist-btn" data-abrir-distribuidores>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10Z"/><circle cx="12" cy="11" r="2.2"/></svg>
+          Encontrar distribuidor
+        </button>
+      </div>
+
       <div class="filtros__busca-linha">
         <div class="busca">
           <svg class="busca__icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="11" cy="11" r="8"></circle>
             <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
           </svg>
-          <input type="search" id="catalogo-busca" class="busca__campo" placeholder="Buscar produto — Dynamis, Curae, Máximo…" aria-label="Buscar produto no catálogo" autocomplete="off" spellcheck="false">
+          <input type="search" id="catalogo-busca" class="busca__campo" placeholder="Buscar produto, família ou espécie — Dynamis, Curae, Máximo, Dhermus…" aria-label="Buscar produto no catálogo" autocomplete="off" spellcheck="false">
           <button type="button" id="catalogo-busca-limpar" class="busca__limpar" aria-label="Limpar busca" hidden>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"></path></svg>
           </button>
@@ -94,15 +101,33 @@
     </div>
   </div>
 
-  <!-- ===== Grade ===== -->
+  <!-- ===== Vitrine de Destaques (visível no estado inicial sem filtro) ===== -->
+  <section class="catalogo-vitrine grao" id="catalogo-vitrine" aria-labelledby="vitrine-titulo">
+    <div class="container">
+      <div class="catalogo-vitrine__head">
+        <div>
+          <p class="eyebrow"><span class="gota" aria-hidden="true"></span>Destaques do portfólio</p>
+          <h2 id="vitrine-titulo">Principais soluções em campo e Linha Pet</h2>
+        </div>
+        <p class="catalogo-vitrine__apoio">Acesso rápido aos produtos de destaque antes da grade alfabética completa.</p>
+      </div>
+      <ul class="catalogo-vitrine__grid" id="catalogo-vitrine-grid"></ul>
+    </div>
+  </section>
+
+  <!-- ===== Grade completa ===== -->
   <section class="catalogo">
     <div class="container">
+      <div class="catalogo__grade-head">
+        <h2 id="catalogo-grade-titulo">Todos os produtos</h2>
+        <span class="catalogo__grade-sub" id="catalogo-grade-sub">Ordem alfabética · dados estruturados oficiais</span>
+      </div>
       <ul class="catalogo__grid" id="catalogo-grid"></ul>
       <p class="catalogo__vazio" id="catalogo-vazio" hidden></p>
       <div class="catalogo__sentinela" id="catalogo-sentinela" aria-hidden="true">
         <button type="button" class="btn btn--fantasma" id="catalogo-mais">Carregar mais produtos</button>
       </div>
-      <p class="catalogo__nota">Uso veterinário. Indicações, modo de uso e informações técnicas seguem o material oficial da Hágil — consulte o distribuidor ou o responsável técnico da sua região.</p>
+      <p class="catalogo__nota">Uso veterinário. Indicações, composição, modo de uso e registro MAPA seguem a bula oficial da Hágil Terapêutica — consulte o distribuidor ou o responsável técnico da sua região.</p>
     </div>
   </section>
 
@@ -119,7 +144,7 @@
         <h3>Contato</h3>
         <ul>
           <li><a href="tel:+553335211928">(33) 3521-1928</a></li>
-          <li><a href="tel:+5533999709559">(33) 99970-9559</a></li>
+          <li><a href="https://wa.me/5533999709559" target="_blank" rel="noopener">(33) 99970-9559 · WhatsApp</a></li>
           <li><a href="mailto:contato@hagil.com.br">contato@hagil.com.br</a></li>
           <li>Rua Alzira Lopes de Souza, 98<br>Ipiranga · Teófilo Otoni/MG</li>
         </ul>
@@ -138,7 +163,7 @@
           <li><a href="index.html">Home</a></li>
           <li><a href="produtos.html">Produtos</a></li>
           <li><a href="index.html#empresa">Empresa</a></li>
-          <li><a href="index.html#distribuidores">Distribuidores</a></li>
+          <li><a href="index.html#distribuidores" data-abrir-distribuidores>Distribuidores</a></li>
           <li><a href="https://www.instagram.com/hagilterapeutica/" target="_blank" rel="noopener">Instagram</a></li>
           <li><a href="https://www.youtube.com/user/hagilterapeutica" target="_blank" rel="noopener">YouTube</a></li>
         </ul>
@@ -151,6 +176,7 @@
   </div>
 </footer>
 
+<script src="js/distribuidores.js"></script>
 <script src="js/main.js"></script>
 <script src="js/catalogo.js"></script>
 <script src="js/produtos.js"></script>

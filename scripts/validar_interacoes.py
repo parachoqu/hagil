@@ -267,6 +267,105 @@ async def foco(cdp, amb):
     checa("anel de foco visível em todos os controles", not e, str(e))
 
 
+async def v3_novos_fluxos(cdp, amb):
+    print("\n--- fluxos V3 (2.5D, editorial, mapa 27 UFs, produto e dock) ---")
+    await cdp.ir(amb.url("index.html"))
+    await cdp.assentar()
+
+    # 1. Contagens sincronizadas Home x Catálogo (18 Bovinos, 8 Aves) + zero links #conteudo
+    home_check = await cdp.js("""
+        (() => ({
+            motor: document.querySelector('[data-carrossel-raiz]')?.dataset.motor,
+            bov: document.querySelector('.especie[data-especie="bovinos"] [data-especie-num]')?.textContent,
+            aves: document.querySelector('.especie[data-especie="aves"] [data-especie-num]')?.textContent,
+            mortos: document.querySelectorAll('#conteudo a[href="#conteudo"]').length,
+            ufs: document.querySelectorAll('#mapa-brasil .uf-path').length,
+            clusters: document.querySelectorAll('#mapa-brasil .uf-cluster').length,
+            autoplayBtn: Boolean(document.querySelector('[data-carrossel-autoplay]'))
+        }))()
+    """)
+    checa("motor 2.5D ativo", home_check["motor"] == "25d", str(home_check["motor"]))
+    checa("contagem Bovinos unificada em 18", home_check["bov"] == "18", str(home_check["bov"]))
+    checa("contagem Aves unificada em 8", home_check["aves"] == "8", str(home_check["aves"]))
+    checa("zero links #conteudo mortos", home_check["mortos"] == 0, str(home_check["mortos"]))
+    checa("mapa renderiza as 27 UFs", home_check["ufs"] == 27, str(home_check["ufs"]))
+    checa("mapa renderiza clusters por UF", home_check["clusters"] >= 15, str(home_check["clusters"]))
+    checa("controle de autoplay pausável presente", home_check["autoplayBtn"] is True)
+
+    # 2. Central Editorial: trocar aba + abrir modal leitor
+    await cdp.js("document.querySelector('[data-editorial-tipo=\"artigo\"]').click()")
+    await asyncio.sleep(0.3)
+    await cdp.js("document.querySelector('[data-editorial-id=\"artigo-glandula-mamaria\"]').click()")
+    await asyncio.sleep(0.4)
+    ed = await cdp.js("""
+        (() => ({
+            aberto: document.getElementById('modal-editorial').open,
+            titulo: document.getElementById('editorial-modal-titulo').textContent,
+            prods: document.querySelectorAll('.editorial-prod-chip').length
+        }))()
+    """)
+    checa("modal editorial abre artigo completo", ed["aberto"] and "glândula mamária" in ed["titulo"].lower(), ed["titulo"])
+    checa("artigo exibe produtos Hágil relacionados", ed["prods"] >= 2, str(ed["prods"]))
+    await cdp.js("document.getElementById('fechar-modal-editorial').click()")
+    await asyncio.sleep(0.3)
+
+    # 3. Clique em cluster UF (MG) abre modal pré-filtrado em MG
+    await cdp.js("document.querySelector('#mapa-brasil .uf-cluster[data-uf=\"MG\"]').dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }))")
+    await asyncio.sleep(0.5)
+    mg = await cdp.js("""
+        (() => ({
+            aberto: document.getElementById('modal-distribuidores').open,
+            contagem: document.getElementById('dist-contagem').textContent,
+            cards: document.querySelectorAll('.dist-card').length
+        }))()
+    """)
+    checa("clique no cluster MG filtra diretório por UF", mg["aberto"] and "UF: MG" in mg["contagem"] and mg["cards"] > 0, mg["contagem"])
+    await cdp.js("document.getElementById('fechar-modal-distribuidores').click()")
+    await asyncio.sleep(0.3)
+
+    # 4. Catálogo: Vitrine oculta ao filtrar e Caprinos não vaza fases de Aves/Bovinos
+    await cdp.ir(amb.url("produtos.html"))
+    await cdp.assentar()
+    vit_ini = await cdp.js("!document.getElementById('catalogo-vitrine').hidden && document.querySelectorAll('.vitrine-card').length === 5")
+    checa("vitrine de 5 destaques visível inicialmente", vit_ini is True)
+    await cdp.js("document.querySelector('#filtros-especies button[data-especie=\"caprinos\"]').click()")
+    await asyncio.sleep(0.4)
+    cap = await cdp.js("""
+        (() => ({
+            vitOculta: document.getElementById('catalogo-vitrine').hidden,
+            fasesOcultas: document.getElementById('filtros-segmentos').hidden
+        }))()
+    """)
+    checa("vitrine oculta quando filtro está ativo", cap["vitOculta"] is True)
+    checa("Caprinos não vaza fases de Bovinos/Aves", cap["fasesOcultas"] is True)
+
+    # Modal global funciona no catálogo
+    await cdp.js("document.querySelector('.filtros__dist-btn').click()")
+    await asyncio.sleep(0.4)
+    cat_modal = await cdp.js("document.getElementById('modal-distribuidores')?.open === true")
+    checa("modal global de distribuidores abre em produtos.html", cat_modal is True)
+    await cdp.js("document.getElementById('fechar-modal-distribuidores').click()")
+
+    # 5. Página de Produto: zero .pendente, pré-filtro automático Pet em Dhermus + dock contextual
+    await cdp.ir(amb.url("produto.html?id=dhermus"))
+    await cdp.assentar()
+    await cdp.js("document.getElementById('atendimento-dock-btn').click()")
+    await asyncio.sleep(0.3)
+    prod = await cdp.js("""
+        (() => ({
+            pendentes: document.querySelectorAll('.pendente').length,
+            petAtivo: document.querySelector('[data-prod-linha="pet"]')?.getAttribute('aria-pressed'),
+            distCards: document.querySelectorAll('.prod-dist-card').length,
+            waHref: decodeURIComponent(document.getElementById('atendimento-dock-wa')?.href || ''),
+            relThumbs: document.querySelectorAll('.produto-familia__thumb img').length
+        }))()
+    """)
+    checa("produto.html sem alertas .pendente", prod["pendentes"] == 0, str(prod["pendentes"]))
+    checa("Dhermus pré-seleciona distribuidores Linha Pet", prod["petAtivo"] == "true" and prod["distCards"] > 0, str(prod))
+    checa("dock WhatsApp contextualiza o nome do produto", "Dhermus" in prod["waHref"], prod["waHref"][-40:])
+    checa("relacionados exibem miniaturas dos packshots", prod["relThumbs"] >= 4, str(prod["relThumbs"]))
+
+
 async def main():
     async with Ambiente() as amb:
         cdp = amb.cdp
@@ -274,6 +373,7 @@ async def main():
         await carrossel(cdp, amb)
         await modal(cdp, amb)
         await catalogo(cdp, amb)
+        await v3_novos_fluxos(cdp, amb)
         await foco(cdp, amb)
         await sem_js(cdp, amb)
 

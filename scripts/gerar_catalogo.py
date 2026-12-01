@@ -138,6 +138,7 @@ def main() -> None:
                 "especies": [especie] if especie else [],
                 "categorias": [especie] if especie else [],
                 "segmentos": [segmento] if segmento else [],
+                "segmentosPorEspecie": ({especie: [segmento]} if (especie and segmento) else {}),
                 "beneficio": p.get("beneficio", ""),
                 "indicacoesTecnicas": p.get("indicacoesTecnicas", ""),
                 "composicao": p.get("composicao", ""),
@@ -153,6 +154,10 @@ def main() -> None:
                 item["categorias"].append(especie)
             if segmento and segmento not in item["segmentos"]:
                 item["segmentos"].append(segmento)
+            if especie and segmento:
+                lista_esp = item["segmentosPorEspecie"].setdefault(especie, [])
+                if segmento not in lista_esp:
+                    lista_esp.append(segmento)
             # Prioriza imagem e tema de espécies de maior destaque
             if prio > item["_prio"]:
                 item["foto"] = p.get("foto", "")
@@ -170,6 +175,11 @@ def main() -> None:
 
     for p in produtos_finais:
         del p["_prio"]
+        p["atendePet"] = "pet" in p["especies"]
+        p["atendeGrandes"] = any(e != "pet" for e in p["especies"])
+        p["linhaPrincipal"] = "grandes" if p["atendeGrandes"] else "pet"
+        for k_esp in p["segmentosPorEspecie"]:
+            p["segmentosPorEspecie"][k_esp].sort()
         esp_nomes = [ESP_ROTULOS.get(e, e.title()) for e in p["especies"]]
         if len(esp_nomes) == 1:
             p["categoriaRotulo"] = esp_nomes[0]

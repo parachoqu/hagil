@@ -26,12 +26,16 @@ window.HAGIL_CATALOGO = {
       "pet"
     ],
     "segmentos": [],
+    "segmentosPorEspecie": {},
     "beneficio": "",
     "indicacoesTecnicas": "",
     "composicao": "",
     "modoUso": "",
     "registroMapa": "",
     "conteudoPendente": true,
+    "atendePet": true,
+    "atendeGrandes": false,
+    "linhaPrincipal": "pet",
     "categoriaRotulo": "Pet",
     "busca": "actio actio pet "
   },
@@ -56,12 +60,16 @@ window.HAGIL_CATALOGO = {
       "pet"
     ],
     "segmentos": [],
+    "segmentosPorEspecie": {},
     "beneficio": "",
     "indicacoesTecnicas": "",
     "composicao": "",
     "modoUso": "",
     "registroMapa": "",
     "conteudoPendente": true,
+    "atendePet": true,
+    "atendeGrandes": false,
+    "linhaPrincipal": "pet",
     "categoriaRotulo": "Pet",
     "busca": "actio creme para pentear actio creme para pentear pet "
   },
@@ -86,12 +94,16 @@ window.HAGIL_CATALOGO = {
       "pet"
     ],
     "segmentos": [],
+    "segmentosPorEspecie": {},
     "beneficio": "",
     "indicacoesTecnicas": "",
     "composicao": "",
     "modoUso": "",
     "registroMapa": "",
     "conteudoPendente": true,
+    "atendePet": true,
+    "atendeGrandes": false,
+    "linhaPrincipal": "pet",
     "categoriaRotulo": "Pet",
     "busca": "actio shampoo actio shampoo pet "
   },
@@ -132,12 +144,22 @@ window.HAGIL_CATALOGO = {
       "Bovinos de Corte",
       "Bovinos de Leite"
     ],
+    "segmentosPorEspecie": {
+      "bovinos": [
+        "Bovinos 1ª Fase",
+        "Bovinos de Corte",
+        "Bovinos de Leite"
+      ]
+    },
     "beneficio": "",
     "indicacoesTecnicas": "",
     "composicao": "",
     "modoUso": "",
     "registroMapa": "",
     "conteudoPendente": true,
+    "atendePet": true,
+    "atendeGrandes": true,
+    "linhaPrincipal": "grandes",
     "categoriaRotulo": "Multiespécie (7 espécies)",
     "busca": "aliviatto aliviatto bovinos bubalinos caprinos equinos ovinos pet suinos bovinos 1ª fase bovinos de corte bovinos de leite"
   },
@@ -162,12 +184,16 @@ window.HAGIL_CATALOGO = {
       "pet"
     ],
     "segmentos": [],
+    "segmentosPorEspecie": {},
     "beneficio": "",
     "indicacoesTecnicas": "",
     "composicao": "",
     "modoUso": "",
     "registroMapa": "",
     "conteudoPendente": true,
+    "atendePet": true,
+    "atendeGrandes": false,
+    "linhaPrincipal": "pet",
     "categoriaRotulo": "Pet",
     "busca": "andhir andhir pet "
   },
@@ -192,12 +218,16 @@ window.HAGIL_CATALOGO = {
       "pet"
     ],
     "segmentos": [],
+    "segmentosPorEspecie": {},
     "beneficio": "",
     "indicacoesTecnicas": "",
     "composicao": "",
     "modoUso": "",
     "registroMapa": "",
     "conteudoPendente": true,
+    "atendePet": true,
+    "atendeGrandes": false,
+    "linhaPrincipal": "pet",
     "categoriaRotulo": "Pet",
     "busca": "arlevh arlevh pet "
   },
@@ -222,12 +252,16 @@ window.HAGIL_CATALOGO = {
       "pet"
     ],
     "segmentos": [],
+    "segmentosPorEspecie": {},
     "beneficio": "",
     "indicacoesTecnicas": "",
     "composicao": "",
     "modoUso": "",
     "registroMapa": "",
     "conteudoPendente": true,
+    "atendePet": true,
+    "atendeGrandes": false,
+    "linhaPrincipal": "pet",
     "categoriaRotulo": "Pet",
     "busca": "avivar pet avivar pet "
   },
@@ -252,12 +286,16 @@ window.HAGIL_CATALOGO = {
       "pet"
     ],
     "segmentos": [],
+    "segmentosPorEspecie": {},
     "beneficio": "",
     "indicacoesTecnicas": "",
     "composicao": "",
     "modoUso": "",
     "registroMapa": "",
     "conteudoPendente": true,
+    "atendePet": true,
+    "atendeGrandes": false,
+    "linhaPrincipal": "pet",
     "categoriaRotulo": "Pet",
     "busca": "billifort billifort pet "
   },
@@ -298,12 +336,24 @@ window.HAGIL_CATALOGO = {
       "Bovinos de Corte",
       "Bovinos de Leite"
     ],
+    "segmentosPorEspecie": {
+      "aves": [
+        "Aves de Postura"
+      ],
+      "bovinos": [
+        "Bovinos de Corte",
+        "Bovinos de Leite"
+      ]
+    },
     "beneficio": "",
     "indicacoesTecnicas": "",
     "composicao": "",
     "modoUso": "",
     "registroMapa": "",
     "conteudoPendente": true,
+    "atendePet": false,
+    "atendeGrandes": true,
+    "linhaPrincipal": "grandes",
     "categoriaRotulo": "Multiespécie (7 espécies)",
     "busca": "ciclantur h1000 ciclantur aves bovinos bubalinos caprinos equinos ovinos suinos aves de postura bovinos de corte bovinos de leite"
   },
@@ -347,12 +397,25 @@ window.HAGIL_CATALOGO = {
       "Bovinos 1ª Fase",
       "Bovinos de Corte"
     ],
+    "segmentosPorEspecie": {
+      "aves": [
+        "Aves de Corte",
+        "Aves de Postura"
+      ],
+      "bovinos": [
+        "Bovinos 1ª Fase",
+        "Bovinos de Corte"
+      ]
+    },
     "beneficio": "",
     "indicacoesTecnicas": "",
     "composicao": "",
     "modoUso": "",
     "registroMapa": "",
     "conteudoPendente": true,
+    "atendePet": false,
+    "atendeGrandes": true,
+    "linhaPrincipal": "grandes",
     "categoriaRotulo": "Multiespécie (8 espécies)",
     "busca": "curae hc1000 curae aves bovinos bubalinos caprinos equinos ovinos peixes suinos aves de corte aves de postura bovinos 1ª fase bovinos de corte"
   },
@@ -377,12 +440,16 @@ window.HAGIL_CATALOGO = {
       "pet"
     ],
     "segmentos": [],
+    "segmentosPorEspecie": {},
     "beneficio": "",
     "indicacoesTecnicas": "",
     "composicao": "",
     "modoUso": "",
     "registroMapa": "",
     "conteudoPendente": true,
+    "atendePet": true,
+    "atendeGrandes": false,
+    "linhaPrincipal": "pet",
     "categoriaRotulo": "Pet",
     "busca": "curae pet curae pet "
   },
@@ -407,12 +474,16 @@ window.HAGIL_CATALOGO = {
       "pet"
     ],
     "segmentos": [],
+    "segmentosPorEspecie": {},
     "beneficio": "",
     "indicacoesTecnicas": "",
     "composicao": "",
     "modoUso": "",
     "registroMapa": "",
     "conteudoPendente": true,
+    "atendePet": true,
+    "atendeGrandes": false,
+    "linhaPrincipal": "pet",
     "categoriaRotulo": "Pet",
     "busca": "dhermus dhermus pet "
   },
@@ -437,12 +508,16 @@ window.HAGIL_CATALOGO = {
       "pet"
     ],
     "segmentos": [],
+    "segmentosPorEspecie": {},
     "beneficio": "",
     "indicacoesTecnicas": "",
     "composicao": "",
     "modoUso": "",
     "registroMapa": "",
     "conteudoPendente": true,
+    "atendePet": true,
+    "atendeGrandes": false,
+    "linhaPrincipal": "pet",
     "categoriaRotulo": "Pet",
     "busca": "dhermus creme dhermus creme pet "
   },
@@ -467,12 +542,16 @@ window.HAGIL_CATALOGO = {
       "pet"
     ],
     "segmentos": [],
+    "segmentosPorEspecie": {},
     "beneficio": "",
     "indicacoesTecnicas": "",
     "composicao": "",
     "modoUso": "",
     "registroMapa": "",
     "conteudoPendente": true,
+    "atendePet": true,
+    "atendeGrandes": false,
+    "linhaPrincipal": "pet",
     "categoriaRotulo": "Pet",
     "busca": "durin durin pet "
   },
@@ -517,12 +596,26 @@ window.HAGIL_CATALOGO = {
       "Bovinos de Corte",
       "Bovinos de Leite"
     ],
+    "segmentosPorEspecie": {
+      "aves": [
+        "Aves de Corte",
+        "Aves de Postura"
+      ],
+      "bovinos": [
+        "Bovinos 1ª Fase",
+        "Bovinos de Corte",
+        "Bovinos de Leite"
+      ]
+    },
     "beneficio": "",
     "indicacoesTecnicas": "",
     "composicao": "",
     "modoUso": "",
     "registroMapa": "",
     "conteudoPendente": true,
+    "atendePet": false,
+    "atendeGrandes": true,
+    "linhaPrincipal": "grandes",
     "categoriaRotulo": "Multiespécie (8 espécies)",
     "busca": "dynamis mh1000 dynamis aves bovinos bubalinos caprinos equinos ovinos peixes suinos aves de corte aves de postura bovinos 1ª fase bovinos de corte bovinos de leite"
   },
@@ -547,12 +640,16 @@ window.HAGIL_CATALOGO = {
       "pet"
     ],
     "segmentos": [],
+    "segmentosPorEspecie": {},
     "beneficio": "",
     "indicacoesTecnicas": "",
     "composicao": "",
     "modoUso": "",
     "registroMapa": "",
     "conteudoPendente": true,
+    "atendePet": true,
+    "atendeGrandes": false,
+    "linhaPrincipal": "pet",
     "categoriaRotulo": "Pet",
     "busca": "dynamis pet dynamis pet "
   },
@@ -589,12 +686,22 @@ window.HAGIL_CATALOGO = {
       "Bovinos de Corte",
       "Bovinos de Leite"
     ],
+    "segmentosPorEspecie": {
+      "bovinos": [
+        "Bovinos 1ª Fase",
+        "Bovinos de Corte",
+        "Bovinos de Leite"
+      ]
+    },
     "beneficio": "",
     "indicacoesTecnicas": "",
     "composicao": "",
     "modoUso": "",
     "registroMapa": "",
     "conteudoPendente": true,
+    "atendePet": true,
+    "atendeGrandes": true,
+    "linhaPrincipal": "grandes",
     "categoriaRotulo": "Multiespécie (5 espécies)",
     "busca": "ecthon hb1000 ecthon bovinos bubalinos caprinos equinos pet bovinos 1ª fase bovinos de corte bovinos de leite"
   },
@@ -631,12 +738,22 @@ window.HAGIL_CATALOGO = {
       "Bovinos de Corte",
       "Bovinos de Leite"
     ],
+    "segmentosPorEspecie": {
+      "bovinos": [
+        "Bovinos 1ª Fase",
+        "Bovinos de Corte",
+        "Bovinos de Leite"
+      ]
+    },
     "beneficio": "",
     "indicacoesTecnicas": "",
     "composicao": "",
     "modoUso": "",
     "registroMapa": "",
     "conteudoPendente": true,
+    "atendePet": false,
+    "atendeGrandes": true,
+    "linhaPrincipal": "grandes",
     "categoriaRotulo": "Multiespécie (5 espécies)",
     "busca": "ecthon pour-on ecthon pour-on bovinos bubalinos caprinos equinos suinos bovinos 1ª fase bovinos de corte bovinos de leite"
   },
@@ -681,12 +798,26 @@ window.HAGIL_CATALOGO = {
       "Bovinos de Corte",
       "Bovinos de Leite"
     ],
+    "segmentosPorEspecie": {
+      "aves": [
+        "Aves de Corte",
+        "Aves de Postura"
+      ],
+      "bovinos": [
+        "Bovinos 1ª Fase",
+        "Bovinos de Corte",
+        "Bovinos de Leite"
+      ]
+    },
     "beneficio": "",
     "indicacoesTecnicas": "",
     "composicao": "",
     "modoUso": "",
     "registroMapa": "",
     "conteudoPendente": true,
+    "atendePet": false,
+    "atendeGrandes": true,
+    "linhaPrincipal": "grandes",
     "categoriaRotulo": "Multiespécie (8 espécies)",
     "busca": "endecthon hp1000 endecthon aves bovinos bubalinos caprinos equinos ovinos peixes suinos aves de corte aves de postura bovinos 1ª fase bovinos de corte bovinos de leite"
   },
@@ -725,12 +856,22 @@ window.HAGIL_CATALOGO = {
       "Bovinos de Corte",
       "Bovinos de Leite"
     ],
+    "segmentosPorEspecie": {
+      "bovinos": [
+        "Bovinos 1ª Fase",
+        "Bovinos de Corte",
+        "Bovinos de Leite"
+      ]
+    },
     "beneficio": "",
     "indicacoesTecnicas": "",
     "composicao": "",
     "modoUso": "",
     "registroMapa": "",
     "conteudoPendente": true,
+    "atendePet": false,
+    "atendeGrandes": true,
+    "linhaPrincipal": "grandes",
     "categoriaRotulo": "Multiespécie (6 espécies)",
     "busca": "entherikos entherikos bovinos bubalinos caprinos equinos ovinos suinos bovinos 1ª fase bovinos de corte bovinos de leite"
   },
@@ -755,12 +896,16 @@ window.HAGIL_CATALOGO = {
       "pet"
     ],
     "segmentos": [],
+    "segmentosPorEspecie": {},
     "beneficio": "",
     "indicacoesTecnicas": "",
     "composicao": "",
     "modoUso": "",
     "registroMapa": "",
     "conteudoPendente": true,
+    "atendePet": true,
+    "atendeGrandes": false,
+    "linhaPrincipal": "pet",
     "categoriaRotulo": "Pet",
     "busca": "entherikos pet entherikos pet "
   },
@@ -785,12 +930,16 @@ window.HAGIL_CATALOGO = {
       "pet"
     ],
     "segmentos": [],
+    "segmentosPorEspecie": {},
     "beneficio": "",
     "indicacoesTecnicas": "",
     "composicao": "",
     "modoUso": "",
     "registroMapa": "",
     "conteudoPendente": true,
+    "atendePet": true,
+    "atendeGrandes": false,
+    "linhaPrincipal": "pet",
     "categoriaRotulo": "Pet",
     "busca": "ethos ethos pet "
   },
@@ -835,12 +984,26 @@ window.HAGIL_CATALOGO = {
       "Bovinos de Corte",
       "Bovinos de Leite"
     ],
+    "segmentosPorEspecie": {
+      "aves": [
+        "Aves de Corte",
+        "Aves de Postura"
+      ],
+      "bovinos": [
+        "Bovinos 1ª Fase",
+        "Bovinos de Corte",
+        "Bovinos de Leite"
+      ]
+    },
     "beneficio": "",
     "indicacoesTecnicas": "",
     "composicao": "",
     "modoUso": "",
     "registroMapa": "",
     "conteudoPendente": true,
+    "atendePet": false,
+    "atendeGrandes": true,
+    "linhaPrincipal": "grandes",
     "categoriaRotulo": "Multiespécie (8 espécies)",
     "busca": "hepathor h1000 hepathor aves bovinos bubalinos caprinos equinos ovinos peixes suinos aves de corte aves de postura bovinos 1ª fase bovinos de corte bovinos de leite"
   },
@@ -865,12 +1028,16 @@ window.HAGIL_CATALOGO = {
       "peixes"
     ],
     "segmentos": [],
+    "segmentosPorEspecie": {},
     "beneficio": "",
     "indicacoesTecnicas": "",
     "composicao": "",
     "modoUso": "",
     "registroMapa": "",
     "conteudoPendente": true,
+    "atendePet": false,
+    "atendeGrandes": true,
+    "linhaPrincipal": "grandes",
     "categoriaRotulo": "Peixes",
     "busca": "hmais h1000 hmais peixes "
   },
@@ -905,12 +1072,20 @@ window.HAGIL_CATALOGO = {
     "segmentos": [
       "Bovinos de Leite"
     ],
+    "segmentosPorEspecie": {
+      "bovinos": [
+        "Bovinos de Leite"
+      ]
+    },
     "beneficio": "",
     "indicacoesTecnicas": "",
     "composicao": "",
     "modoUso": "",
     "registroMapa": "",
     "conteudoPendente": true,
+    "atendePet": false,
+    "atendeGrandes": true,
+    "linhaPrincipal": "grandes",
     "categoriaRotulo": "Multiespécie (5 espécies)",
     "busca": "intramasthe 10 intramasthe 10 bovinos bubalinos caprinos equinos ovinos bovinos de leite"
   },
@@ -955,12 +1130,26 @@ window.HAGIL_CATALOGO = {
       "Bovinos de Corte",
       "Bovinos de Leite"
     ],
+    "segmentosPorEspecie": {
+      "aves": [
+        "Aves de Corte",
+        "Aves de Postura"
+      ],
+      "bovinos": [
+        "Bovinos 1ª Fase",
+        "Bovinos de Corte",
+        "Bovinos de Leite"
+      ]
+    },
     "beneficio": "",
     "indicacoesTecnicas": "",
     "composicao": "",
     "modoUso": "",
     "registroMapa": "",
     "conteudoPendente": true,
+    "atendePet": false,
+    "atendeGrandes": true,
+    "linhaPrincipal": "grandes",
     "categoriaRotulo": "Multiespécie (8 espécies)",
     "busca": "macru h1000 macru aves bovinos bubalinos caprinos equinos ovinos peixes suinos aves de corte aves de postura bovinos 1ª fase bovinos de corte bovinos de leite"
   },
@@ -998,12 +1187,21 @@ window.HAGIL_CATALOGO = {
       "Bovinos de Corte",
       "Bovinos de Leite"
     ],
+    "segmentosPorEspecie": {
+      "bovinos": [
+        "Bovinos de Corte",
+        "Bovinos de Leite"
+      ]
+    },
     "beneficio": "",
     "indicacoesTecnicas": "",
     "composicao": "",
     "modoUso": "",
     "registroMapa": "",
     "conteudoPendente": true,
+    "atendePet": false,
+    "atendeGrandes": true,
+    "linhaPrincipal": "grandes",
     "categoriaRotulo": "Multiespécie (6 espécies)",
     "busca": "masthe hmc1000 masthe bovinos bubalinos caprinos equinos ovinos suinos bovinos de corte bovinos de leite"
   },
@@ -1028,12 +1226,16 @@ window.HAGIL_CATALOGO = {
       "pet"
     ],
     "segmentos": [],
+    "segmentosPorEspecie": {},
     "beneficio": "",
     "indicacoesTecnicas": "",
     "composicao": "",
     "modoUso": "",
     "registroMapa": "",
     "conteudoPendente": true,
+    "atendePet": true,
+    "atendeGrandes": false,
+    "linhaPrincipal": "pet",
     "categoriaRotulo": "Pet",
     "busca": "muhlus muhlus pet "
   },
@@ -1070,12 +1272,20 @@ window.HAGIL_CATALOGO = {
     "segmentos": [
       "Bovinos 1ª Fase"
     ],
+    "segmentosPorEspecie": {
+      "bovinos": [
+        "Bovinos 1ª Fase"
+      ]
+    },
     "beneficio": "",
     "indicacoesTecnicas": "",
     "composicao": "",
     "modoUso": "",
     "registroMapa": "",
     "conteudoPendente": true,
+    "atendePet": false,
+    "atendeGrandes": true,
+    "linhaPrincipal": "grandes",
     "categoriaRotulo": "Multiespécie (6 espécies)",
     "busca": "maximo baby h1000 maximo baby bovinos bubalinos caprinos equinos ovinos suinos bovinos 1ª fase"
   },
@@ -1112,12 +1322,20 @@ window.HAGIL_CATALOGO = {
     "segmentos": [
       "Bovinos de Corte"
     ],
+    "segmentosPorEspecie": {
+      "bovinos": [
+        "Bovinos de Corte"
+      ]
+    },
     "beneficio": "",
     "indicacoesTecnicas": "",
     "composicao": "",
     "modoUso": "",
     "registroMapa": "",
     "conteudoPendente": true,
+    "atendePet": false,
+    "atendeGrandes": true,
+    "linhaPrincipal": "grandes",
     "categoriaRotulo": "Multiespécie (6 espécies)",
     "busca": "maximo c h1000 maximo c bovinos bubalinos caprinos equinos ovinos peixes bovinos de corte"
   },
@@ -1159,12 +1377,25 @@ window.HAGIL_CATALOGO = {
       "Bovinos de Corte",
       "Bovinos de Leite"
     ],
+    "segmentosPorEspecie": {
+      "aves": [
+        "Aves de Corte",
+        "Aves de Postura"
+      ],
+      "bovinos": [
+        "Bovinos de Corte",
+        "Bovinos de Leite"
+      ]
+    },
     "beneficio": "",
     "indicacoesTecnicas": "",
     "composicao": "",
     "modoUso": "",
     "registroMapa": "",
     "conteudoPendente": true,
+    "atendePet": false,
+    "atendeGrandes": true,
+    "linhaPrincipal": "grandes",
     "categoriaRotulo": "Multiespécie (7 espécies)",
     "busca": "maximo l h1000 maximo l aves bovinos bubalinos caprinos equinos ovinos suinos aves de corte aves de postura bovinos de corte bovinos de leite"
   },
@@ -1189,12 +1420,16 @@ window.HAGIL_CATALOGO = {
       "pet"
     ],
     "segmentos": [],
+    "segmentosPorEspecie": {},
     "beneficio": "",
     "indicacoesTecnicas": "",
     "composicao": "",
     "modoUso": "",
     "registroMapa": "",
     "conteudoPendente": true,
+    "atendePet": true,
+    "atendeGrandes": false,
+    "linhaPrincipal": "pet",
     "categoriaRotulo": "Pet",
     "busca": "olhim olhim pet "
   },
@@ -1219,12 +1454,16 @@ window.HAGIL_CATALOGO = {
       "pet"
     ],
     "segmentos": [],
+    "segmentosPorEspecie": {},
     "beneficio": "",
     "indicacoesTecnicas": "",
     "composicao": "",
     "modoUso": "",
     "registroMapa": "",
     "conteudoPendente": true,
+    "atendePet": true,
+    "atendeGrandes": false,
+    "linhaPrincipal": "pet",
     "categoriaRotulo": "Pet",
     "busca": "pipih pet pipih pet "
   },
@@ -1253,12 +1492,20 @@ window.HAGIL_CATALOGO = {
     "segmentos": [
       "Bovinos de Leite"
     ],
+    "segmentosPorEspecie": {
+      "bovinos": [
+        "Bovinos de Leite"
+      ]
+    },
     "beneficio": "",
     "indicacoesTecnicas": "",
     "composicao": "",
     "modoUso": "",
     "registroMapa": "",
     "conteudoPendente": true,
+    "atendePet": false,
+    "atendeGrandes": true,
+    "linhaPrincipal": "grandes",
     "categoriaRotulo": "Bovinos, Bubalinos",
     "busca": "qualis h1000 qualis bovinos bubalinos bovinos de leite"
   },
@@ -1296,12 +1543,21 @@ window.HAGIL_CATALOGO = {
       "Bovinos de Corte",
       "Bovinos de Leite"
     ],
+    "segmentosPorEspecie": {
+      "bovinos": [
+        "Bovinos de Corte",
+        "Bovinos de Leite"
+      ]
+    },
     "beneficio": "",
     "indicacoesTecnicas": "",
     "composicao": "",
     "modoUso": "",
     "registroMapa": "",
     "conteudoPendente": true,
+    "atendePet": false,
+    "atendeGrandes": true,
+    "linhaPrincipal": "grandes",
     "categoriaRotulo": "Multiespécie (6 espécies)",
     "busca": "reproducao gold reproducao gold bovinos bubalinos caprinos equinos ovinos suinos bovinos de corte bovinos de leite"
   },
@@ -1326,12 +1582,16 @@ window.HAGIL_CATALOGO = {
       "pet"
     ],
     "segmentos": [],
+    "segmentosPorEspecie": {},
     "beneficio": "",
     "indicacoesTecnicas": "",
     "composicao": "",
     "modoUso": "",
     "registroMapa": "",
     "conteudoPendente": true,
+    "atendePet": true,
+    "atendeGrandes": false,
+    "linhaPrincipal": "pet",
     "categoriaRotulo": "Pet",
     "busca": "silencio silencio pet "
   },
@@ -1376,12 +1636,26 @@ window.HAGIL_CATALOGO = {
       "Bovinos de Corte",
       "Bovinos de Leite"
     ],
+    "segmentosPorEspecie": {
+      "aves": [
+        "Aves de Corte",
+        "Aves de Postura"
+      ],
+      "bovinos": [
+        "Bovinos 1ª Fase",
+        "Bovinos de Corte",
+        "Bovinos de Leite"
+      ]
+    },
     "beneficio": "",
     "indicacoesTecnicas": "",
     "composicao": "",
     "modoUso": "",
     "registroMapa": "",
     "conteudoPendente": true,
+    "atendePet": false,
+    "atendeGrandes": true,
+    "linhaPrincipal": "grandes",
     "categoriaRotulo": "Multiespécie (8 espécies)",
     "busca": "verruther hp1000 verruther aves bovinos bubalinos caprinos equinos ovinos peixes suinos aves de corte aves de postura bovinos 1ª fase bovinos de corte bovinos de leite"
   },
@@ -1408,12 +1682,16 @@ window.HAGIL_CATALOGO = {
       "ovinos"
     ],
     "segmentos": [],
+    "segmentosPorEspecie": {},
     "beneficio": "",
     "indicacoesTecnicas": "",
     "composicao": "",
     "modoUso": "",
     "registroMapa": "",
     "conteudoPendente": true,
+    "atendePet": false,
+    "atendeGrandes": true,
+    "linhaPrincipal": "grandes",
     "categoriaRotulo": "Caprinos, Ovinos",
     "busca": "virtus hv1000 virtus caprinos ovinos "
   }

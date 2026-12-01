@@ -68,9 +68,15 @@ ALVOS = [
     ("categoria em card de superfície alternada", "produtos.html",
      '.card-prod:nth-child(3n+2) .card-prod__cats'),
     ("nota do catálogo", "produtos.html", '.catalogo__nota'),
-    ("aviso de pendência", "produto.html?id=dynamis-mh1000", '.pendente'),
+    ("orientação técnica em produto", "produto.html?id=dynamis-mh1000", '.ficha-card__lead'),
     ("legenda de fases na hero de produto", "produto.html?id=dynamis-mh1000",
      '.produto__fases'),
+    ("claim real na campanha Dynamis", "index.html", 0, '.campanha--dynamis .campanha__claims li'),
+    ("claim real na campanha Máximo Baby", "index.html", 1, '.campanha--baby .campanha__claims li'),
+    ("claim real na campanha Enthérikos", "index.html", 2, '.campanha--entherikos .campanha__claims li'),
+    ("aba editorial ativa", "index.html", '.editorial__aba.ativo'),
+    ("chip de distribuidor na página de produto", "produto.html?id=dynamis-mh1000", '.prod-uf-chip.ativo'),
+    ("botão atendimento flutuante", "index.html", '.atendimento-dock__fab'),
 ]
 
 SONDA = """
@@ -158,7 +164,7 @@ async def main():
                 pagina_atual = pagina
             if capitulo is not None:
                 await cdp.js(ISOLA % capitulo)
-                await asyncio.sleep(0.9)
+                await asyncio.sleep(2.1)
 
             m = await cdp.js(SONDA % json.dumps(seletor))
             if not m:

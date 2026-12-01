@@ -1,14 +1,51 @@
-/* Hágil Terapêutica - redesign conceitual
-   Comportamentos comuns: header, menu, reveals e mapa de distribuição. */
+/* Hágil Terapêutica — Comportamentos globais.
+   - Header ao rolar e menu mobile
+   - Reveals no scroll
+   - Sincronização de contagens de espécies (Home x Catálogo)
+   - Central Editorial com abas e leitor em modal
+   - Mapa interativo de 27 UFs com clusters clicáveis
+   - Diretório/Modal global de distribuidores (injetado nas 3 páginas)
+   - Dock flutuante discreto de Atendimento Rápido (WhatsApp contextual + Distribuidor)
+*/
 
 (function () {
   "use strict";
 
+  const WA_MATRIZ = "5533999709559";
+
+  const escapa = (valor) =>
+    String(valor == null ? "" : valor)
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;")
+      .replaceAll('"', "&quot;")
+      .replaceAll("'", "&#39;");
+
+  const normaliza = (str) =>
+    String(str || "")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      .trim();
+
+  const extraiCelularBR = (telefone) => {
+    if (!telefone) return "";
+    const partes = String(telefone).split("/");
+    for (const p of partes) {
+      const d = p.replace(/\D/g, "");
+      if (d.length === 11 && d[2] === "9") return "55" + d;
+      if (d.length === 13 && d.startsWith("55") && d[4] === "9") return d;
+    }
+    return "";
+  };
+
   /* ---------- Header: estado ao rolar ---------- */
   const header = document.querySelector(".site-header");
-  const aoRolar = () => header.classList.toggle("rolou", window.scrollY > 24);
-  aoRolar();
-  window.addEventListener("scroll", aoRolar, { passive: true });
+  if (header) {
+    const aoRolar = () => header.classList.toggle("rolou", window.scrollY > 24);
+    aoRolar();
+    window.addEventListener("scroll", aoRolar, { passive: true });
+  }
 
   /* ---------- Menu mobile ---------- */
   const toggle = document.querySelector(".menu-toggle");
@@ -19,7 +56,7 @@
       toggle.setAttribute("aria-expanded", String(aberto));
     });
     nav.addEventListener("click", (e) => {
-      if (e.target.closest("a")) {
+      if (e.target.closest("a, button")) {
         nav.classList.remove("aberto");
         toggle.setAttribute("aria-expanded", "false");
       }
@@ -38,202 +75,418 @@
           }
         });
       },
-      { threshold: 0.16, rootMargin: "0px 0px -6% 0px" }
+      { threshold: 0.12, rootMargin: "0px 0px -4% 0px" }
     );
     revelaveis.forEach((el) => io.observe(el));
   } else {
     revelaveis.forEach((el) => el.classList.add("visivel"));
   }
 
-  /* ---------- Carrossel de campanhas ----------
-     Aprimoramento progressivo: sem este script a trilha continua
-     sendo um empilhamento vertical com os três banners visíveis e os
-     controles ocultos. Aqui ela vira um scroller com snap horizontal
-     — o gesto de arrastar é nativo do navegador, então a rolagem
-     vertical da página nunca é interceptada.
-
-     Sem autoplay, sem loop, sem mexer em foco, URL ou histórico. */
-  const campanhas = document.querySelector("[data-carrossel-raiz]");
-  const trilha = campanhas && campanhas.querySelector("[data-carrossel-trilha]");
-  const banners = trilha
-    ? Array.from(trilha.querySelectorAll("[data-carrossel-banner]"))
-    : [];
-
-  if (trilha && banners.length > 1) {
-    const barra = campanhas.querySelector("[data-carrossel-controles]");
-    const anterior = campanhas.querySelector('[data-carrossel-ir="anterior"]');
-    const seguinte = campanhas.querySelector('[data-carrossel-ir="seguinte"]');
-    const marcas = Array.from(campanhas.querySelectorAll("[data-carrossel-para]"));
-    const indice = campanhas.querySelector(".campanhas__posicao-indice");
-    const nome = campanhas.querySelector(".campanhas__posicao-nome");
-    const anuncio = campanhas.querySelector("[data-carrossel-anuncio]");
-    const semMovimento = window.matchMedia("(prefers-reduced-motion: reduce)");
-
-    // Nome de cada campanha: vem do aria-label ("Campanha 1 de 3: Nome"),
-    // sem duplicar o texto em nenhum outro lugar.
-    const nomes = banners.map((banner) => {
-      const rotulo = banner.getAttribute("aria-label") || "";
-      return rotulo.slice(rotulo.indexOf(":") + 1).trim() || rotulo;
-    });
-
-    const total = banners.length;
-    const doisDigitos = (n) => String(n).padStart(2, "0");
-    let atual = 0;
-    let pendente = 0;
-
-    campanhas.dataset.modo = "carrossel";
-    barra.hidden = false;
-    trilha.tabIndex = 0;
-
-    const indisponivel = (botao, off) => {
-      botao.setAttribute("aria-disabled", String(off));
-      botao.classList.toggle("indisponivel", off);
-    };
-
-    const sincroniza = (anunciar) => {
-      // A seção inteira passa a saber qual capítulo está em cena.
-      // É o único gancho que faltava para a atmosfera VIVER FORA do
-      // banner: sem ele, cor, luz e sombra da campanha param na borda
-      // arredondada e o banner fica colado sobre um creme chapado.
-      // Só escreve um data-attribute — nada de foco, URL, histórico
-      // ou temporizador.
-      campanhas.dataset.capitulo = banners[atual].dataset.capitulo || "";
-      banners.forEach((banner, i) => {
-        // `inert` tira o banner fora de vista da tabulação e da árvore
-        // de acessibilidade. `aria-hidden` seria errado: há links dentro.
-        banner.inert = i !== atual;
-      });
-      marcas.forEach((marca, i) => {
-        if (i === atual) marca.setAttribute("aria-current", "true");
-        else marca.removeAttribute("aria-current");
-      });
-      // `aria-disabled` em vez de `disabled`: desabilitar o botão que
-      // está com o foco faria o navegador jogar o foco no body — e a
-      // troca de banner não pode mexer no foco de ninguém.
-      indisponivel(anterior, atual === 0);
-      indisponivel(seguinte, atual === total - 1);
-      if (indice) indice.textContent = doisDigitos(atual + 1);
-      if (nome) nome.textContent = nomes[atual];
-      if (anunciar && anuncio) {
-        anuncio.textContent = `Campanha ${atual + 1} de ${total}: ${nomes[atual]}`;
+  /* ---------- Sincronização das contagens de espécies na Home ---------- */
+  const catalogo = window.HAGIL_CATALOGO;
+  if (catalogo && Array.isArray(catalogo.produtos)) {
+    document.querySelectorAll(".especie[data-especie]").forEach((tile) => {
+      const esp = tile.dataset.especie;
+      const n = catalogo.produtos.filter(
+        (p) => (p.especies && p.especies.includes(esp)) || p.especie === esp
+      ).length;
+      if (!n) return;
+      const numEl = tile.querySelector("[data-especie-num]");
+      if (numEl) numEl.textContent = String(n);
+      const contEl = tile.querySelector("[data-especie-contagem]");
+      if (contEl) {
+        const sufixo = contEl.dataset.sufixo || "";
+        contEl.textContent = `${n} ${n === 1 ? "produto" : "produtos"}${sufixo}`;
       }
-    };
-
-    const vaPara = (alvo, anunciar) => {
-      const destino = Math.min(Math.max(alvo, 0), total - 1);
-      trilha.scrollTo({
-        left: destino * trilha.clientWidth,
-        behavior: semMovimento.matches ? "auto" : "smooth"
-      });
-      if (destino !== atual) {
-        atual = destino;
-        sincroniza(anunciar);
-      }
-    };
-
-    // O scroll é a fonte da verdade: cobre setas, teclado e gesto touch.
-    trilha.addEventListener("scroll", () => {
-      if (pendente) return;
-      pendente = window.requestAnimationFrame(() => {
-        pendente = 0;
-        const visto = Math.round(trilha.scrollLeft / trilha.clientWidth);
-        if (visto !== atual && visto >= 0 && visto < total) {
-          atual = visto;
-          sincroniza(true);
-        }
-      });
-    }, { passive: true });
-
-    anterior.addEventListener("click", () => vaPara(atual - 1, true));
-    seguinte.addEventListener("click", () => vaPara(atual + 1, true));
-    marcas.forEach((marca, i) => {
-      marca.addEventListener("click", () => vaPara(i, true));
     });
-
-    campanhas.addEventListener("keydown", (evento) => {
-      if (evento.altKey || evento.ctrlKey || evento.metaKey) return;
-      const alvo = evento.target;
-      if (alvo.closest("input, textarea, select")) return;
-      const teclas = { ArrowLeft: atual - 1, ArrowRight: atual + 1, Home: 0, End: total - 1 };
-      if (!(evento.key in teclas)) return;
-      evento.preventDefault();
-      vaPara(teclas[evento.key], true);
-    });
-
-    // Ao redimensionar, o scrollLeft desalinha do novo clientWidth.
-    let redimensionando = 0;
-    window.addEventListener("resize", () => {
-      window.clearTimeout(redimensionando);
-      redimensionando = window.setTimeout(() => {
-        trilha.scrollTo({ left: atual * trilha.clientWidth, behavior: "auto" });
-      }, 150);
-    }, { passive: true });
-
-    sincroniza(false);
   }
 
-  /* ---------- Diretório estático e mapa de distribuidores ---------- */
-  const svgMapa = document.getElementById("mapa-brasil");
-  const listaDist = document.getElementById("dist-lista");
-  const contagemDist = document.getElementById("dist-contagem");
-  const vazioDist = document.getElementById("dist-vazio");
-  const modalDist = document.getElementById("modal-distribuidores");
-  const abrirModalDist = document.getElementById("abrir-modal-distribuidores");
-  const fecharModalDist = document.getElementById("fechar-modal-distribuidores");
-  const distBuscaInput = document.getElementById("dist-busca-input");
-  const distBuscaLimpar = document.getElementById("dist-busca-limpar");
+  /* ============================================================
+     CENTRAL EDITORIAL (Home: abas + leitor em <dialog> modal)
+     ============================================================ */
+  const dadosEditorial = window.HAGIL_EDITORIAL;
+  const abasEditorial = document.getElementById("editorial-abas");
+  const listaEditorial = document.getElementById("editorial-lista");
+  const modalEditorial = document.getElementById("modal-editorial");
+  const fecharModalEditorial = document.getElementById("fechar-modal-editorial");
+
+  if (dadosEditorial && listaEditorial && modalEditorial) {
+    let abaAtiva = "todos";
+    let origemEditorial = null;
+    const itensEditorial = dadosEditorial.itens || [];
+    const capaEl = document.querySelector(".editorial__capa");
+
+    const buscaProdutoPorId = (id) =>
+      catalogo && catalogo.produtos
+        ? catalogo.produtos.find((p) => p.id === id)
+        : null;
+
+    const renderizaListaEditorial = () => {
+      const filtrados = itensEditorial.filter((item) => {
+        if (abaAtiva === "todos") return !item.destaque;
+        return item.tipo === abaAtiva;
+      });
+
+      const limite = abaAtiva === "todos" ? 6 : 8;
+      const visiveis = filtrados.slice(0, limite);
+
+      listaEditorial.innerHTML = visiveis
+        .map((item) => {
+          if (item.externo) {
+            return `<li>
+              <a class="editorial__item editorial__item--video" href="${escapa(item.externo)}" target="_blank" rel="noopener">
+                <span class="editorial__tipo">${escapa(item.tipoRotulo)}</span>
+                <strong>${escapa(item.titulo)}</strong>
+                <span class="editorial__data">${escapa(item.data)} ↗</span>
+              </a>
+            </li>`;
+          }
+          return `<li>
+            <button type="button" class="editorial__item" data-editorial-id="${escapa(item.id)}">
+              <span class="editorial__tipo">${escapa(item.tipoRotulo)}</span>
+              <strong>${escapa(item.titulo)}</strong>
+              <span class="editorial__data">${escapa(item.data)}</span>
+            </button>
+          </li>`;
+        })
+        .join("");
+
+      // Na aba "Todos", mostra capa destacada; nas abas filtradas, adapta a capa ao 1º item da categoria
+      if (capaEl) {
+        const destaque =
+          abaAtiva === "todos"
+            ? itensEditorial.find((i) => i.destaque) || itensEditorial[0]
+            : filtrados[0] || itensEditorial[0];
+
+        if (destaque) {
+          capaEl.dataset.editorialId = destaque.id;
+          capaEl.dataset.editorialExterno = destaque.externo || "";
+          const img = capaEl.querySelector("img");
+          if (img && destaque.imagem) {
+            img.src = destaque.imagem;
+            img.alt = destaque.imagemAlt || destaque.titulo;
+          }
+          const textoBox = capaEl.querySelector(".editorial__capa-texto");
+          if (textoBox) {
+            const acaoLabel = destaque.externo ? "Assistir no YouTube ↗" : "Ler conteúdo completo";
+            textoBox.innerHTML =
+              `<span class="eyebrow eyebrow--luz"><span class="gota" aria-hidden="true"></span>${escapa(destaque.tipoRotulo)} · ${escapa(destaque.data)}</span>` +
+              `<strong>${escapa(destaque.tituloCurto || destaque.titulo)}</strong>` +
+              `<span>${escapa(destaque.resumo)}</span>` +
+              `<span class="destaque__link">${acaoLabel}` +
+              `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>`;
+          }
+        }
+      }
+    };
+
+    const abreEditorial = (id, origem) => {
+      const item = itensEditorial.find((i) => i.id === id);
+      if (!item) return;
+      if (item.externo) {
+        window.open(item.externo, "_blank", "noopener");
+        return;
+      }
+
+      const metaEl = document.getElementById("editorial-modal-meta");
+      const tituloEl = document.getElementById("editorial-modal-titulo");
+      const autorEl = document.getElementById("editorial-modal-autor");
+      const corpoEl = document.getElementById("editorial-modal-corpo");
+
+      if (metaEl) metaEl.textContent = `${item.tipoRotulo} · ${item.data}`;
+      if (tituloEl) tituloEl.textContent = item.titulo;
+      if (autorEl) autorEl.textContent = item.autor || "Hágil Terapêutica";
+
+      const relacionados = (item.produtosRelacionados || [])
+        .map(buscaProdutoPorId)
+        .filter(Boolean);
+
+      const blocoProdutos = relacionados.length
+        ? `<div class="editorial-modal__produtos">
+            <h3>Produtos Hágil relacionados</h3>
+            <div class="editorial-modal__produtos-grid">
+              ${relacionados
+                .map(
+                  (p) => `<a class="editorial-prod-chip" href="produto.html?id=${encodeURIComponent(p.id)}">
+                    <img src="${escapa(p.imagemCard)}" alt="" width="64" height="84" loading="lazy">
+                    <span><strong>${escapa(p.nome)}</strong><small>${escapa(p.categoriaRotulo || "")}</small></span>
+                  </a>`
+                )
+                .join("")}
+            </div>
+          </div>`
+        : "";
+
+      const nota = item.notaAcervo
+        ? `<p class="editorial-modal__nota">${escapa(item.notaAcervo)}</p>`
+        : "";
+
+      if (corpoEl) {
+        corpoEl.innerHTML =
+          `<div class="editorial-modal__texto">` +
+          (item.paragrafos || [item.resumo])
+            .map((par) => `<p>${escapa(par)}</p>`)
+            .join("") +
+          `</div>` +
+          nota +
+          blocoProdutos +
+          `<div class="editorial-modal__rodape">
+            <button type="button" class="btn btn--primario btn--pequeno" data-editorial-ir-dist>Consultar distribuidor da sua região</button>
+            <a class="btn btn--fantasma btn--pequeno" href="produtos.html">Explorar catálogo completo</a>
+          </div>`;
+
+        const btnDist = corpoEl.querySelector("[data-editorial-ir-dist]");
+        if (btnDist) {
+          btnDist.addEventListener("click", () => {
+            fechaEditorial();
+            if (typeof window.HAGIL_ABRIR_DISTRIBUIDORES === "function") {
+              window.HAGIL_ABRIR_DISTRIBUIDORES({ origem: capaEl });
+            }
+          });
+        }
+      }
+
+      origemEditorial = origem || document.activeElement;
+      if (typeof modalEditorial.showModal === "function") modalEditorial.showModal();
+      else modalEditorial.setAttribute("open", "");
+      document.body.classList.add("dist-modal-aberto");
+      if (fecharModalEditorial) fecharModalEditorial.focus();
+    };
+
+    const fechaEditorial = () => {
+      if (typeof modalEditorial.close === "function" && modalEditorial.open) modalEditorial.close();
+      else {
+        modalEditorial.removeAttribute("open");
+        document.body.classList.remove("dist-modal-aberto");
+        if (origemEditorial && document.contains(origemEditorial)) origemEditorial.focus();
+      }
+    };
+
+    if (abasEditorial) {
+      abasEditorial.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-editorial-tipo]");
+        if (!btn) return;
+        abaAtiva = btn.dataset.editorialTipo;
+        abasEditorial.querySelectorAll("[data-editorial-tipo]").forEach((b) => {
+          const ativo = b === btn;
+          b.classList.toggle("ativo", ativo);
+          b.setAttribute("aria-selected", String(ativo));
+        });
+        renderizaListaEditorial();
+      });
+    }
+
+    document.getElementById("editorial-painel")?.addEventListener("click", (e) => {
+      const gatilho = e.target.closest("[data-editorial-id]");
+      if (!gatilho) return;
+      if (gatilho.dataset.editorialExterno) {
+        window.open(gatilho.dataset.editorialExterno, "_blank", "noopener");
+        return;
+      }
+      abreEditorial(gatilho.dataset.editorialId, gatilho);
+    });
+
+    if (fecharModalEditorial) fecharModalEditorial.addEventListener("click", fechaEditorial);
+    modalEditorial.addEventListener("cancel", (e) => {
+      e.preventDefault();
+      fechaEditorial();
+    });
+    modalEditorial.addEventListener("close", () => {
+      document.body.classList.remove("dist-modal-aberto");
+      if (origemEditorial && document.contains(origemEditorial)) origemEditorial.focus();
+      origemEditorial = null;
+    });
+    modalEditorial.addEventListener("click", (e) => {
+      if (e.target !== modalEditorial) return;
+      const caixa = modalEditorial.getBoundingClientRect();
+      if (e.clientX < caixa.left || e.clientX > caixa.right || e.clientY < caixa.top || e.clientY > caixa.bottom) {
+        fechaEditorial();
+      }
+    });
+
+    renderizaListaEditorial();
+  }
+
+  /* ============================================================
+     DIRETÓRIO GLOBAL DE DISTRIBUIDORES + MAPA INTERATIVO 27 UFs
+     Funciona em index.html, produtos.html e produto.html
+     ============================================================ */
   const dadosDist = window.HAGIL_DISTRIBUIDORES;
 
-  if (svgMapa && listaDist && contagemDist && modalDist && abrirModalDist && fecharModalDist && dadosDist) {
-    const ns = "http://www.w3.org/2000/svg";
-    const coords = {
-      AC: [-9.974, -67.81], AL: [-9.665, -35.735], AP: [0.035, -51.07],
-      AM: [-3.119, -60.02], BA: [-12.971, -38.501], CE: [-3.732, -38.527],
-      DF: [-15.794, -47.883], ES: [-20.315, -40.312], GO: [-16.686, -49.264],
-      MA: [-2.53, -44.302], MT: [-15.601, -56.097], MS: [-20.469, -54.62],
-      MG: [-19.916, -43.934], PA: [-1.455, -48.49], PB: [-7.119, -34.845],
-      PR: [-25.429, -49.271], PE: [-8.047, -34.877], PI: [-5.091, -42.803],
-      RJ: [-22.907, -43.173], RN: [-5.795, -35.209], RS: [-30.034, -51.217],
-      RO: [-8.761, -63.9], RR: [2.823, -60.675], SC: [-27.595, -48.548],
-      SP: [-23.55, -46.633], SE: [-10.947, -37.073], TO: [-10.184, -48.333]
-    };
-    const projecao = { minLon: -73.9833, maxLat: 5.2718, escala: 9.739693866, x: 33.196475256, y: 18 };
+  function garanteModalDistribuidores() {
+    let modal = document.getElementById("modal-distribuidores");
+    if (modal) return modal;
+
+    const tpl = document.createElement("div");
+    tpl.innerHTML = `<dialog class="dist-modal" id="modal-distribuidores" aria-labelledby="dist-modal-titulo" aria-describedby="dist-modal-nota">
+      <div class="dist-modal__painel">
+        <header class="dist-modal__cabecalho">
+          <div>
+            <p class="eyebrow"><span class="gota" aria-hidden="true"></span>Diretório por região</p>
+            <h2 id="dist-modal-titulo">Distribuidores Hágil</h2>
+            <p id="dist-contagem" aria-live="polite">Carregando distribuidores.</p>
+          </div>
+          <button class="dist-modal__fechar" type="button" id="fechar-modal-distribuidores" aria-label="Fechar diretório de distribuidores">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg>
+            <span>Fechar</span>
+          </button>
+        </header>
+        <div class="dist-modal__busca-wrap">
+          <div class="dist-modal__segmentos" role="group" aria-label="Filtrar linha no diretório" id="dist-modal-segmentos">
+            <button type="button" class="dist-modal__seg ativo" data-modal-segmento="todos" aria-pressed="true">Todos</button>
+            <button type="button" class="dist-modal__seg" data-modal-segmento="grandes" aria-pressed="false">Grandes animais</button>
+            <button type="button" class="dist-modal__seg" data-modal-segmento="pet" aria-pressed="false">Pet</button>
+          </div>
+          <div class="dist-modal__busca">
+            <svg class="dist-modal__busca-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input type="search" id="dist-busca-input" class="dist-modal__busca-input" placeholder="Buscar por distribuidor, cidade, estado (UF) ou telefone..." aria-label="Buscar distribuidor" autocomplete="off" spellcheck="false">
+            <button type="button" id="dist-busca-limpar" class="dist-modal__busca-limpar" aria-label="Limpar busca" hidden>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M18 6L6 18M6 6l12 12"></path>
+              </svg>
+            </button>
+          </div>
+          <div class="dist-modal__ufs" id="dist-modal-ufs" role="group" aria-label="Filtrar por estado (UF)"></div>
+        </div>
+        <div class="dist-modal__corpo">
+          <p class="dist-modal__nota" id="dist-modal-nota">Dados oficiais capturados em 24/08/2026. Confirme disponibilidade e área de atendimento antes da compra.</p>
+          <div class="dist__lista" id="dist-lista"></div>
+          <p class="dist__vazio" id="dist-vazio" hidden>Nenhum distribuidor encontrado para este filtro.</p>
+        </div>
+      </div>
+    </dialog>`;
+    modal = tpl.firstElementChild;
+    document.body.appendChild(modal);
+    return modal;
+  }
+
+  if (dadosDist && Array.isArray(dadosDist.items)) {
+    const modalDist = garanteModalDistribuidores();
+    const listaDist = document.getElementById("dist-lista");
+    const contagemDist = document.getElementById("dist-contagem");
+    const vazioDist = document.getElementById("dist-vazio");
+    const fecharModalDist = document.getElementById("fechar-modal-distribuidores");
+    const distBuscaInput = document.getElementById("dist-busca-input");
+    const distBuscaLimpar = document.getElementById("dist-busca-limpar");
+    const distModalUfs = document.getElementById("dist-modal-ufs");
+    const distModalSegs = document.getElementById("dist-modal-segmentos");
+    const abrirModalDist = document.getElementById("abrir-modal-distribuidores");
+    const svgMapa = document.getElementById("mapa-brasil");
+    const tooltipMapa = document.getElementById("mapa-tooltip");
+
     const ordemRegioes = ["Norte", "Nordeste", "Centro-Oeste", "Sudeste", "Sul"];
-    const escapa = (valor) => String(valor || "")
-      .replaceAll("&", "&amp;").replaceAll("<", "&lt;")
-      .replaceAll(">", "&gt;").replaceAll('"', "&quot;");
-    const normaliza = (str) =>
-      String(str || "")
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
-        .toLowerCase()
-        .trim();
+    const estadosPorUf = Object.fromEntries(
+      (dadosDist.estados || []).map((e) => [e.uf, e])
+    );
 
     let segmentoAtivo = "todos";
+    let ufAtiva = "";
     let termoBusca = "";
     let selecionado = "";
     let origemModal = null;
 
-    const pontoProjetado = (uf, indice, total) => {
-      const [lat, lon] = coords[uf] || [-15.8, -47.9];
-      const baseX = projecao.x + (lon - projecao.minLon) * projecao.escala;
-      const baseY = projecao.y + (projecao.maxLat - lat) * projecao.escala;
-      if (total === 1) return [baseX, baseY];
-      const anel = Math.floor(indice / 8) + 1;
-      const posicao = indice % 8;
-      const raio = 5.2 * anel;
-      const angulo = (Math.PI * 2 * posicao / Math.min(8, total)) - Math.PI / 2;
-      return [baseX + Math.cos(angulo) * raio, baseY + Math.sin(angulo) * raio];
+    const contatosHTML = (item) => {
+      const links = [];
+      if (item.telefone) {
+        const numero = item.telefone.split("/")[0].replace(/\D/g, "");
+        links.push(`<a href="tel:+55${numero}">${escapa(item.telefone)}</a>`);
+        const cel = extraiCelularBR(item.telefone);
+        if (cel) {
+          links.push(
+            `<a class="dist-card__wa" href="https://wa.me/${cel}" target="_blank" rel="noopener">WhatsApp ↗</a>`
+          );
+        }
+      }
+      if (item.email) {
+        links.push(`<a href="mailto:${escapa(item.email)}">${escapa(item.email)}</a>`);
+      }
+      if (item.href) {
+        links.push(
+          `<a href="${escapa(item.href)}" target="_blank" rel="noopener">Ficha oficial ↗</a>`
+        );
+      }
+      return links.join("");
+    };
+
+    const baseSegmento = () =>
+      segmentoAtivo === "todos"
+        ? dadosDist.items
+        : dadosDist.items.filter((item) => item.segmento === segmentoAtivo);
+
+    const itensAtivos = () => {
+      let base = baseSegmento();
+      if (ufAtiva) {
+        base = base.filter(
+          (item) => item.uf === ufAtiva || (item.ufs && item.ufs.includes(ufAtiva))
+        );
+      }
+      if (termoBusca) {
+        const termo = normaliza(termoBusca);
+        const termoDigitos = termoBusca.replace(/\D/g, "");
+        base = base.filter((item) => {
+          const nome = normaliza(item.nome);
+          const cidade = normaliza(item.cidade);
+          const uf = normaliza(item.uf);
+          const estadoNome = normaliza(estadosPorUf[item.uf]?.nome || "");
+          const regiao = normaliza(item.regiao);
+          const ufs = normaliza((item.ufs || []).join(" "));
+          const email = normaliza(item.email);
+          const tel = String(item.telefone || "").replace(/\D/g, "");
+
+          return (
+            nome.includes(termo) ||
+            cidade.includes(termo) ||
+            uf.includes(termo) ||
+            estadoNome.includes(termo) ||
+            regiao.includes(termo) ||
+            ufs.includes(termo) ||
+            email.includes(termo) ||
+            (termoDigitos.length >= 2 && tel.includes(termoDigitos))
+          );
+        });
+      }
+      return base;
+    };
+
+    const sincronizaBotoesSegmento = () => {
+      document.querySelectorAll("[data-segmento]").forEach((btn) => {
+        const ativo = btn.dataset.segmento === segmentoAtivo;
+        btn.setAttribute("aria-pressed", String(ativo));
+        btn.classList.toggle("ativo", ativo);
+      });
+      if (distModalSegs) {
+        distModalSegs.querySelectorAll("[data-modal-segmento]").forEach((btn) => {
+          const ativo = btn.dataset.modalSegmento === segmentoAtivo;
+          btn.setAttribute("aria-pressed", String(ativo));
+          btn.classList.toggle("ativo", ativo);
+        });
+      }
+    };
+
+    const renderizaChipsUfModal = () => {
+      if (!distModalUfs) return;
+      const contagemUf = {};
+      baseSegmento().forEach((item) => {
+        contagemUf[item.uf] = (contagemUf[item.uf] || 0) + 1;
+      });
+      const ufsOrdenadas = Object.keys(contagemUf).sort();
+      distModalUfs.innerHTML =
+        `<button type="button" class="dist-uf-chip${ufAtiva === "" ? " ativo" : ""}" data-modal-uf="" aria-pressed="${ufAtiva === ""}">Todas as UFs</button>` +
+        ufsOrdenadas
+          .map(
+            (uf) =>
+              `<button type="button" class="dist-uf-chip${ufAtiva === uf ? " ativo" : ""}" data-modal-uf="${uf}" aria-pressed="${ufAtiva === uf}">${uf}<span>${contagemUf[uf]}</span></button>`
+          )
+          .join("");
     };
 
     const destaca = (id, rolar) => {
       selecionado = id;
-      document.querySelectorAll(".dist-marker, .dist-card").forEach((el) => {
+      document.querySelectorAll(".dist-card").forEach((el) => {
         el.classList.toggle("selecionado", el.dataset.id === id);
-        if (el.classList.contains("dist-marker")) {
-          if (el.dataset.id === id) el.setAttribute("aria-current", "true");
-          else el.removeAttribute("aria-current");
-        }
       });
       const ficha = document.getElementById("dist-" + id);
       if (ficha && rolar) {
@@ -246,141 +499,214 @@
       }
     };
 
-    const renderizaMapa = (itens) => {
-      svgMapa.querySelectorAll(".brasil-base, .dist-marker").forEach((el) => el.remove());
-      const brasil = document.createElementNS(ns, "path");
-      brasil.setAttribute("class", "brasil-base");
-      brasil.setAttribute("d", dadosDist.brasilPath);
-      svgMapa.insertBefore(brasil, svgMapa.firstElementChild?.nextSibling || null);
-
-      const porUf = itens.reduce((grupos, item) => {
-        (grupos[item.uf] ||= []).push(item);
-        return grupos;
-      }, {});
-      Object.values(porUf).forEach((grupo) => {
-        grupo.forEach((item, indice) => {
-          const [cx, cy] = pontoProjetado(item.uf, indice, grupo.length);
-          const link = document.createElementNS(ns, "a");
-          link.setAttribute("href", "#dist-" + item.id);
-          link.setAttribute("class", "dist-marker dist-marker--" + item.segmento);
-          link.setAttribute("data-id", item.id);
-          link.setAttribute("aria-label", `${item.nome}, ${item.cidade}/${item.uf}`);
-          const titulo = document.createElementNS(ns, "title");
-          titulo.textContent = `${item.nome} - ${item.cidade}/${item.uf}`;
-          const alvo = document.createElementNS(ns, "circle");
-          alvo.setAttribute("class", "dist-marker__alvo");
-          // O alvo é dimensionado no viewBox (448 de largura), então o
-          // tamanho real depende da largura em que o mapa é renderizado.
-          // O pior caso é 360px de viewport: com as margens, o mapa cai
-          // para ~312px e a escala para 0,70 — r=31 rendia 43px ali, um
-          // fio abaixo do mínimo de toque. r=33 mantém os 44px em todas
-          // as larguras suportadas.
-          alvo.setAttribute("cx", cx); alvo.setAttribute("cy", cy); alvo.setAttribute("r", 33);
-          const halo = document.createElementNS(ns, "circle");
-          halo.setAttribute("class", "dist-marker__halo");
-          halo.setAttribute("cx", cx); halo.setAttribute("cy", cy); halo.setAttribute("r", 5.4);
-          const ponto = document.createElementNS(ns, "circle");
-          ponto.setAttribute("class", "dist-marker__ponto");
-          ponto.setAttribute("cx", cx); ponto.setAttribute("cy", cy); ponto.setAttribute("r", 2.5);
-          link.append(titulo, alvo, halo, ponto);
-          link.addEventListener("click", (evento) => {
-            evento.preventDefault();
-            abreDiretorio(item.id, link);
-          });
-          svgMapa.appendChild(link);
-        });
-      });
-    };
-
-    const contatos = (item) => {
-      const links = [];
-      if (item.telefone) {
-        const numero = item.telefone.split("/")[0].replace(/\D/g, "");
-        links.push(`<a href="tel:+55${numero}">${escapa(item.telefone)}</a>`);
-      }
-      if (item.email) links.push(`<a href="mailto:${escapa(item.email)}">${escapa(item.email)}</a>`);
-      if (item.href) links.push(`<a href="${escapa(item.href)}" target="_blank" rel="noopener">Abrir contato ou ficha</a>`);
-      return links.join("");
-    };
-
     const renderizaLista = (itens) => {
-      listaDist.innerHTML = ordemRegioes.map((regiao) => {
-        const regionais = itens.filter((item) => item.regiao === regiao);
-        if (!regionais.length) return "";
-        const fichas = regionais.map((item) => {
-          const cobertura = item.segmento === "grandes" && item.cobertura > 1
-            ? ` • cobertura cadastrada em ${item.cobertura} municípios${item.ufs?.length ? ` (${item.ufs.join(", ")})` : ""}` : "";
-          return `<article class="dist-card${selecionado === item.id ? " selecionado" : ""}" id="dist-${escapa(item.id)}" data-id="${escapa(item.id)}">
-            <span class="dist-card__segmento">${item.segmento === "pet" ? "Pet" : "Grandes animais"}</span>
-            <h5>${escapa(item.nome)}</h5>
-            <p class="dist-card__local">${escapa(item.cidade)}/${escapa(item.uf)}${escapa(cobertura)}</p>
-            <div class="dist-card__contatos">${contatos(item)}</div>
-          </article>`;
-        }).join("");
-        return `<section class="dist-regiao" aria-labelledby="regiao-${regiao.toLowerCase().replace(/[^a-z]/g, "-")}">
-          <h4 id="regiao-${regiao.toLowerCase().replace(/[^a-z]/g, "-")}">${regiao} • ${regionais.length}</h4>
-          <div class="dist-regiao__grid">${fichas}</div>
-        </section>`;
-      }).join("");
-      vazioDist.hidden = itens.length > 0;
-      if (itens.length === 0) {
-        vazioDist.textContent = termoBusca
-          ? `Nenhum distribuidor encontrado para "${termoBusca}".`
-          : "Nenhum distribuidor encontrado para este segmento.";
+      if (!listaDist || !contagemDist) return;
+      listaDist.innerHTML = ordemRegioes
+        .map((regiao) => {
+          const regionais = itens.filter((item) => item.regiao === regiao);
+          if (!regionais.length) return "";
+          const fichas = regionais
+            .map((item) => {
+              const cobertura =
+                item.segmento === "grandes" && item.cobertura > 1
+                  ? ` • cobertura cadastrada em ${item.cobertura} municípios${
+                      item.ufs?.length ? ` (${item.ufs.join(", ")})` : ""
+                    }`
+                  : "";
+              return `<article class="dist-card${selecionado === item.id ? " selecionado" : ""}" id="dist-${escapa(item.id)}" data-id="${escapa(item.id)}">
+                <span class="dist-card__segmento dist-card__segmento--${escapa(item.segmento)}">${item.segmento === "pet" ? "Linha Pet" : "Grandes animais"}</span>
+                <h5>${escapa(item.nome)}</h5>
+                <p class="dist-card__local">${escapa(item.cidade)}/${escapa(item.uf)}${escapa(cobertura)}</p>
+                <div class="dist-card__contatos">${contatosHTML(item)}</div>
+              </article>`;
+            })
+            .join("");
+          return `<section class="dist-regiao" aria-labelledby="regiao-${regiao.toLowerCase().replace(/[^a-z]/g, "-")}">
+            <h4 id="regiao-${regiao.toLowerCase().replace(/[^a-z]/g, "-")}">${regiao} • ${regionais.length}</h4>
+            <div class="dist-regiao__grid">${fichas}</div>
+          </section>`;
+        })
+        .join("");
+
+      if (vazioDist) {
+        vazioDist.hidden = itens.length > 0;
+        if (itens.length === 0) {
+          vazioDist.textContent = termoBusca
+            ? `Nenhum distribuidor encontrado para "${termoBusca}".`
+            : "Nenhum distribuidor encontrado para este filtro.";
+        }
       }
-      const sufixoBusca = termoBusca ? ` para "${termoBusca}"` : "";
-      contagemDist.textContent = `${itens.length} ${itens.length === 1 ? "distribuidor encontrado" : "distribuidores encontrados"}${sufixoBusca}`;
+
+      const detalhes = [];
+      if (ufAtiva) detalhes.push(`UF: ${ufAtiva}`);
+      if (termoBusca) detalhes.push(`busca "${termoBusca}"`);
+      const sufixo = detalhes.length ? ` (${detalhes.join(" · ")})` : "";
+      contagemDist.textContent = `${itens.length} ${
+        itens.length === 1 ? "distribuidor encontrado" : "distribuidores encontrados"
+      }${sufixo}`;
+
       listaDist.querySelectorAll(".dist-card").forEach((ficha) => {
         ficha.addEventListener("click", () => destaca(ficha.dataset.id, false));
       });
     };
 
-    const itensAtivos = () => {
-      let base = segmentoAtivo === "todos"
-        ? dadosDist.items
-        : dadosDist.items.filter((item) => item.segmento === segmentoAtivo);
+    /* ---------- Mapa SVG com 27 UFs e Clusters Clicáveis (Home) ---------- */
+    const renderizaMapa = (itens) => {
+      if (!svgMapa) return;
+      const ns = "http://www.w3.org/2000/svg";
+      svgMapa
+        .querySelectorAll(".brasil-base, .uf-camada, .clusters-camada, .dist-marker")
+        .forEach((el) => el.remove());
 
-      if (termoBusca) {
-        const termo = normaliza(termoBusca);
-        const termoDigitos = termoBusca.replace(/\D/g, "");
-        base = base.filter((item) => {
-          const nome = normaliza(item.nome);
-          const cidade = normaliza(item.cidade);
-          const uf = normaliza(item.uf);
-          const regiao = normaliza(item.regiao);
-          const ufs = normaliza((item.ufs || []).join(" "));
-          const email = normaliza(item.email);
-          const tel = String(item.telefone || "").replace(/\D/g, "");
+      const porUf = itens.reduce((acc, item) => {
+        (acc[item.uf] ||= []).push(item);
+        return acc;
+      }, {});
 
-          return (
-            nome.includes(termo) ||
-            cidade.includes(termo) ||
-            uf.includes(termo) ||
-            regiao.includes(termo) ||
-            ufs.includes(termo) ||
-            email.includes(termo) ||
-            (termoDigitos.length >= 2 && tel.includes(termoDigitos))
+      const mostraTooltip = (uf, nome, totalUf, x, y) => {
+        if (!tooltipMapa) return;
+        tooltipMapa.innerHTML =
+          `<strong>${escapa(nome)} (${escapa(uf)})</strong>` +
+          `<span>${
+            totalUf
+              ? `${totalUf} ${totalUf === 1 ? "distribuidor" : "distribuidores"} · clique para consultar`
+              : "Sem sede cadastrada · consulte distribuidores da região"
+          }</span>`;
+        tooltipMapa.hidden = false;
+        const pctX = Math.max(14, Math.min(86, (x / 448) * 100));
+        const pctY = Math.max(10, Math.min(84, (y / 416) * 100));
+        tooltipMapa.style.left = pctX + "%";
+        tooltipMapa.style.top = pctY + "%";
+      };
+
+      const escondeTooltip = () => {
+        if (tooltipMapa) tooltipMapa.hidden = true;
+      };
+
+      // Camada dos 27 estados com divisas reais do IBGE
+      if (Array.isArray(dadosDist.estados) && dadosDist.estados.length) {
+        const gEstados = document.createElementNS(ns, "g");
+        gEstados.setAttribute("class", "uf-camada");
+
+        dadosDist.estados.forEach((est) => {
+          const grupo = porUf[est.uf] || [];
+          const path = document.createElementNS(ns, "path");
+          path.setAttribute("d", est.d);
+          path.setAttribute("data-uf", est.uf);
+          path.setAttribute(
+            "class",
+            "uf-path" + (grupo.length ? " uf-path--ativa" : " uf-path--vazia")
           );
+          path.setAttribute("aria-hidden", "true");
+
+          const aoEntrar = () => mostraTooltip(est.uf, est.nome, grupo.length, est.cx, est.cy);
+          path.addEventListener("mouseenter", aoEntrar);
+          path.addEventListener("mouseleave", escondeTooltip);
+          path.addEventListener("click", () => {
+            abreDiretorio({ uf: grupo.length ? est.uf : "", busca: grupo.length ? "" : est.regiao, origem: abrirModalDist || svgMapa });
+          });
+          gEstados.appendChild(path);
         });
+        svgMapa.appendChild(gEstados);
+
+        // Camada de clusters por UF com contagem e cor por segmento predominante
+        const gClusters = document.createElementNS(ns, "g");
+        gClusters.setAttribute("class", "clusters-camada");
+
+        dadosDist.estados.forEach((est) => {
+          const grupo = porUf[est.uf];
+          if (!grupo || !grupo.length) return;
+          const n = grupo.length;
+          const soPet = grupo.every((i) => i.segmento === "pet");
+          const raio = n >= 10 ? 11.5 : n >= 5 ? 10 : n >= 2 ? 8.8 : 7.2;
+
+          const link = document.createElementNS(ns, "a");
+          link.setAttribute("href", "#dist-uf-" + est.uf);
+          link.setAttribute(
+            "class",
+            "uf-cluster" + (soPet ? " uf-cluster--pet" : " uf-cluster--grandes")
+          );
+          link.setAttribute("data-uf", est.uf);
+          link.setAttribute(
+            "aria-label",
+            `${est.nome} (${est.uf}): ${n} ${n === 1 ? "distribuidor" : "distribuidores"}`
+          );
+
+          const alvo = document.createElementNS(ns, "circle");
+          alvo.setAttribute("class", "dist-marker__alvo");
+          alvo.setAttribute("cx", est.cx);
+          alvo.setAttribute("cy", est.cy);
+          alvo.setAttribute("r", 33);
+
+          const halo = document.createElementNS(ns, "circle");
+          halo.setAttribute("class", "uf-cluster__halo");
+          halo.setAttribute("cx", est.cx);
+          halo.setAttribute("cy", est.cy);
+          halo.setAttribute("r", raio + 3.2);
+
+          const circ = document.createElementNS(ns, "circle");
+          circ.setAttribute("class", "uf-cluster__circ");
+          circ.setAttribute("cx", est.cx);
+          circ.setAttribute("cy", est.cy);
+          circ.setAttribute("r", raio);
+
+          const txt = document.createElementNS(ns, "text");
+          txt.setAttribute("class", "uf-cluster__num");
+          txt.setAttribute("x", est.cx);
+          txt.setAttribute("y", est.cy + 0.5);
+          txt.setAttribute("text-anchor", "middle");
+          txt.setAttribute("dominant-baseline", "central");
+          txt.textContent = String(n);
+
+          link.append(alvo, halo, circ, txt);
+          const aoEntrar = () => mostraTooltip(est.uf, est.nome, n, est.cx, est.cy);
+          link.addEventListener("mouseenter", aoEntrar);
+          link.addEventListener("focus", aoEntrar);
+          link.addEventListener("mouseleave", escondeTooltip);
+          link.addEventListener("blur", escondeTooltip);
+          link.addEventListener("click", (ev) => {
+            ev.preventDefault();
+            abreDiretorio({ uf: est.uf, origem: link });
+          });
+
+          gClusters.appendChild(link);
+        });
+        svgMapa.appendChild(gClusters);
+      } else {
+        const brasil = document.createElementNS(ns, "path");
+        brasil.setAttribute("class", "brasil-base");
+        brasil.setAttribute("d", dadosDist.brasilPath);
+        svgMapa.appendChild(brasil);
       }
-      return base;
     };
 
-    const abreDiretorio = (id, origem) => {
-      termoBusca = "";
-      if (distBuscaInput) distBuscaInput.value = "";
-      if (distBuscaLimpar) distBuscaLimpar.hidden = true;
+    const abreDiretorio = (opcoes) => {
+      const cfg = typeof opcoes === "string" ? { id: opcoes } : opcoes || {};
+      if (cfg.segmento && ["todos", "grandes", "pet"].includes(cfg.segmento)) {
+        segmentoAtivo = cfg.segmento;
+      }
+      ufAtiva = cfg.uf || "";
+      termoBusca = cfg.busca || "";
+      if (distBuscaInput) distBuscaInput.value = termoBusca;
+      if (distBuscaLimpar) distBuscaLimpar.hidden = !termoBusca;
+
+      sincronizaBotoesSegmento();
+      renderizaChipsUfModal();
       const itens = itensAtivos();
-      selecionado = id && itens.some((item) => item.id === id) ? id : "";
+      selecionado = cfg.id && itens.some((item) => item.id === cfg.id) ? cfg.id : "";
       renderizaLista(itens);
-      origemModal = origem || document.activeElement;
-      if (typeof modalDist.showModal === "function") modalDist.showModal();
-      else modalDist.setAttribute("open", "");
+
+      origemModal = cfg.origem || document.activeElement;
+      if (typeof modalDist.showModal === "function") {
+        if (!modalDist.open) modalDist.showModal();
+      } else {
+        modalDist.setAttribute("open", "");
+      }
       document.body.classList.add("dist-modal-aberto");
       window.requestAnimationFrame(() => {
         if (selecionado) destaca(selecionado, true);
         else if (distBuscaInput) distBuscaInput.focus();
-        else fecharModalDist.focus();
+        else if (fecharModalDist) fecharModalDist.focus();
       });
     };
 
@@ -394,19 +720,16 @@
     };
 
     const atualizaMapa = () => {
-      const itens = segmentoAtivo === "todos"
-        ? dadosDist.items
-        : dadosDist.items.filter((item) => item.segmento === segmentoAtivo);
-      if (!itens.some((item) => item.id === selecionado)) selecionado = "";
-      renderizaMapa(itens);
+      renderizaMapa(baseSegmento());
     };
+
+    // Expõe API global para produtos.html, produto.html e dock flutuante
+    window.HAGIL_ABRIR_DISTRIBUIDORES = abreDiretorio;
 
     if (distBuscaInput) {
       distBuscaInput.addEventListener("input", (e) => {
         termoBusca = e.target.value;
-        if (distBuscaLimpar) {
-          distBuscaLimpar.hidden = !termoBusca;
-        }
+        if (distBuscaLimpar) distBuscaLimpar.hidden = !termoBusca;
         renderizaLista(itensAtivos());
       });
       if (distBuscaLimpar) {
@@ -420,23 +743,60 @@
       }
     }
 
+    if (distModalSegs) {
+      distModalSegs.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-modal-segmento]");
+        if (!btn) return;
+        segmentoAtivo = btn.dataset.modalSegmento;
+        ufAtiva = "";
+        sincronizaBotoesSegmento();
+        renderizaChipsUfModal();
+        atualizaMapa();
+        renderizaLista(itensAtivos());
+      });
+    }
+
+    if (distModalUfs) {
+      distModalUfs.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-modal-uf]");
+        if (!btn) return;
+        ufAtiva = btn.dataset.modalUf;
+        renderizaChipsUfModal();
+        renderizaLista(itensAtivos());
+      });
+    }
+
     document.querySelectorAll("[data-segmento]").forEach((botao) => {
       botao.addEventListener("click", () => {
         segmentoAtivo = botao.dataset.segmento;
+        ufAtiva = "";
         selecionado = "";
-        document.querySelectorAll("[data-segmento]").forEach((item) => {
-          const ativo = item === botao;
-          item.setAttribute("aria-pressed", String(ativo));
-          item.classList.toggle("ativo", ativo);
-        });
+        sincronizaBotoesSegmento();
         atualizaMapa();
         if (modalDist.open || modalDist.hasAttribute("open")) {
+          renderizaChipsUfModal();
           renderizaLista(itensAtivos());
         }
       });
     });
-    abrirModalDist.addEventListener("click", () => abreDiretorio("", abrirModalDist));
-    fecharModalDist.addEventListener("click", fechaDiretorio);
+
+    if (abrirModalDist) {
+      abrirModalDist.addEventListener("click", () => abreDiretorio({ origem: abrirModalDist }));
+    }
+
+    document.addEventListener("click", (e) => {
+      const gatilho = e.target.closest("[data-abrir-distribuidores]");
+      if (!gatilho) return;
+      e.preventDefault();
+      abreDiretorio({
+        segmento: gatilho.dataset.distSegmento || undefined,
+        uf: gatilho.dataset.distUf || "",
+        busca: gatilho.dataset.distBusca || "",
+        origem: gatilho
+      });
+    });
+
+    if (fecharModalDist) fecharModalDist.addEventListener("click", fechaDiretorio);
     modalDist.addEventListener("cancel", (evento) => {
       evento.preventDefault();
       fechaDiretorio();
@@ -449,10 +809,123 @@
     modalDist.addEventListener("click", (evento) => {
       if (evento.target !== modalDist) return;
       const caixa = modalDist.getBoundingClientRect();
-      const fora = evento.clientX < caixa.left || evento.clientX > caixa.right ||
-        evento.clientY < caixa.top || evento.clientY > caixa.bottom;
+      const fora =
+        evento.clientX < caixa.left ||
+        evento.clientX > caixa.right ||
+        evento.clientY < caixa.top ||
+        evento.clientY > caixa.bottom;
       if (fora) fechaDiretorio();
     });
+
     atualizaMapa();
   }
+
+  /* ============================================================
+     DOCK FLUTUANTE DISCRETO DE ATENDIMENTO RÁPIDO (global)
+     Botão compacto Campo Vivo -> mini-menu com WhatsApp contextual
+     e atalho para o diretório de distribuidores na UF.
+     ============================================================ */
+  function montaDockAtendimento() {
+    if (document.getElementById("atendimento-dock")) return;
+
+    const contextoAtual = () => {
+      const ctx = window.HAGIL_CONTEXTO_PRODUTO;
+      if (ctx && ctx.nome) {
+        return {
+          mensagem: `Olá! Gostaria de orientação técnica e informações de compra sobre o produto ${ctx.nome} da Hágil Terapêutica.`,
+          segmento: ctx.linhaPrincipal || "grandes",
+          subtitulo: `Sobre ${ctx.nome}`
+        };
+      }
+      return {
+        mensagem:
+          "Olá! Vim pelo site da Hágil Terapêutica e gostaria de atendimento técnico/comercial.",
+        segmento: "todos",
+        subtitulo: "Atendimento técnico e comercial"
+      };
+    };
+
+    const dock = document.createElement("div");
+    dock.className = "atendimento-dock";
+    dock.id = "atendimento-dock";
+    dock.innerHTML = `
+      <div class="atendimento-dock__menu" id="atendimento-dock-menu" role="dialog" aria-label="Canais rápidos de atendimento" hidden>
+        <div class="atendimento-dock__head">
+          <strong>Atendimento Hágil</strong>
+          <span id="atendimento-dock-sub">Atendimento técnico e comercial</span>
+        </div>
+        <a class="atendimento-dock__acao atendimento-dock__acao--wa" id="atendimento-dock-wa" href="https://wa.me/${WA_MATRIZ}" target="_blank" rel="noopener">
+          <span class="atendimento-dock__ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.5 7.4L3 20.5l1.6-5.2A8.4 8.4 0 1 1 21 11.5Z"/></svg>
+          </span>
+          <span>
+            <strong>Falar no WhatsApp</strong>
+            <small>(33) 99970-9559 · Matriz</small>
+          </span>
+        </a>
+        <button class="atendimento-dock__acao" type="button" id="atendimento-dock-dist">
+          <span class="atendimento-dock__ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10Z"/><circle cx="12" cy="11" r="2.2"/></svg>
+          </span>
+          <span>
+            <strong>Encontrar distribuidor</strong>
+            <small>72 pontos nas 5 regiões</small>
+          </span>
+        </button>
+      </div>
+      <button class="atendimento-dock__fab" type="button" id="atendimento-dock-btn" aria-expanded="false" aria-controls="atendimento-dock-menu" aria-label="Abrir atendimento rápido: WhatsApp e distribuidores">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.5 7.4L3 20.5l1.6-5.2A8.4 8.4 0 1 1 21 11.5Z"/></svg>
+        <span class="atendimento-dock__fab-rotulo">Atendimento</span>
+      </button>`;
+
+    document.body.appendChild(dock);
+
+    const btn = document.getElementById("atendimento-dock-btn");
+    const menu = document.getElementById("atendimento-dock-menu");
+    const waLink = document.getElementById("atendimento-dock-wa");
+    const subEl = document.getElementById("atendimento-dock-sub");
+    const distBtn = document.getElementById("atendimento-dock-dist");
+
+    const atualizaContexto = () => {
+      const ctx = contextoAtual();
+      if (waLink) {
+        waLink.href = `https://wa.me/${WA_MATRIZ}?text=${encodeURIComponent(ctx.mensagem)}`;
+      }
+      if (subEl) subEl.textContent = ctx.subtitulo;
+      if (distBtn) distBtn.dataset.segmento = ctx.segmento;
+    };
+
+    const alterna = (abrir) => {
+      const proximo = typeof abrir === "boolean" ? abrir : menu.hidden;
+      if (proximo) atualizaContexto();
+      menu.hidden = !proximo;
+      btn.setAttribute("aria-expanded", String(proximo));
+      dock.classList.toggle("aberto", proximo);
+    };
+
+    btn.addEventListener("click", () => alterna());
+    if (distBtn) {
+      distBtn.addEventListener("click", () => {
+        const seg = distBtn.dataset.segmento || "todos";
+        alterna(false);
+        if (typeof window.HAGIL_ABRIR_DISTRIBUIDORES === "function") {
+          window.HAGIL_ABRIR_DISTRIBUIDORES({ segmento: seg, origem: btn });
+        } else {
+          window.location.href = "index.html#distribuidores";
+        }
+      });
+    }
+
+    document.addEventListener("click", (e) => {
+      if (!menu.hidden && !dock.contains(e.target)) alterna(false);
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !menu.hidden) {
+        alterna(false);
+        btn.focus();
+      }
+    });
+  }
+
+  montaDockAtendimento();
 })();

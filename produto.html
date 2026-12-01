@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Produto | Hágil Terapêutica</title>
-<meta name="description" content="Detalhe de produto do catálogo Hágil Terapêutica (estudo de UI/UX).">
+<meta name="description" content="Detalhe de produto do catálogo Hágil Terapêutica — medicamentos homeopáticos veterinários.">
 <link rel="icon" type="image/png" href="img/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -24,10 +24,11 @@
     <button class="menu-toggle" aria-expanded="false" aria-controls="menu-principal">Menu</button>
     <nav class="site-nav" id="menu-principal" aria-label="Navegação principal">
       <a href="index.html#especies">Espécies</a>
+      <a href="index.html#campanhas">Campanhas</a>
       <a href="index.html#empresa">Empresa</a>
       <a href="index.html#ciencia">Ciência</a>
       <a href="index.html#conteudo">Conteúdo</a>
-      <a href="index.html#distribuidores">Distribuidores</a>
+      <a href="index.html#distribuidores" data-abrir-distribuidores>Distribuidores</a>
       <a class="btn btn--luz" href="produtos.html">Produtos</a>
     </nav>
   </div>
@@ -48,7 +49,7 @@
         <h3>Contato</h3>
         <ul>
           <li><a href="tel:+553335211928">(33) 3521-1928</a></li>
-          <li><a href="tel:+5533999709559">(33) 99970-9559</a></li>
+          <li><a href="https://wa.me/5533999709559" target="_blank" rel="noopener">(33) 99970-9559 · WhatsApp</a></li>
           <li><a href="mailto:contato@hagil.com.br">contato@hagil.com.br</a></li>
           <li>Rua Alzira Lopes de Souza, 98<br>Ipiranga · Teófilo Otoni/MG</li>
         </ul>
@@ -67,7 +68,7 @@
           <li><a href="index.html">Home</a></li>
           <li><a href="produtos.html">Produtos</a></li>
           <li><a href="index.html#empresa">Empresa</a></li>
-          <li><a href="index.html#distribuidores">Distribuidores</a></li>
+          <li><a href="index.html#distribuidores" data-abrir-distribuidores>Distribuidores</a></li>
           <li><a href="https://www.instagram.com/hagilterapeutica/" target="_blank" rel="noopener">Instagram</a></li>
           <li><a href="https://www.youtube.com/user/hagilterapeutica" target="_blank" rel="noopener">YouTube</a></li>
         </ul>
@@ -80,8 +81,9 @@
   </div>
 </footer>
 
-<script src="js/main.js"></script>
+<script src="js/distribuidores.js"></script>
 <script src="js/catalogo.js"></script>
 <script src="js/produto.js"></script>
+<script src="js/main.js"></script>
 </body>
 </html>
