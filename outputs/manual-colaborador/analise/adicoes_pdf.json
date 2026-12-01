@@ -1,0 +1,574 @@
+[
+  {
+    "page": 2,
+    "clip": [
+      38,
+      382,
+      140,
+      456
+    ],
+    "before": 3,
+    "label": "revisado_e_aprovado_originais"
+  },
+  {
+    "page": 4,
+    "clip": [
+      32,
+      35,
+      390,
+      395
+    ],
+    "before": 11,
+    "label": "colaborador_veterano"
+  },
+  {
+    "page": 7,
+    "clip": [
+      74,
+      3,
+      350,
+      578
+    ],
+    "before": 31,
+    "label": "organograma"
+  },
+  {
+    "page": 9,
+    "clip": [
+      32,
+      245.5,
+      390,
+      287
+    ],
+    "before": 125,
+    "label": "reajustes_anuais"
+  },
+  {
+    "page": 9,
+    "clip": [
+      32,
+      473,
+      390,
+      515
+    ],
+    "before": 147,
+    "label": "aviso_ferias_trinta_dias"
+  },
+  {
+    "page": 10,
+    "clip": [
+      32,
+      339,
+      390,
+      398
+    ],
+    "before": 529,
+    "label": "avaliacao_desempenho_promocao"
+  },
+  {
+    "page": 11,
+    "clip": [
+      32,
+      272,
+      390,
+      391
+    ],
+    "before": 403,
+    "label": "ausencias_sangue_eleitor_gestante_filho"
+  },
+  {
+    "page": 12,
+    "clip": [
+      32,
+      58,
+      390,
+      288
+    ],
+    "before": 518,
+    "label": "treinamento_integracao_externo"
+  },
+  {
+    "page": 12,
+    "clip": [
+      32,
+      331,
+      390,
+      357.5
+    ],
+    "before": 173,
+    "label": "quantidade_tres_uniformes"
+  },
+  {
+    "page": 12,
+    "clip": [
+      32,
+      451,
+      390,
+      554
+    ],
+    "before": 181,
+    "label": "cracha_inicio"
+  },
+  {
+    "page": 13,
+    "clip": [
+      32,
+      40,
+      390,
+      126
+    ],
+    "before": 181,
+    "label": "cracha_continuacao"
+  },
+  {
+    "page": 14,
+    "clip": [
+      32,
+      266,
+      390,
+      306
+    ],
+    "before": 498,
+    "label": "saude_unimed_tres_vales"
+  },
+  {
+    "page": 14,
+    "clip": [
+      32,
+      345,
+      390,
+      401
+    ],
+    "before": 498,
+    "label": "saude_coparticipacao"
+  },
+  {
+    "page": 14,
+    "clip": [
+      32,
+      432,
+      390,
+      484
+    ],
+    "before": 496,
+    "label": "odontologico_bb_dental"
+  },
+  {
+    "page": 15,
+    "clip": [
+      32,
+      40,
+      390,
+      84
+    ],
+    "before": 496,
+    "label": "odontologico_sem_carencia_especialistas"
+  },
+  {
+    "page": 15,
+    "clip": [
+      32,
+      100,
+      390,
+      130
+    ],
+    "before": 524,
+    "label": "aniversarios"
+  },
+  {
+    "page": 15,
+    "clip": [
+      32,
+      430,
+      390,
+      496
+    ],
+    "before": 458,
+    "label": "programas_saude_trabalho"
+  },
+  {
+    "page": 15,
+    "clip": [
+      32,
+      524,
+      390,
+      553
+    ],
+    "before": 480,
+    "label": "curso_anual_risco_primeiros_socorros"
+  },
+  {
+    "page": 16,
+    "clip": [
+      32,
+      63.4,
+      390,
+      145
+    ],
+    "before": 490,
+    "label": "acidente_comunicacao_superior_rh"
+  },
+  {
+    "page": 16,
+    "clip": [
+      32,
+      154,
+      390,
+      279
+    ],
+    "before": 253,
+    "label": "cooperativismo_positivismo"
+  },
+  {
+    "page": 19,
+    "clip": [
+      32,
+      40,
+      390,
+      110
+    ],
+    "before": 315,
+    "label": "veiculos_moto_bancarios_outros"
+  },
+  {
+    "page": 19,
+    "clip": [
+      32,
+      237,
+      390,
+      265
+    ],
+    "before": 320,
+    "label": "acidente_veiculo_apuracao"
+  },
+  {
+    "page": 19,
+    "clip": [
+      32,
+      391,
+      390,
+      419
+    ],
+    "before": 371,
+    "label": "habitos_sadios"
+  },
+  {
+    "page": 19,
+    "clip": [
+      32,
+      428,
+      390,
+      554
+    ],
+    "before": 367,
+    "label": "furto_objetos_inicio"
+  },
+  {
+    "page": 20,
+    "clip": [
+      32,
+      83,
+      390,
+      219
+    ],
+    "before": 367,
+    "label": "furto_objetos_continuacao_sem_trecho_aparelhos_pessoais"
+  },
+  {
+    "page": 20,
+    "clip": [
+      32,
+      316,
+      390,
+      385
+    ],
+    "before": 356,
+    "label": "sala_solucoes_reuniao_lanche_equipamentos"
+  },
+  {
+    "page": 20,
+    "clip": [
+      32,
+      483,
+      390,
+      553
+    ],
+    "before": 426,
+    "label": "atestado_entrega_terceiros_consideracao_inicio"
+  },
+  {
+    "page": 21,
+    "clip": [
+      32,
+      40,
+      390,
+      84
+    ],
+    "before": 426,
+    "label": "atestado_consideracao_continuacao"
+  },
+  {
+    "page": 21,
+    "clip": [
+      32,
+      225,
+      390,
+      238
+    ],
+    "before": 106,
+    "label": "domingo_repouso"
+  },
+  {
+    "page": 21,
+    "clip": [
+      32,
+      318,
+      390,
+      387
+    ],
+    "before": 119,
+    "label": "alteracao_horario_esquecimento_ponto"
+  },
+  {
+    "page": 22,
+    "clip": [
+      32,
+      103,
+      390,
+      154
+    ],
+    "before": 361,
+    "label": "rede_servidores"
+  },
+  {
+    "page": 23,
+    "clip": [
+      32,
+      41,
+      390,
+      231
+    ],
+    "before": 335,
+    "label": "desperdicio_materiais_recursos"
+  },
+  {
+    "page": 23,
+    "clip": [
+      32,
+      503,
+      390,
+      517
+    ],
+    "before": 346,
+    "label": "faca_transfira_ligacoes"
+  },
+  {
+    "page": 24,
+    "clip": [
+      32,
+      73,
+      390,
+      100
+    ],
+    "before": 515,
+    "label": "proibicao_manifestacoes"
+  },
+  {
+    "page": 24,
+    "clip": [
+      32,
+      100,
+      390,
+      127
+    ],
+    "before": 515,
+    "label": "proibicao_jogos"
+  },
+  {
+    "page": 24,
+    "clip": [
+      32,
+      127,
+      390,
+      153
+    ],
+    "before": 515,
+    "label": "proibicao_entrada_fora_horario"
+  },
+  {
+    "page": 24,
+    "clip": [
+      32,
+      154,
+      390,
+      193.4
+    ],
+    "before": 515,
+    "label": "proibicao_armas"
+  },
+  {
+    "page": 24,
+    "clip": [
+      32,
+      208,
+      390,
+      234
+    ],
+    "before": 515,
+    "label": "proibicao_politico_partidaria"
+  },
+  {
+    "page": 24,
+    "clip": [
+      32,
+      235,
+      390,
+      260.8
+    ],
+    "before": 515,
+    "label": "proibicao_propinas_comissoes"
+  },
+  {
+    "page": 24,
+    "clip": [
+      32,
+      261,
+      390,
+      288
+    ],
+    "before": 515,
+    "label": "proibicao_retirada_documentos_objetos"
+  },
+  {
+    "page": 24,
+    "clip": [
+      32,
+      288,
+      390,
+      314.8
+    ],
+    "before": 515,
+    "label": "proibicao_servicos_estranhos"
+  },
+  {
+    "page": 24,
+    "clip": [
+      32,
+      315,
+      390,
+      328
+    ],
+    "before": 515,
+    "label": "proibicao_conduzir_terceiros"
+  },
+  {
+    "page": 24,
+    "clip": [
+      32,
+      328,
+      390,
+      355
+    ],
+    "before": 515,
+    "label": "proibicao_emprestar_materiais"
+  },
+  {
+    "page": 24,
+    "clip": [
+      32,
+      355,
+      390,
+      382
+    ],
+    "before": 515,
+    "label": "proibicao_ceder_cracha"
+  },
+  {
+    "page": 24,
+    "clip": [
+      32,
+      382,
+      390,
+      409
+    ],
+    "before": 515,
+    "label": "proibicao_propaganda_nome_empresa"
+  },
+  {
+    "page": 24,
+    "clip": [
+      32,
+      477,
+      390,
+      516
+    ],
+    "before": 515,
+    "label": "proibicao_rabiscar_danificar"
+  },
+  {
+    "page": 25,
+    "clip": [
+      32,
+      165,
+      390,
+      243.835
+    ],
+    "before": 515,
+    "label": "producao_acesso_controlado_objetos_pessoais"
+  },
+  {
+    "page": 25,
+    "clip": [
+      32,
+      272,
+      390,
+      299
+    ],
+    "before": 300,
+    "label": "armario_registro_entrega_chave"
+  },
+  {
+    "page": 25,
+    "clip": [
+      32,
+      380,
+      390,
+      419
+    ],
+    "before": 246,
+    "label": "comunicar_anormalidades_imediacoes"
+  },
+  {
+    "page": 25,
+    "clip": [
+      32,
+      487,
+      390,
+      527
+    ],
+    "before": 335,
+    "label": "desligar_eletricos_energia_tempestade"
+  },
+  {
+    "page": 26,
+    "clip": [
+      32,
+      110.5,
+      390,
+      137.2
+    ],
+    "before": 125,
+    "label": "sigilo_salario"
+  },
+  {
+    "page": 26,
+    "clip": [
+      32,
+      268,
+      390,
+      514
+    ],
+    "before": 535,
+    "label": "penalidades"
+  }
+]

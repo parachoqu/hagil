@@ -1,0 +1,498 @@
+{
+  "illustrations": [
+    {
+      "page": 3,
+      "xref": 22,
+      "bbox": [
+        214.62660217285156,
+        439.93414306640625,
+        365.9195556640625,
+        556.6988525390625
+      ],
+      "size": [
+        631,
+        487
+      ],
+      "clips": [],
+      "label": "mascote_boas_vindas",
+      "before": 9,
+      "status": "ausente"
+    },
+    {
+      "page": 9,
+      "xref": 39,
+      "bbox": [
+        42.950801849365234,
+        163.48617553710938,
+        116.45259094238281,
+        236.98797607421875
+      ],
+      "size": [
+        307,
+        307
+      ],
+      "clips": [],
+      "label": "salario",
+      "before": 125,
+      "status": "ausente"
+    },
+    {
+      "page": 9,
+      "xref": 40,
+      "bbox": [
+        279.8645935058594,
+        381.58209228515625,
+        376.98974609375,
+        474.8223876953125
+      ],
+      "size": [
+        406,
+        389
+      ],
+      "clips": [
+        {
+          "label": "aviso_ferias_trinta_dias",
+          "coverage": 0.02,
+          "before": 147
+        }
+      ],
+      "label": "ferias",
+      "before": 147,
+      "status": "cortada"
+    },
+    {
+      "page": 10,
+      "xref": 43,
+      "bbox": [
+        158.39259338378906,
+        476.19720458984375,
+        262.3124084472656,
+        558.9974975585938
+      ],
+      "size": [
+        434,
+        346
+      ],
+      "clips": [],
+      "label": "faltas_injustificadas",
+      "before": 376,
+      "status": "ausente"
+    },
+    {
+      "page": 12,
+      "xref": 48,
+      "bbox": [
+        226.31219482421875,
+        60.277587890625,
+        378.712646484375,
+        161.31796264648438
+      ],
+      "size": [
+        637,
+        422
+      ],
+      "clips": [
+        {
+          "label": "treinamento_integracao_externo",
+          "coverage": 1.0,
+          "before": 518
+        }
+      ],
+      "label": "treinamento",
+      "before": 518,
+      "status": "inteira"
+    },
+    {
+      "page": 12,
+      "xref": 49,
+      "bbox": [
+        334.360107421875,
+        476.920654296875,
+        378.90771484375,
+        553.0189819335938
+      ],
+      "size": [
+        186,
+        318
+      ],
+      "clips": [
+        {
+          "label": "cracha_inicio",
+          "coverage": 1.0,
+          "before": 181
+        }
+      ],
+      "label": "cracha",
+      "before": 181,
+      "status": "inteira"
+    },
+    {
+      "page": 13,
+      "xref": 52,
+      "bbox": [
+        121.47250366210938,
+        258.02447509765625,
+        299.78814697265625,
+        391.8511962890625
+      ],
+      "size": [
+        744,
+        559
+      ],
+      "clips": [],
+      "label": "armarios",
+      "before": 299,
+      "status": "ausente"
+    },
+    {
+      "page": 14,
+      "xref": 55,
+      "bbox": [
+        279.8796081542969,
+        270.4628601074219,
+        378.3843994140625,
+        343.774169921875
+      ],
+      "size": [
+        412,
+        306
+      ],
+      "clips": [
+        {
+          "label": "saude_unimed_tres_vales",
+          "coverage": 0.485,
+          "before": 498
+        }
+      ],
+      "label": "convenio_unimed",
+      "before": 498,
+      "status": "cortada"
+    },
+    {
+      "page": 14,
+      "xref": 56,
+      "bbox": [
+        278.6972961425781,
+        401.49920654296875,
+        378.2973937988281,
+        475.89959716796875
+      ],
+      "size": [
+        416,
+        311
+      ],
+      "clips": [
+        {
+          "label": "odontologico_bb_dental",
+          "coverage": 0.59,
+          "before": 496
+        }
+      ],
+      "label": "convenio_odontologico",
+      "before": 496,
+      "status": "cortada"
+    },
+    {
+      "page": 15,
+      "xref": 59,
+      "bbox": [
+        288.6741027832031,
+        316.8764953613281,
+        378.43402099609375,
+        407.5967712402344
+      ],
+      "size": [
+        373,
+        378
+      ],
+      "clips": [],
+      "label": "seguranca_trabalho",
+      "before": 458,
+      "status": "ausente"
+    },
+    {
+      "page": 15,
+      "xref": 60,
+      "bbox": [
+        265.88128662109375,
+        118.21063995361328,
+        354.3057861328125,
+        192.78506469726562
+      ],
+      "size": [
+        370,
+        312
+      ],
+      "clips": [
+        {
+          "label": "aniversarios",
+          "coverage": 0.158,
+          "before": 524
+        }
+      ],
+      "label": "aniversarios",
+      "before": 524,
+      "status": "cortada"
+    },
+    {
+      "page": 16,
+      "xref": 63,
+      "bbox": [
+        261.1766052246094,
+        60.26786804199219,
+        378.0780029296875,
+        147.41006469726562
+      ],
+      "size": [
+        487,
+        363
+      ],
+      "clips": [
+        {
+          "label": "acidente_comunicacao_superior_rh",
+          "coverage": 0.936,
+          "before": 490
+        }
+      ],
+      "label": "acidente_trabalho",
+      "before": 490,
+      "status": "cortada"
+    },
+    {
+      "page": 16,
+      "xref": 64,
+      "bbox": [
+        243.59219360351562,
+        176.19760131835938,
+        377.99267578125,
+        272.4380798339844
+      ],
+      "size": [
+        561,
+        402
+      ],
+      "clips": [
+        {
+          "label": "cooperativismo_positivismo",
+          "coverage": 1.0,
+          "before": 253
+        }
+      ],
+      "label": "cooperativismo",
+      "before": 253,
+      "status": "inteira"
+    },
+    {
+      "page": 17,
+      "xref": 67,
+      "bbox": [
+        330.1705017089844,
+        212.61148071289062,
+        379.016845703125,
+        347.4898681640625
+      ],
+      "size": [
+        205,
+        563
+      ],
+      "clips": [],
+      "label": "pontualidade",
+      "before": 108,
+      "status": "ausente"
+    },
+    {
+      "page": 18,
+      "xref": 70,
+      "bbox": [
+        242.4178009033203,
+        56.18720245361328,
+        378.833984375,
+        133.62518310546875
+      ],
+      "size": [
+        571,
+        323
+      ],
+      "clips": [],
+      "label": "sigilo",
+      "before": 188,
+      "status": "ausente"
+    },
+    {
+      "page": 18,
+      "xref": 71,
+      "bbox": [
+        268.3017883300781,
+        232.35760498046875,
+        379.18206787109375,
+        343.9578857421875
+      ],
+      "size": [
+        464,
+        466
+      ],
+      "clips": [],
+      "label": "materiais_e_equipamentos",
+      "before": 335,
+      "status": "ausente"
+    },
+    {
+      "page": 18,
+      "xref": 72,
+      "bbox": [
+        192.4409942626953,
+        443.78076171875,
+        380.0015563964844,
+        521.3428955078125
+      ],
+      "size": [
+        783,
+        324
+      ],
+      "clips": [],
+      "label": "veiculos",
+      "before": 321,
+      "status": "ausente"
+    },
+    {
+      "page": 19,
+      "xref": 75,
+      "bbox": [
+        272.099609375,
+        317.8627014160156,
+        378.5969543457031,
+        366.0516662597656
+      ],
+      "size": [
+        445,
+        202
+      ],
+      "clips": [],
+      "label": "fumo_e_alcool",
+      "before": 373,
+      "status": "ausente"
+    },
+    {
+      "page": 20,
+      "xref": 78,
+      "bbox": [
+        291.6780090332031,
+        386.6720275878906,
+        378.265380859375,
+        513.9552612304688
+      ],
+      "size": [
+        362,
+        531
+      ],
+      "clips": [
+        {
+          "label": "atestado_entrega_terceiros_consideracao_inicio",
+          "coverage": 0.243,
+          "before": 426
+        }
+      ],
+      "label": "atestados",
+      "before": 426,
+      "status": "cortada"
+    },
+    {
+      "page": 21,
+      "xref": 81,
+      "bbox": [
+        264.72979736328125,
+        125.5251693725586,
+        377.99261474609375,
+        205.58236694335938
+      ],
+      "size": [
+        473,
+        335
+      ],
+      "clips": [],
+      "label": "jornada_trabalho",
+      "before": 106,
+      "status": "ausente"
+    },
+    {
+      "page": 22,
+      "xref": 84,
+      "bbox": [
+        43.797298431396484,
+        365.60546875,
+        378.142333984375,
+        531.1062622070312
+      ],
+      "size": [
+        1394,
+        691
+      ],
+      "clips": [],
+      "label": "internet_computadores",
+      "before": 361,
+      "status": "ausente"
+    },
+    {
+      "page": 23,
+      "xref": 87,
+      "bbox": [
+        309.4067077636719,
+        246.60366821289062,
+        378.7696533203125,
+        316.4535827636719
+      ],
+      "size": [
+        290,
+        292
+      ],
+      "clips": [],
+      "label": "telefone",
+      "before": 350,
+      "status": "ausente"
+    },
+    {
+      "page": 26,
+      "xref": 129,
+      "bbox": [
+        42.536399841308594,
+        267.8303527832031,
+        306.2193908691406,
+        385.07867431640625
+      ],
+      "size": [
+        1100,
+        490
+      ],
+      "clips": [
+        {
+          "label": "penalidades",
+          "coverage": 0.999,
+          "before": 535
+        }
+      ],
+      "label": "penalidades",
+      "before": 535,
+      "status": "cortada"
+    }
+  ],
+  "summary": {
+    "inteira": 3,
+    "cortada": 7,
+    "ausente": 13
+  },
+  "special_cases": {
+    "xref30": "Fundo decorativo geometrico cinza da pagina6; nao conteudo textual.",
+    "xref32": "Detalhe verde decorativo da pagina6.",
+    "xref43": "Raster contem faixa de texto cortado no topo que esta mascarada na pagina original; restaurar via recorte renderizado da pagina original, incluindo legenda vetorial Faltas Injustificadas.",
+    "xref90": "Raster de texto antigo mais boneco com sinal de proibicao como marca dagua; inseparaveis. Nao restaurar integralmente pois importaria linhas antigas excluidas em favor do DOCX.",
+    "xrefs92-124": "Icones pequenos de proibicao. Inteiros nos crops exceto122 com topo0.4pt cortado e ausentes100,118,120,124 (linhas atualizadas pelo DOCX).",
+    "absent_icon_matching_docx": {
+      "100": 260,
+      "118": 348,
+      "120": 264,
+      "124": 294
+    },
+    "covers": "Imagens de paginas1 e28 preservadas pelas paginas completas no PDF entregue.",
+    "organogram": "Organograma pagina7 e vetorial, nao aparece em inventario raster; crop existente cobre conteudo."
+  }
+}

@@ -1,0 +1,3039 @@
+{
+  "pdf_pages": 54,
+  "docx_nonempty_paragraphs": 523,
+  "missing_paragraphs": [],
+  "original_pdf_clips": 52,
+  "original_cover_and_back_cover": true,
+  "sources_sha256": {
+    "/home/https/Downloads/Manual do colaborador - TEXTO.pdf": "271dfcffe7ca903da4473c6148a9c7d0be972650b4bb4ede1ddef241af87bb7c",
+    "/home/https/Downloads/Manual do Colaborador - 14.07.25.docx": "2d150addfe0c7b065d90dfeca48895d5f450b2727d5ee2c8b8abe5fb21238e1b"
+  },
+  "clips": [
+    {
+      "page": 2,
+      "clip": [
+        38,
+        382,
+        140,
+        456
+      ],
+      "before": 3,
+      "label": "revisado_e_aprovado_originais",
+      "output_page": 1,
+      "destination": [
+        49.0,
+        127.39999999999998,
+        151.0,
+        201.39999999999998
+      ]
+    },
+    {
+      "page": 4,
+      "clip": [
+        32,
+        35,
+        390,
+        395
+      ],
+      "before": 11,
+      "label": "colaborador_veterano",
+      "output_page": 3,
+      "destination": [
+        49.0,
+        44.0,
+        379.945,
+        376.79385474860334
+      ]
+    },
+    {
+      "page": 7,
+      "clip": [
+        74,
+        3,
+        350,
+        578
+      ],
+      "before": 31,
+      "label": "organograma",
+      "output_page": 6,
+      "destination": [
+        49.0,
+        72.29999999999995,
+        257.8,
+        507.29999999999995
+      ]
+    },
+    {
+      "page": 21,
+      "clip": [
+        32,
+        225,
+        390,
+        238
+      ],
+      "before": 106,
+      "label": "domingo_repouso",
+      "output_page": 13,
+      "destination": [
+        49.0,
+        444.99999999999994,
+        379.945,
+        457.01755586592174
+      ]
+    },
+    {
+      "page": 21,
+      "clip": [
+        32,
+        318,
+        390,
+        387
+      ],
+      "before": 119,
+      "label": "alteracao_horario_esquecimento_ponto",
+      "output_page": 14,
+      "destination": [
+        49.0,
+        448.2999999999998,
+        379.945,
+        512.0854888268154
+      ]
+    },
+    {
+      "page": 9,
+      "clip": [
+        32,
+        245.5,
+        390,
+        287
+      ],
+      "before": 125,
+      "label": "reajustes_anuais",
+      "output_page": 15,
+      "destination": [
+        49.0,
+        328.69999999999993,
+        379.945,
+        367.0637360335195
+      ]
+    },
+    {
+      "page": 26,
+      "clip": [
+        32,
+        110.5,
+        390,
+        137.2
+      ],
+      "before": 125,
+      "label": "sigilo_salario",
+      "output_page": 15,
+      "destination": [
+        49.0,
+        375.0637360335195,
+        379.945,
+        399.74594692737423
+      ]
+    },
+    {
+      "page": 9,
+      "clip": [
+        32,
+        473,
+        390,
+        515
+      ],
+      "before": 147,
+      "label": "aviso_ferias_trinta_dias",
+      "output_page": 17,
+      "destination": [
+        49.0,
+        231.99999999999994,
+        379.945,
+        270.82594972067034
+      ]
+    },
+    {
+      "page": 12,
+      "clip": [
+        32,
+        331,
+        390,
+        357.5
+      ],
+      "before": 173,
+      "label": "quantidade_tres_uniformes",
+      "output_page": 19,
+      "destination": [
+        49.0,
+        277.3999999999999,
+        379.945,
+        301.89732541899434
+      ]
+    },
+    {
+      "page": 12,
+      "clip": [
+        32,
+        451,
+        390,
+        554
+      ],
+      "before": 181,
+      "label": "cracha_inicio",
+      "output_page": 20,
+      "destination": [
+        49.0,
+        76.20000000000003,
+        379.945,
+        171.41601955307266
+      ]
+    },
+    {
+      "page": 13,
+      "clip": [
+        32,
+        40,
+        390,
+        126
+      ],
+      "before": 181,
+      "label": "cracha_continuacao",
+      "output_page": 20,
+      "destination": [
+        49.0,
+        179.41601955307266,
+        379.945,
+        258.9167737430168
+      ]
+    },
+    {
+      "page": 25,
+      "clip": [
+        32,
+        380,
+        390,
+        419
+      ],
+      "before": 246,
+      "label": "comunicar_anormalidades_imediacoes",
+      "output_page": 24,
+      "destination": [
+        49.0,
+        390.3,
+        379.945,
+        426.3526675977654
+      ]
+    },
+    {
+      "page": 16,
+      "clip": [
+        32,
+        154,
+        390,
+        279
+      ],
+      "before": 253,
+      "label": "cooperativismo_positivismo",
+      "output_page": 25,
+      "destination": [
+        49.0,
+        108.40000000000005,
+        379.945,
+        223.95342178770954
+      ]
+    },
+    {
+      "page": 25,
+      "clip": [
+        32,
+        272,
+        390,
+        299
+      ],
+      "before": 300,
+      "label": "armario_registro_entrega_chave",
+      "output_page": 29,
+      "destination": [
+        49.0,
+        183.29999999999995,
+        379.945,
+        208.2595391061452
+      ]
+    },
+    {
+      "page": 19,
+      "clip": [
+        32,
+        40,
+        390,
+        110
+      ],
+      "before": 315,
+      "label": "veiculos_moto_bancarios_outros",
+      "output_page": 30,
+      "destination": [
+        49.0,
+        251.59999999999997,
+        379.945,
+        316.3099162011173
+      ]
+    },
+    {
+      "page": 19,
+      "clip": [
+        32,
+        237,
+        390,
+        265
+      ],
+      "before": 320,
+      "label": "acidente_veiculo_apuracao",
+      "output_page": 30,
+      "destination": [
+        49.0,
+        485.30991620111723,
+        379.945,
+        511.19388268156416
+      ]
+    },
+    {
+      "page": 23,
+      "clip": [
+        32,
+        41,
+        390,
+        231
+      ],
+      "before": 335,
+      "label": "desperdicio_materiais_recursos",
+      "output_page": 32,
+      "destination": [
+        49.0,
+        44.0,
+        379.945,
+        219.64120111731842
+      ]
+    },
+    {
+      "page": 25,
+      "clip": [
+        32,
+        487,
+        390,
+        527
+      ],
+      "before": 335,
+      "label": "desligar_eletricos_energia_tempestade",
+      "output_page": 32,
+      "destination": [
+        49.0,
+        227.64120111731842,
+        379.945,
+        264.61829608938547
+      ]
+    },
+    {
+      "page": 23,
+      "clip": [
+        32,
+        503,
+        390,
+        517
+      ],
+      "before": 346,
+      "label": "faca_transfira_ligacoes",
+      "output_page": 32,
+      "destination": [
+        49.0,
+        519.7182960893855,
+        379.945,
+        532.6602793296089
+      ]
+    },
+    {
+      "page": 20,
+      "clip": [
+        32,
+        316,
+        390,
+        385
+      ],
+      "before": 356,
+      "label": "sala_solucoes_reuniao_lanche_equipamentos",
+      "output_page": 34,
+      "destination": [
+        49.0,
+        44.000000000000014,
+        379.945,
+        107.78548882681565
+      ]
+    },
+    {
+      "page": 22,
+      "clip": [
+        32,
+        103,
+        390,
+        154
+      ],
+      "before": 361,
+      "label": "rede_servidores",
+      "output_page": 34,
+      "destination": [
+        49.0,
+        304.6854888268156,
+        379.945,
+        351.83128491620107
+      ]
+    },
+    {
+      "page": 19,
+      "clip": [
+        32,
+        428,
+        390,
+        554
+      ],
+      "before": 367,
+      "label": "furto_objetos_inicio",
+      "output_page": 35,
+      "destination": [
+        49.0,
+        135.40000000000003,
+        379.945,
+        251.87784916201122
+      ]
+    },
+    {
+      "page": 20,
+      "clip": [
+        32,
+        83,
+        390,
+        219
+      ],
+      "before": 367,
+      "label": "furto_objetos_continuacao_sem_trecho_aparelhos_pessoais",
+      "output_page": 35,
+      "destination": [
+        49.0,
+        259.8778491620112,
+        379.945,
+        385.5999720670392
+      ]
+    },
+    {
+      "page": 19,
+      "clip": [
+        32,
+        391,
+        390,
+        419
+      ],
+      "before": 371,
+      "label": "habitos_sadios",
+      "output_page": 36,
+      "destination": [
+        49.0,
+        44.0,
+        379.945,
+        69.88396648044693
+      ]
+    },
+    {
+      "page": 11,
+      "clip": [
+        32,
+        272,
+        390,
+        391
+      ],
+      "before": 403,
+      "label": "ausencias_sangue_eleitor_gestante_filho",
+      "output_page": 38,
+      "destination": [
+        49.0,
+        264.5,
+        379.945,
+        374.5068575418994
+      ]
+    },
+    {
+      "page": 20,
+      "clip": [
+        32,
+        483,
+        390,
+        553
+      ],
+      "before": 426,
+      "label": "atestado_entrega_terceiros_consideracao_inicio",
+      "output_page": 39,
+      "destination": [
+        49.0,
+        437.69999999999993,
+        379.945,
+        502.40991620111726
+      ]
+    },
+    {
+      "page": 21,
+      "clip": [
+        32,
+        40,
+        390,
+        84
+      ],
+      "before": 426,
+      "label": "atestado_consideracao_continuacao",
+      "output_page": 40,
+      "destination": [
+        49.0,
+        43.99999999999999,
+        379.945,
+        84.67480446927374
+      ]
+    },
+    {
+      "page": 15,
+      "clip": [
+        32,
+        430,
+        390,
+        496
+      ],
+      "before": 458,
+      "label": "programas_saude_trabalho",
+      "output_page": 42,
+      "destination": [
+        49.0,
+        332.99999999999983,
+        379.945,
+        394.01220670391046
+      ]
+    },
+    {
+      "page": 15,
+      "clip": [
+        32,
+        524,
+        390,
+        553
+      ],
+      "before": 480,
+      "label": "curso_anual_risco_primeiros_socorros",
+      "output_page": 44,
+      "destination": [
+        49.0,
+        181.10000000000002,
+        379.945,
+        207.90839385474862
+      ]
+    },
+    {
+      "page": 16,
+      "clip": [
+        32,
+        63.4,
+        390,
+        145
+      ],
+      "before": 490,
+      "label": "acidente_comunicacao_superior_rh",
+      "output_page": 45,
+      "destination": [
+        49.0,
+        108.40000000000002,
+        379.945,
+        183.83327374301678
+      ]
+    },
+    {
+      "page": 14,
+      "clip": [
+        32,
+        432,
+        390,
+        484
+      ],
+      "before": 496,
+      "label": "odontologico_bb_dental",
+      "output_page": 45,
+      "destination": [
+        49.0,
+        412.9332737430167,
+        379.945,
+        461.00349720670386
+      ]
+    },
+    {
+      "page": 15,
+      "clip": [
+        32,
+        40,
+        390,
+        84
+      ],
+      "before": 496,
+      "label": "odontologico_sem_carencia_especialistas",
+      "output_page": 45,
+      "destination": [
+        49.0,
+        469.00349720670386,
+        379.945,
+        509.6783016759776
+      ]
+    },
+    {
+      "page": 14,
+      "clip": [
+        32,
+        266,
+        390,
+        306
+      ],
+      "before": 498,
+      "label": "saude_unimed_tres_vales",
+      "output_page": 46,
+      "destination": [
+        49.0,
+        144.99999999999994,
+        379.945,
+        181.977094972067
+      ]
+    },
+    {
+      "page": 14,
+      "clip": [
+        32,
+        345,
+        390,
+        401
+      ],
+      "before": 498,
+      "label": "saude_coparticipacao",
+      "output_page": 46,
+      "destination": [
+        49.0,
+        189.977094972067,
+        379.945,
+        241.74502793296085
+      ]
+    },
+    {
+      "page": 24,
+      "clip": [
+        32,
+        73,
+        390,
+        100
+      ],
+      "before": 515,
+      "label": "proibicao_manifestacoes",
+      "output_page": 47,
+      "destination": [
+        49.0,
+        463.8999999999998,
+        379.945,
+        488.85953910614506
+      ]
+    },
+    {
+      "page": 24,
+      "clip": [
+        32,
+        100,
+        390,
+        127
+      ],
+      "before": 515,
+      "label": "proibicao_jogos",
+      "output_page": 47,
+      "destination": [
+        49.0,
+        496.8595391061451,
+        379.945,
+        521.8190782122904
+      ]
+    },
+    {
+      "page": 24,
+      "clip": [
+        32,
+        127,
+        390,
+        153
+      ],
+      "before": 515,
+      "label": "proibicao_entrada_fora_horario",
+      "output_page": 48,
+      "destination": [
+        49.0,
+        44.000000000000014,
+        379.945,
+        68.03511173184359
+      ]
+    },
+    {
+      "page": 24,
+      "clip": [
+        32,
+        154,
+        390,
+        193.4
+      ],
+      "before": 515,
+      "label": "proibicao_armas",
+      "output_page": 48,
+      "destination": [
+        49.0,
+        76.03511173184357,
+        379.945,
+        112.45755027932961
+      ]
+    },
+    {
+      "page": 24,
+      "clip": [
+        32,
+        208,
+        390,
+        234
+      ],
+      "before": 515,
+      "label": "proibicao_politico_partidaria",
+      "output_page": 48,
+      "destination": [
+        49.0,
+        120.45755027932962,
+        379.945,
+        144.4926620111732
+      ]
+    },
+    {
+      "page": 24,
+      "clip": [
+        32,
+        235,
+        390,
+        260.8
+      ],
+      "before": 515,
+      "label": "proibicao_propinas_comissoes",
+      "output_page": 48,
+      "destination": [
+        49.0,
+        152.4926620111732,
+        379.945,
+        176.34288826815646
+      ]
+    },
+    {
+      "page": 24,
+      "clip": [
+        32,
+        261,
+        390,
+        288
+      ],
+      "before": 515,
+      "label": "proibicao_retirada_documentos_objetos",
+      "output_page": 48,
+      "destination": [
+        49.0,
+        184.34288826815646,
+        379.945,
+        209.30242737430171
+      ]
+    },
+    {
+      "page": 24,
+      "clip": [
+        32,
+        288,
+        390,
+        314.8
+      ],
+      "before": 515,
+      "label": "proibicao_servicos_estranhos",
+      "output_page": 48,
+      "destination": [
+        49.0,
+        217.30242737430171,
+        379.945,
+        242.07708100558665
+      ]
+    },
+    {
+      "page": 24,
+      "clip": [
+        32,
+        315,
+        390,
+        328
+      ],
+      "before": 515,
+      "label": "proibicao_conduzir_terceiros",
+      "output_page": 48,
+      "destination": [
+        49.0,
+        250.07708100558665,
+        379.945,
+        262.09463687150844
+      ]
+    },
+    {
+      "page": 24,
+      "clip": [
+        32,
+        328,
+        390,
+        355
+      ],
+      "before": 515,
+      "label": "proibicao_emprestar_materiais",
+      "output_page": 48,
+      "destination": [
+        49.0,
+        270.09463687150844,
+        379.945,
+        295.0541759776537
+      ]
+    },
+    {
+      "page": 24,
+      "clip": [
+        32,
+        355,
+        390,
+        382
+      ],
+      "before": 515,
+      "label": "proibicao_ceder_cracha",
+      "output_page": 48,
+      "destination": [
+        49.0,
+        303.0541759776537,
+        379.945,
+        328.01371508379896
+      ]
+    },
+    {
+      "page": 24,
+      "clip": [
+        32,
+        382,
+        390,
+        409
+      ],
+      "before": 515,
+      "label": "proibicao_propaganda_nome_empresa",
+      "output_page": 48,
+      "destination": [
+        49.0,
+        336.01371508379896,
+        379.945,
+        360.9732541899442
+      ]
+    },
+    {
+      "page": 24,
+      "clip": [
+        32,
+        477,
+        390,
+        516
+      ],
+      "before": 515,
+      "label": "proibicao_rabiscar_danificar",
+      "output_page": 48,
+      "destination": [
+        49.0,
+        368.9732541899442,
+        379.945,
+        405.0259217877096
+      ]
+    },
+    {
+      "page": 25,
+      "clip": [
+        32,
+        165,
+        390,
+        243.835
+      ],
+      "before": 515,
+      "label": "producao_acesso_controlado_objetos_pessoais",
+      "output_page": 48,
+      "destination": [
+        49.0,
+        413.0259217877096,
+        379.945,
+        485.90315384078224
+      ]
+    },
+    {
+      "page": 12,
+      "clip": [
+        32,
+        58,
+        390,
+        288
+      ],
+      "before": 518,
+      "label": "treinamento_integracao_externo",
+      "output_page": 49,
+      "destination": [
+        49.0,
+        85.00000000000003,
+        379.945,
+        297.61829608938547
+      ]
+    },
+    {
+      "page": 15,
+      "clip": [
+        32,
+        100,
+        390,
+        130
+      ],
+      "before": 524,
+      "label": "aniversarios",
+      "output_page": 49,
+      "destination": [
+        49.0,
+        442.61829608938547,
+        379.945,
+        470.35111731843574
+      ]
+    },
+    {
+      "page": 10,
+      "clip": [
+        32,
+        339,
+        390,
+        398
+      ],
+      "before": 529,
+      "label": "avaliacao_desempenho_promocao",
+      "output_page": 50,
+      "destination": [
+        49.0,
+        106.99999999999999,
+        379.945,
+        161.54121508379887
+      ]
+    },
+    {
+      "page": 26,
+      "clip": [
+        32,
+        268,
+        390,
+        514
+      ],
+      "before": 535,
+      "label": "penalidades",
+      "output_page": 51,
+      "destination": [
+        49.0,
+        63.00000000000003,
+        379.945,
+        290.40913407821233
+      ]
+    }
+  ],
+  "paragraph_pages": [
+    {
+      "paragraph": 0,
+      "body_page": 1
+    },
+    {
+      "paragraph": 1,
+      "body_page": 1
+    },
+    {
+      "paragraph": 2,
+      "body_page": 1
+    },
+    {
+      "paragraph": 3,
+      "body_page": 1
+    },
+    {
+      "paragraph": 4,
+      "body_page": 1
+    },
+    {
+      "paragraph": 5,
+      "body_page": 2
+    },
+    {
+      "paragraph": 6,
+      "body_page": 2
+    },
+    {
+      "paragraph": 7,
+      "body_page": 2
+    },
+    {
+      "paragraph": 8,
+      "body_page": 2
+    },
+    {
+      "paragraph": 9,
+      "body_page": 2
+    },
+    {
+      "paragraph": 10,
+      "body_page": 2
+    },
+    {
+      "paragraph": 11,
+      "body_page": 4
+    },
+    {
+      "paragraph": 12,
+      "body_page": 4
+    },
+    {
+      "paragraph": 13,
+      "body_page": 4
+    },
+    {
+      "paragraph": 14,
+      "body_page": 4
+    },
+    {
+      "paragraph": 15,
+      "body_page": 4
+    },
+    {
+      "paragraph": 16,
+      "body_page": 4
+    },
+    {
+      "paragraph": 17,
+      "body_page": 4
+    },
+    {
+      "paragraph": 18,
+      "body_page": 4
+    },
+    {
+      "paragraph": 19,
+      "body_page": 4
+    },
+    {
+      "paragraph": 20,
+      "body_page": 4
+    },
+    {
+      "paragraph": 21,
+      "body_page": 5
+    },
+    {
+      "paragraph": 22,
+      "body_page": 5
+    },
+    {
+      "paragraph": 23,
+      "body_page": 5
+    },
+    {
+      "paragraph": 24,
+      "body_page": 5
+    },
+    {
+      "paragraph": 25,
+      "body_page": 5
+    },
+    {
+      "paragraph": 26,
+      "body_page": 5
+    },
+    {
+      "paragraph": 27,
+      "body_page": 5
+    },
+    {
+      "paragraph": 28,
+      "body_page": 5
+    },
+    {
+      "paragraph": 29,
+      "body_page": 6
+    },
+    {
+      "paragraph": 31,
+      "body_page": 7
+    },
+    {
+      "paragraph": 32,
+      "body_page": 7
+    },
+    {
+      "paragraph": 33,
+      "body_page": 7
+    },
+    {
+      "paragraph": 34,
+      "body_page": 7
+    },
+    {
+      "paragraph": 35,
+      "body_page": 7
+    },
+    {
+      "paragraph": 36,
+      "body_page": 7
+    },
+    {
+      "paragraph": 37,
+      "body_page": 7
+    },
+    {
+      "paragraph": 38,
+      "body_page": 8
+    },
+    {
+      "paragraph": 39,
+      "body_page": 8
+    },
+    {
+      "paragraph": 40,
+      "body_page": 8
+    },
+    {
+      "paragraph": 41,
+      "body_page": 8
+    },
+    {
+      "paragraph": 42,
+      "body_page": 8
+    },
+    {
+      "paragraph": 43,
+      "body_page": 8
+    },
+    {
+      "paragraph": 44,
+      "body_page": 8
+    },
+    {
+      "paragraph": 45,
+      "body_page": 8
+    },
+    {
+      "paragraph": 46,
+      "body_page": 8
+    },
+    {
+      "paragraph": 47,
+      "body_page": 8
+    },
+    {
+      "paragraph": 48,
+      "body_page": 8
+    },
+    {
+      "paragraph": 49,
+      "body_page": 8
+    },
+    {
+      "paragraph": 50,
+      "body_page": 8
+    },
+    {
+      "paragraph": 51,
+      "body_page": 8
+    },
+    {
+      "paragraph": 52,
+      "body_page": 8
+    },
+    {
+      "paragraph": 53,
+      "body_page": 8
+    },
+    {
+      "paragraph": 54,
+      "body_page": 8
+    },
+    {
+      "paragraph": 55,
+      "body_page": 8
+    },
+    {
+      "paragraph": 56,
+      "body_page": 8
+    },
+    {
+      "paragraph": 57,
+      "body_page": 8
+    },
+    {
+      "paragraph": 58,
+      "body_page": 9
+    },
+    {
+      "paragraph": 59,
+      "body_page": 9
+    },
+    {
+      "paragraph": 60,
+      "body_page": 9
+    },
+    {
+      "paragraph": 61,
+      "body_page": 9
+    },
+    {
+      "paragraph": 62,
+      "body_page": 9
+    },
+    {
+      "paragraph": 63,
+      "body_page": 9
+    },
+    {
+      "paragraph": 64,
+      "body_page": 9
+    },
+    {
+      "paragraph": 65,
+      "body_page": 9
+    },
+    {
+      "paragraph": 66,
+      "body_page": 9
+    },
+    {
+      "paragraph": 67,
+      "body_page": 9
+    },
+    {
+      "paragraph": 68,
+      "body_page": 9
+    },
+    {
+      "paragraph": 69,
+      "body_page": 9
+    },
+    {
+      "paragraph": 70,
+      "body_page": 10
+    },
+    {
+      "paragraph": 71,
+      "body_page": 10
+    },
+    {
+      "paragraph": 72,
+      "body_page": 10
+    },
+    {
+      "paragraph": 73,
+      "body_page": 10
+    },
+    {
+      "paragraph": 74,
+      "body_page": 10
+    },
+    {
+      "paragraph": 75,
+      "body_page": 10
+    },
+    {
+      "paragraph": 76,
+      "body_page": 10
+    },
+    {
+      "paragraph": 77,
+      "body_page": 10
+    },
+    {
+      "paragraph": 78,
+      "body_page": 11
+    },
+    {
+      "paragraph": 79,
+      "body_page": 11
+    },
+    {
+      "paragraph": 80,
+      "body_page": 12
+    },
+    {
+      "paragraph": 81,
+      "body_page": 12
+    },
+    {
+      "paragraph": 82,
+      "body_page": 12
+    },
+    {
+      "paragraph": 83,
+      "body_page": 12
+    },
+    {
+      "paragraph": 84,
+      "body_page": 12
+    },
+    {
+      "paragraph": 85,
+      "body_page": 12
+    },
+    {
+      "paragraph": 86,
+      "body_page": 12
+    },
+    {
+      "paragraph": 87,
+      "body_page": 12
+    },
+    {
+      "paragraph": 88,
+      "body_page": 12
+    },
+    {
+      "paragraph": 89,
+      "body_page": 12
+    },
+    {
+      "paragraph": 90,
+      "body_page": 12
+    },
+    {
+      "paragraph": 91,
+      "body_page": 12
+    },
+    {
+      "paragraph": 92,
+      "body_page": 13
+    },
+    {
+      "paragraph": 93,
+      "body_page": 13
+    },
+    {
+      "paragraph": 94,
+      "body_page": 13
+    },
+    {
+      "paragraph": 95,
+      "body_page": 13
+    },
+    {
+      "paragraph": 96,
+      "body_page": 13
+    },
+    {
+      "paragraph": 97,
+      "body_page": 13
+    },
+    {
+      "paragraph": 98,
+      "body_page": 13
+    },
+    {
+      "paragraph": 99,
+      "body_page": 13
+    },
+    {
+      "paragraph": 100,
+      "body_page": 13
+    },
+    {
+      "paragraph": 101,
+      "body_page": 13
+    },
+    {
+      "paragraph": 102,
+      "body_page": 13
+    },
+    {
+      "paragraph": 103,
+      "body_page": 13
+    },
+    {
+      "paragraph": 104,
+      "body_page": 13
+    },
+    {
+      "paragraph": 105,
+      "body_page": 13
+    },
+    {
+      "paragraph": 106,
+      "body_page": 13
+    },
+    {
+      "paragraph": 107,
+      "body_page": 13
+    },
+    {
+      "paragraph": 108,
+      "body_page": 14
+    },
+    {
+      "paragraph": 109,
+      "body_page": 14
+    },
+    {
+      "paragraph": 110,
+      "body_page": 14
+    },
+    {
+      "paragraph": 111,
+      "body_page": 14
+    },
+    {
+      "paragraph": 112,
+      "body_page": 14
+    },
+    {
+      "paragraph": 113,
+      "body_page": 14
+    },
+    {
+      "paragraph": 114,
+      "body_page": 14
+    },
+    {
+      "paragraph": 115,
+      "body_page": 14
+    },
+    {
+      "paragraph": 116,
+      "body_page": 14
+    },
+    {
+      "paragraph": 117,
+      "body_page": 14
+    },
+    {
+      "paragraph": 118,
+      "body_page": 14
+    },
+    {
+      "paragraph": 119,
+      "body_page": 15
+    },
+    {
+      "paragraph": 120,
+      "body_page": 15
+    },
+    {
+      "paragraph": 121,
+      "body_page": 15
+    },
+    {
+      "paragraph": 122,
+      "body_page": 15
+    },
+    {
+      "paragraph": 123,
+      "body_page": 15
+    },
+    {
+      "paragraph": 124,
+      "body_page": 15
+    },
+    {
+      "paragraph": 125,
+      "body_page": 15
+    },
+    {
+      "paragraph": 126,
+      "body_page": 15
+    },
+    {
+      "paragraph": 127,
+      "body_page": 16
+    },
+    {
+      "paragraph": 128,
+      "body_page": 16
+    },
+    {
+      "paragraph": 129,
+      "body_page": 16
+    },
+    {
+      "paragraph": 130,
+      "body_page": 16
+    },
+    {
+      "paragraph": 131,
+      "body_page": 16
+    },
+    {
+      "paragraph": 132,
+      "body_page": 16
+    },
+    {
+      "paragraph": 133,
+      "body_page": 16
+    },
+    {
+      "paragraph": 134,
+      "body_page": 16
+    },
+    {
+      "paragraph": 135,
+      "body_page": 16
+    },
+    {
+      "paragraph": 136,
+      "body_page": 16
+    },
+    {
+      "paragraph": 137,
+      "body_page": 16
+    },
+    {
+      "paragraph": 138,
+      "body_page": 16
+    },
+    {
+      "paragraph": 139,
+      "body_page": 16
+    },
+    {
+      "paragraph": 140,
+      "body_page": 16
+    },
+    {
+      "paragraph": 141,
+      "body_page": 16
+    },
+    {
+      "paragraph": 142,
+      "body_page": 17
+    },
+    {
+      "paragraph": 143,
+      "body_page": 17
+    },
+    {
+      "paragraph": 144,
+      "body_page": 17
+    },
+    {
+      "paragraph": 145,
+      "body_page": 17
+    },
+    {
+      "paragraph": 146,
+      "body_page": 17
+    },
+    {
+      "paragraph": 147,
+      "body_page": 17
+    },
+    {
+      "paragraph": 148,
+      "body_page": 17
+    },
+    {
+      "paragraph": 149,
+      "body_page": 17
+    },
+    {
+      "paragraph": 150,
+      "body_page": 17
+    },
+    {
+      "paragraph": 151,
+      "body_page": 17
+    },
+    {
+      "paragraph": 152,
+      "body_page": 17
+    },
+    {
+      "paragraph": 153,
+      "body_page": 17
+    },
+    {
+      "paragraph": 154,
+      "body_page": 17
+    },
+    {
+      "paragraph": 155,
+      "body_page": 18
+    },
+    {
+      "paragraph": 156,
+      "body_page": 18
+    },
+    {
+      "paragraph": 157,
+      "body_page": 18
+    },
+    {
+      "paragraph": 158,
+      "body_page": 18
+    },
+    {
+      "paragraph": 159,
+      "body_page": 18
+    },
+    {
+      "paragraph": 160,
+      "body_page": 18
+    },
+    {
+      "paragraph": 161,
+      "body_page": 18
+    },
+    {
+      "paragraph": 162,
+      "body_page": 18
+    },
+    {
+      "paragraph": 163,
+      "body_page": 18
+    },
+    {
+      "paragraph": 164,
+      "body_page": 18
+    },
+    {
+      "paragraph": 165,
+      "body_page": 18
+    },
+    {
+      "paragraph": 166,
+      "body_page": 18
+    },
+    {
+      "paragraph": 167,
+      "body_page": 19
+    },
+    {
+      "paragraph": 168,
+      "body_page": 19
+    },
+    {
+      "paragraph": 169,
+      "body_page": 19
+    },
+    {
+      "paragraph": 170,
+      "body_page": 19
+    },
+    {
+      "paragraph": 171,
+      "body_page": 19
+    },
+    {
+      "paragraph": 172,
+      "body_page": 19
+    },
+    {
+      "paragraph": 173,
+      "body_page": 19
+    },
+    {
+      "paragraph": 174,
+      "body_page": 19
+    },
+    {
+      "paragraph": 175,
+      "body_page": 19
+    },
+    {
+      "paragraph": 176,
+      "body_page": 19
+    },
+    {
+      "paragraph": 177,
+      "body_page": 19
+    },
+    {
+      "paragraph": 178,
+      "body_page": 19
+    },
+    {
+      "paragraph": 179,
+      "body_page": 19
+    },
+    {
+      "paragraph": 180,
+      "body_page": 20
+    },
+    {
+      "paragraph": 181,
+      "body_page": 20
+    },
+    {
+      "paragraph": 182,
+      "body_page": 20
+    },
+    {
+      "paragraph": 183,
+      "body_page": 20
+    },
+    {
+      "paragraph": 184,
+      "body_page": 20
+    },
+    {
+      "paragraph": 185,
+      "body_page": 20
+    },
+    {
+      "paragraph": 186,
+      "body_page": 20
+    },
+    {
+      "paragraph": 187,
+      "body_page": 21
+    },
+    {
+      "paragraph": 188,
+      "body_page": 21
+    },
+    {
+      "paragraph": 189,
+      "body_page": 21
+    },
+    {
+      "paragraph": 190,
+      "body_page": 21
+    },
+    {
+      "paragraph": 191,
+      "body_page": 21
+    },
+    {
+      "paragraph": 192,
+      "body_page": 21
+    },
+    {
+      "paragraph": 193,
+      "body_page": 21
+    },
+    {
+      "paragraph": 195,
+      "body_page": 21
+    },
+    {
+      "paragraph": 196,
+      "body_page": 21
+    },
+    {
+      "paragraph": 197,
+      "body_page": 21
+    },
+    {
+      "paragraph": 198,
+      "body_page": 22
+    },
+    {
+      "paragraph": 199,
+      "body_page": 22
+    },
+    {
+      "paragraph": 200,
+      "body_page": 22
+    },
+    {
+      "paragraph": 201,
+      "body_page": 22
+    },
+    {
+      "paragraph": 202,
+      "body_page": 22
+    },
+    {
+      "paragraph": 203,
+      "body_page": 22
+    },
+    {
+      "paragraph": 204,
+      "body_page": 22
+    },
+    {
+      "paragraph": 205,
+      "body_page": 22
+    },
+    {
+      "paragraph": 206,
+      "body_page": 22
+    },
+    {
+      "paragraph": 207,
+      "body_page": 22
+    },
+    {
+      "paragraph": 208,
+      "body_page": 22
+    },
+    {
+      "paragraph": 209,
+      "body_page": 22
+    },
+    {
+      "paragraph": 210,
+      "body_page": 22
+    },
+    {
+      "paragraph": 211,
+      "body_page": 22
+    },
+    {
+      "paragraph": 212,
+      "body_page": 22
+    },
+    {
+      "paragraph": 213,
+      "body_page": 22
+    },
+    {
+      "paragraph": 214,
+      "body_page": 22
+    },
+    {
+      "paragraph": 216,
+      "body_page": 23
+    },
+    {
+      "paragraph": 218,
+      "body_page": 23
+    },
+    {
+      "paragraph": 219,
+      "body_page": 23
+    },
+    {
+      "paragraph": 220,
+      "body_page": 23
+    },
+    {
+      "paragraph": 221,
+      "body_page": 23
+    },
+    {
+      "paragraph": 222,
+      "body_page": 23
+    },
+    {
+      "paragraph": 223,
+      "body_page": 23
+    },
+    {
+      "paragraph": 224,
+      "body_page": 23
+    },
+    {
+      "paragraph": 226,
+      "body_page": 23
+    },
+    {
+      "paragraph": 227,
+      "body_page": 23
+    },
+    {
+      "paragraph": 228,
+      "body_page": 23
+    },
+    {
+      "paragraph": 229,
+      "body_page": 23
+    },
+    {
+      "paragraph": 230,
+      "body_page": 23
+    },
+    {
+      "paragraph": 231,
+      "body_page": 23
+    },
+    {
+      "paragraph": 233,
+      "body_page": 24
+    },
+    {
+      "paragraph": 235,
+      "body_page": 24
+    },
+    {
+      "paragraph": 236,
+      "body_page": 24
+    },
+    {
+      "paragraph": 237,
+      "body_page": 24
+    },
+    {
+      "paragraph": 238,
+      "body_page": 24
+    },
+    {
+      "paragraph": 239,
+      "body_page": 24
+    },
+    {
+      "paragraph": 240,
+      "body_page": 24
+    },
+    {
+      "paragraph": 241,
+      "body_page": 24
+    },
+    {
+      "paragraph": 242,
+      "body_page": 24
+    },
+    {
+      "paragraph": 243,
+      "body_page": 24
+    },
+    {
+      "paragraph": 244,
+      "body_page": 24
+    },
+    {
+      "paragraph": 245,
+      "body_page": 24
+    },
+    {
+      "paragraph": 246,
+      "body_page": 24
+    },
+    {
+      "paragraph": 247,
+      "body_page": 24
+    },
+    {
+      "paragraph": 248,
+      "body_page": 24
+    },
+    {
+      "paragraph": 249,
+      "body_page": 24
+    },
+    {
+      "paragraph": 250,
+      "body_page": 25
+    },
+    {
+      "paragraph": 251,
+      "body_page": 25
+    },
+    {
+      "paragraph": 253,
+      "body_page": 25
+    },
+    {
+      "paragraph": 254,
+      "body_page": 25
+    },
+    {
+      "paragraph": 255,
+      "body_page": 25
+    },
+    {
+      "paragraph": 256,
+      "body_page": 25
+    },
+    {
+      "paragraph": 257,
+      "body_page": 25
+    },
+    {
+      "paragraph": 258,
+      "body_page": 25
+    },
+    {
+      "paragraph": 259,
+      "body_page": 25
+    },
+    {
+      "paragraph": 260,
+      "body_page": 26
+    },
+    {
+      "paragraph": 261,
+      "body_page": 26
+    },
+    {
+      "paragraph": 262,
+      "body_page": 26
+    },
+    {
+      "paragraph": 263,
+      "body_page": 26
+    },
+    {
+      "paragraph": 264,
+      "body_page": 26
+    },
+    {
+      "paragraph": 265,
+      "body_page": 26
+    },
+    {
+      "paragraph": 266,
+      "body_page": 26
+    },
+    {
+      "paragraph": 267,
+      "body_page": 26
+    },
+    {
+      "paragraph": 268,
+      "body_page": 26
+    },
+    {
+      "paragraph": 269,
+      "body_page": 26
+    },
+    {
+      "paragraph": 270,
+      "body_page": 26
+    },
+    {
+      "paragraph": 271,
+      "body_page": 26
+    },
+    {
+      "paragraph": 272,
+      "body_page": 26
+    },
+    {
+      "paragraph": 273,
+      "body_page": 26
+    },
+    {
+      "paragraph": 274,
+      "body_page": 27
+    },
+    {
+      "paragraph": 275,
+      "body_page": 27
+    },
+    {
+      "paragraph": 276,
+      "body_page": 27
+    },
+    {
+      "paragraph": 277,
+      "body_page": 27
+    },
+    {
+      "paragraph": 278,
+      "body_page": 27
+    },
+    {
+      "paragraph": 279,
+      "body_page": 27
+    },
+    {
+      "paragraph": 280,
+      "body_page": 27
+    },
+    {
+      "paragraph": 281,
+      "body_page": 27
+    },
+    {
+      "paragraph": 282,
+      "body_page": 27
+    },
+    {
+      "paragraph": 283,
+      "body_page": 27
+    },
+    {
+      "paragraph": 284,
+      "body_page": 27
+    },
+    {
+      "paragraph": 285,
+      "body_page": 27
+    },
+    {
+      "paragraph": 286,
+      "body_page": 28
+    },
+    {
+      "paragraph": 287,
+      "body_page": 28
+    },
+    {
+      "paragraph": 288,
+      "body_page": 28
+    },
+    {
+      "paragraph": 289,
+      "body_page": 28
+    },
+    {
+      "paragraph": 290,
+      "body_page": 28
+    },
+    {
+      "paragraph": 291,
+      "body_page": 28
+    },
+    {
+      "paragraph": 292,
+      "body_page": 28
+    },
+    {
+      "paragraph": 293,
+      "body_page": 28
+    },
+    {
+      "paragraph": 294,
+      "body_page": 28
+    },
+    {
+      "paragraph": 295,
+      "body_page": 28
+    },
+    {
+      "paragraph": 296,
+      "body_page": 29
+    },
+    {
+      "paragraph": 297,
+      "body_page": 29
+    },
+    {
+      "paragraph": 298,
+      "body_page": 29
+    },
+    {
+      "paragraph": 299,
+      "body_page": 29
+    },
+    {
+      "paragraph": 300,
+      "body_page": 29
+    },
+    {
+      "paragraph": 301,
+      "body_page": 29
+    },
+    {
+      "paragraph": 302,
+      "body_page": 29
+    },
+    {
+      "paragraph": 303,
+      "body_page": 29
+    },
+    {
+      "paragraph": 304,
+      "body_page": 29
+    },
+    {
+      "paragraph": 305,
+      "body_page": 29
+    },
+    {
+      "paragraph": 306,
+      "body_page": 29
+    },
+    {
+      "paragraph": 307,
+      "body_page": 29
+    },
+    {
+      "paragraph": 308,
+      "body_page": 29
+    },
+    {
+      "paragraph": 309,
+      "body_page": 30
+    },
+    {
+      "paragraph": 310,
+      "body_page": 30
+    },
+    {
+      "paragraph": 311,
+      "body_page": 30
+    },
+    {
+      "paragraph": 312,
+      "body_page": 30
+    },
+    {
+      "paragraph": 313,
+      "body_page": 30
+    },
+    {
+      "paragraph": 314,
+      "body_page": 30
+    },
+    {
+      "paragraph": 315,
+      "body_page": 30
+    },
+    {
+      "paragraph": 316,
+      "body_page": 30
+    },
+    {
+      "paragraph": 317,
+      "body_page": 30
+    },
+    {
+      "paragraph": 318,
+      "body_page": 30
+    },
+    {
+      "paragraph": 319,
+      "body_page": 30
+    },
+    {
+      "paragraph": 320,
+      "body_page": 31
+    },
+    {
+      "paragraph": 321,
+      "body_page": 31
+    },
+    {
+      "paragraph": 322,
+      "body_page": 31
+    },
+    {
+      "paragraph": 323,
+      "body_page": 31
+    },
+    {
+      "paragraph": 324,
+      "body_page": 31
+    },
+    {
+      "paragraph": 325,
+      "body_page": 31
+    },
+    {
+      "paragraph": 326,
+      "body_page": 31
+    },
+    {
+      "paragraph": 327,
+      "body_page": 31
+    },
+    {
+      "paragraph": 328,
+      "body_page": 31
+    },
+    {
+      "paragraph": 329,
+      "body_page": 31
+    },
+    {
+      "paragraph": 330,
+      "body_page": 31
+    },
+    {
+      "paragraph": 331,
+      "body_page": 31
+    },
+    {
+      "paragraph": 332,
+      "body_page": 31
+    },
+    {
+      "paragraph": 333,
+      "body_page": 31
+    },
+    {
+      "paragraph": 334,
+      "body_page": 31
+    },
+    {
+      "paragraph": 335,
+      "body_page": 32
+    },
+    {
+      "paragraph": 336,
+      "body_page": 32
+    },
+    {
+      "paragraph": 337,
+      "body_page": 32
+    },
+    {
+      "paragraph": 338,
+      "body_page": 32
+    },
+    {
+      "paragraph": 339,
+      "body_page": 32
+    },
+    {
+      "paragraph": 340,
+      "body_page": 32
+    },
+    {
+      "paragraph": 341,
+      "body_page": 32
+    },
+    {
+      "paragraph": 342,
+      "body_page": 32
+    },
+    {
+      "paragraph": 344,
+      "body_page": 32
+    },
+    {
+      "paragraph": 345,
+      "body_page": 32
+    },
+    {
+      "paragraph": 346,
+      "body_page": 33
+    },
+    {
+      "paragraph": 347,
+      "body_page": 33
+    },
+    {
+      "paragraph": 348,
+      "body_page": 33
+    },
+    {
+      "paragraph": 350,
+      "body_page": 33
+    },
+    {
+      "paragraph": 351,
+      "body_page": 33
+    },
+    {
+      "paragraph": 352,
+      "body_page": 33
+    },
+    {
+      "paragraph": 356,
+      "body_page": 34
+    },
+    {
+      "paragraph": 357,
+      "body_page": 34
+    },
+    {
+      "paragraph": 358,
+      "body_page": 34
+    },
+    {
+      "paragraph": 359,
+      "body_page": 34
+    },
+    {
+      "paragraph": 361,
+      "body_page": 34
+    },
+    {
+      "paragraph": 362,
+      "body_page": 34
+    },
+    {
+      "paragraph": 363,
+      "body_page": 34
+    },
+    {
+      "paragraph": 364,
+      "body_page": 34
+    },
+    {
+      "paragraph": 365,
+      "body_page": 35
+    },
+    {
+      "paragraph": 366,
+      "body_page": 35
+    },
+    {
+      "paragraph": 367,
+      "body_page": 35
+    },
+    {
+      "paragraph": 368,
+      "body_page": 35
+    },
+    {
+      "paragraph": 369,
+      "body_page": 35
+    },
+    {
+      "paragraph": 370,
+      "body_page": 35
+    },
+    {
+      "paragraph": 371,
+      "body_page": 36
+    },
+    {
+      "paragraph": 372,
+      "body_page": 36
+    },
+    {
+      "paragraph": 373,
+      "body_page": 36
+    },
+    {
+      "paragraph": 374,
+      "body_page": 36
+    },
+    {
+      "paragraph": 375,
+      "body_page": 36
+    },
+    {
+      "paragraph": 376,
+      "body_page": 37
+    },
+    {
+      "paragraph": 377,
+      "body_page": 37
+    },
+    {
+      "paragraph": 378,
+      "body_page": 37
+    },
+    {
+      "paragraph": 379,
+      "body_page": 37
+    },
+    {
+      "paragraph": 380,
+      "body_page": 37
+    },
+    {
+      "paragraph": 381,
+      "body_page": 37
+    },
+    {
+      "paragraph": 382,
+      "body_page": 37
+    },
+    {
+      "paragraph": 383,
+      "body_page": 37
+    },
+    {
+      "paragraph": 384,
+      "body_page": 37
+    },
+    {
+      "paragraph": 385,
+      "body_page": 37
+    },
+    {
+      "paragraph": 386,
+      "body_page": 37
+    },
+    {
+      "paragraph": 387,
+      "body_page": 37
+    },
+    {
+      "paragraph": 388,
+      "body_page": 37
+    },
+    {
+      "paragraph": 389,
+      "body_page": 37
+    },
+    {
+      "paragraph": 390,
+      "body_page": 37
+    },
+    {
+      "paragraph": 391,
+      "body_page": 37
+    },
+    {
+      "paragraph": 392,
+      "body_page": 37
+    },
+    {
+      "paragraph": 393,
+      "body_page": 37
+    },
+    {
+      "paragraph": 394,
+      "body_page": 37
+    },
+    {
+      "paragraph": 395,
+      "body_page": 38
+    },
+    {
+      "paragraph": 396,
+      "body_page": 38
+    },
+    {
+      "paragraph": 397,
+      "body_page": 38
+    },
+    {
+      "paragraph": 398,
+      "body_page": 38
+    },
+    {
+      "paragraph": 399,
+      "body_page": 38
+    },
+    {
+      "paragraph": 400,
+      "body_page": 38
+    },
+    {
+      "paragraph": 401,
+      "body_page": 38
+    },
+    {
+      "paragraph": 402,
+      "body_page": 38
+    },
+    {
+      "paragraph": 403,
+      "body_page": 38
+    },
+    {
+      "paragraph": 404,
+      "body_page": 38
+    },
+    {
+      "paragraph": 405,
+      "body_page": 38
+    },
+    {
+      "paragraph": 406,
+      "body_page": 38
+    },
+    {
+      "paragraph": 407,
+      "body_page": 38
+    },
+    {
+      "paragraph": 408,
+      "body_page": 38
+    },
+    {
+      "paragraph": 409,
+      "body_page": 38
+    },
+    {
+      "paragraph": 410,
+      "body_page": 39
+    },
+    {
+      "paragraph": 411,
+      "body_page": 39
+    },
+    {
+      "paragraph": 412,
+      "body_page": 39
+    },
+    {
+      "paragraph": 413,
+      "body_page": 39
+    },
+    {
+      "paragraph": 414,
+      "body_page": 39
+    },
+    {
+      "paragraph": 415,
+      "body_page": 39
+    },
+    {
+      "paragraph": 416,
+      "body_page": 39
+    },
+    {
+      "paragraph": 417,
+      "body_page": 39
+    },
+    {
+      "paragraph": 418,
+      "body_page": 39
+    },
+    {
+      "paragraph": 419,
+      "body_page": 39
+    },
+    {
+      "paragraph": 420,
+      "body_page": 39
+    },
+    {
+      "paragraph": 421,
+      "body_page": 39
+    },
+    {
+      "paragraph": 422,
+      "body_page": 39
+    },
+    {
+      "paragraph": 423,
+      "body_page": 39
+    },
+    {
+      "paragraph": 424,
+      "body_page": 39
+    },
+    {
+      "paragraph": 425,
+      "body_page": 39
+    },
+    {
+      "paragraph": 426,
+      "body_page": 40
+    },
+    {
+      "paragraph": 427,
+      "body_page": 40
+    },
+    {
+      "paragraph": 428,
+      "body_page": 40
+    },
+    {
+      "paragraph": 429,
+      "body_page": 40
+    },
+    {
+      "paragraph": 430,
+      "body_page": 40
+    },
+    {
+      "paragraph": 431,
+      "body_page": 40
+    },
+    {
+      "paragraph": 432,
+      "body_page": 40
+    },
+    {
+      "paragraph": 433,
+      "body_page": 40
+    },
+    {
+      "paragraph": 434,
+      "body_page": 40
+    },
+    {
+      "paragraph": 435,
+      "body_page": 40
+    },
+    {
+      "paragraph": 436,
+      "body_page": 40
+    },
+    {
+      "paragraph": 437,
+      "body_page": 40
+    },
+    {
+      "paragraph": 439,
+      "body_page": 40
+    },
+    {
+      "paragraph": 440,
+      "body_page": 40
+    },
+    {
+      "paragraph": 442,
+      "body_page": 41
+    },
+    {
+      "paragraph": 443,
+      "body_page": 41
+    },
+    {
+      "paragraph": 444,
+      "body_page": 41
+    },
+    {
+      "paragraph": 445,
+      "body_page": 41
+    },
+    {
+      "paragraph": 446,
+      "body_page": 41
+    },
+    {
+      "paragraph": 447,
+      "body_page": 41
+    },
+    {
+      "paragraph": 448,
+      "body_page": 41
+    },
+    {
+      "paragraph": 449,
+      "body_page": 41
+    },
+    {
+      "paragraph": 450,
+      "body_page": 42
+    },
+    {
+      "paragraph": 451,
+      "body_page": 42
+    },
+    {
+      "paragraph": 452,
+      "body_page": 42
+    },
+    {
+      "paragraph": 453,
+      "body_page": 42
+    },
+    {
+      "paragraph": 454,
+      "body_page": 42
+    },
+    {
+      "paragraph": 455,
+      "body_page": 42
+    },
+    {
+      "paragraph": 456,
+      "body_page": 42
+    },
+    {
+      "paragraph": 458,
+      "body_page": 42
+    },
+    {
+      "paragraph": 459,
+      "body_page": 42
+    },
+    {
+      "paragraph": 460,
+      "body_page": 42
+    },
+    {
+      "paragraph": 462,
+      "body_page": 43
+    },
+    {
+      "paragraph": 463,
+      "body_page": 43
+    },
+    {
+      "paragraph": 464,
+      "body_page": 43
+    },
+    {
+      "paragraph": 465,
+      "body_page": 43
+    },
+    {
+      "paragraph": 466,
+      "body_page": 43
+    },
+    {
+      "paragraph": 467,
+      "body_page": 43
+    },
+    {
+      "paragraph": 468,
+      "body_page": 43
+    },
+    {
+      "paragraph": 469,
+      "body_page": 43
+    },
+    {
+      "paragraph": 470,
+      "body_page": 43
+    },
+    {
+      "paragraph": 471,
+      "body_page": 43
+    },
+    {
+      "paragraph": 474,
+      "body_page": 43
+    },
+    {
+      "paragraph": 475,
+      "body_page": 43
+    },
+    {
+      "paragraph": 476,
+      "body_page": 43
+    },
+    {
+      "paragraph": 477,
+      "body_page": 44
+    },
+    {
+      "paragraph": 478,
+      "body_page": 44
+    },
+    {
+      "paragraph": 479,
+      "body_page": 44
+    },
+    {
+      "paragraph": 480,
+      "body_page": 44
+    },
+    {
+      "paragraph": 481,
+      "body_page": 44
+    },
+    {
+      "paragraph": 482,
+      "body_page": 44
+    },
+    {
+      "paragraph": 483,
+      "body_page": 44
+    },
+    {
+      "paragraph": 484,
+      "body_page": 44
+    },
+    {
+      "paragraph": 485,
+      "body_page": 44
+    },
+    {
+      "paragraph": 486,
+      "body_page": 44
+    },
+    {
+      "paragraph": 487,
+      "body_page": 44
+    },
+    {
+      "paragraph": 488,
+      "body_page": 45
+    },
+    {
+      "paragraph": 489,
+      "body_page": 45
+    },
+    {
+      "paragraph": 490,
+      "body_page": 45
+    },
+    {
+      "paragraph": 491,
+      "body_page": 45
+    },
+    {
+      "paragraph": 492,
+      "body_page": 45
+    },
+    {
+      "paragraph": 493,
+      "body_page": 45
+    },
+    {
+      "paragraph": 494,
+      "body_page": 45
+    },
+    {
+      "paragraph": 495,
+      "body_page": 45
+    },
+    {
+      "paragraph": 496,
+      "body_page": 46
+    },
+    {
+      "paragraph": 497,
+      "body_page": 46
+    },
+    {
+      "paragraph": 498,
+      "body_page": 46
+    },
+    {
+      "paragraph": 499,
+      "body_page": 46
+    },
+    {
+      "paragraph": 500,
+      "body_page": 46
+    },
+    {
+      "paragraph": 501,
+      "body_page": 47
+    },
+    {
+      "paragraph": 502,
+      "body_page": 47
+    },
+    {
+      "paragraph": 503,
+      "body_page": 47
+    },
+    {
+      "paragraph": 504,
+      "body_page": 47
+    },
+    {
+      "paragraph": 505,
+      "body_page": 47
+    },
+    {
+      "paragraph": 506,
+      "body_page": 47
+    },
+    {
+      "paragraph": 507,
+      "body_page": 47
+    },
+    {
+      "paragraph": 508,
+      "body_page": 47
+    },
+    {
+      "paragraph": 509,
+      "body_page": 47
+    },
+    {
+      "paragraph": 510,
+      "body_page": 47
+    },
+    {
+      "paragraph": 511,
+      "body_page": 47
+    },
+    {
+      "paragraph": 512,
+      "body_page": 47
+    },
+    {
+      "paragraph": 513,
+      "body_page": 47
+    },
+    {
+      "paragraph": 514,
+      "body_page": 47
+    },
+    {
+      "paragraph": 516,
+      "body_page": 49
+    },
+    {
+      "paragraph": 517,
+      "body_page": 49
+    },
+    {
+      "paragraph": 518,
+      "body_page": 49
+    },
+    {
+      "paragraph": 519,
+      "body_page": 49
+    },
+    {
+      "paragraph": 520,
+      "body_page": 49
+    },
+    {
+      "paragraph": 521,
+      "body_page": 49
+    },
+    {
+      "paragraph": 522,
+      "body_page": 49
+    },
+    {
+      "paragraph": 523,
+      "body_page": 49
+    },
+    {
+      "paragraph": 524,
+      "body_page": 50
+    },
+    {
+      "paragraph": 525,
+      "body_page": 50
+    },
+    {
+      "paragraph": 527,
+      "body_page": 50
+    },
+    {
+      "paragraph": 529,
+      "body_page": 50
+    },
+    {
+      "paragraph": 530,
+      "body_page": 50
+    },
+    {
+      "paragraph": 531,
+      "body_page": 50
+    },
+    {
+      "paragraph": 532,
+      "body_page": 50
+    },
+    {
+      "paragraph": 534,
+      "body_page": 51
+    },
+    {
+      "paragraph": 535,
+      "body_page": 51
+    },
+    {
+      "paragraph": 537,
+      "body_page": 51
+    },
+    {
+      "paragraph": 539,
+      "body_page": 52
+    },
+    {
+      "paragraph": 540,
+      "body_page": 52
+    },
+    {
+      "paragraph": 541,
+      "body_page": 52
+    },
+    {
+      "paragraph": 542,
+      "body_page": 52
+    },
+    {
+      "paragraph": 543,
+      "body_page": 52
+    },
+    {
+      "paragraph": 544,
+      "body_page": 52
+    },
+    {
+      "paragraph": 545,
+      "body_page": 52
+    },
+    {
+      "paragraph": 546,
+      "body_page": 52
+    },
+    {
+      "paragraph": 547,
+      "body_page": 52
+    }
+  ]
+}
