@@ -1,0 +1,525 @@
+"""Verificações do sistema "Campo em camadas" que contraste e viewports não cobrem.
+
+    python3 -B scripts/validar_sistema.py
+
+  1. As quatro famílias carregam (Bricolage, Anybody, Chakra Petch, Figtree).
+  2. Cada linha do título do hero cabe numa linha em 1920/1280/1024/768/390.
+  3. Nas seções já reconstruídas: nada abaixo de 12px e caixa alta só em
+     nome e subtítulo de produto.
+  4. Nomes premium: o pior trecho do gradiente dourado contra o fundo medido
+     (3:1, texto grande).
+  5. Rolagem real, sem reduced-motion: CLS e tarefas longas.
+  6. Reduced-motion: título, entradas e colinas do rodapé já no estado final,
+     sem transform residual.
+  7. Nenhum botão ou link de ação coberto pelo botão de atendimento.
+  8. Colinas e pastos só no rodapé, nas três páginas.
+  9. Header sem borda, no tom da seção: logo branca sobre escura, azul
+     sobre clara.
+ 10. Arquivos: toda regra dentro de @layer, !important só na camada reset,
+     nenhuma página carregando o legado e nenhuma Spline Sans Mono.
+
+SECOES_NOVAS cresce a cada fase, conforme as seções são reconstruídas.
+"""
+
+import asyncio
+import json
+import re
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _cdp_comum import Ambiente  # noqa: E402
+from validar_contraste import LE_FUNDO, luminancia, razao  # noqa: E402
+
+SECOES_NOVAS = [".site-header", ".hero", ".especies", ".campanhas",
+                ".destaques", ".prova", ".conteudo", ".rede", ".chamada", ".rodape"]
+SECOES_CATALOGO = [".site-header", ".catalogo-hero", ".catalogo-barra", ".catalogo-recortes",
+                   ".catalogo-vitrine", ".catalogo", ".produto-modal", ".rodape"]
+SECOES_PRODUTO = [".site-header", ".produto-hero", ".produto-corpo", ".rodape"]
+FAMILIAS = ["Bricolage Grotesque", "Anybody", "Chakra Petch", "Figtree"]
+LARGURAS = [(1920, 1080), (1280, 800), (1024, 768), (768, 1024), (390, 844)]
+
+falhas = []
+
+
+def checa(nome, ok, detalhe=""):
+    print(f"  [{'ok ' if ok else 'FALHA'}] {nome}" + (f" — {detalhe}" if detalhe else ""))
+    if not ok:
+        falhas.append(f"{nome}: {detalhe}")
+
+
+async def familias(cdp, amb):
+    print("\n--- famílias tipográficas ---")
+    await cdp.ir(amb.url("index.html"))
+    for fam in FAMILIAS:
+        peso = 700 if fam == "Chakra Petch" else 800
+        ok = await cdp.js(f"document.fonts.check('{peso} 32px \"{fam}\"')")
+        checa(f"{fam} carregada", bool(ok))
+
+
+async def titulo(cdp, amb):
+    print("\n--- título do hero em uma linha por voz ---")
+    for larg, alt in LARGURAS:
+        await cdp.viewport(larg, alt, dsf=1, mobile=larg < 768, sem_barras=True)
+        await cdp.ir(amb.url("index.html"))
+        await cdp.assentar()
+        n = await cdp.js("""
+            (() => {
+              // uma linha = um conjunto de palavras com o mesmo topo (as máscaras .palavra)
+              const linhas = (el) => {
+                const palavras = el.querySelectorAll('.palavra');
+                const caixas = palavras.length ? [...palavras].map(p => p.getBoundingClientRect()) : [el.getBoundingClientRect()];
+                return new Set(caixas.map(x => Math.round(x.top / 8))).size;
+              };
+              return [linhas(document.querySelector('.hero__t1')), linhas(document.querySelector('.hero__t2'))];
+            })()
+        """)
+        checa(f"{larg}px: linha condensada e linha extralarga", n == [1, 1], str(n))
+
+
+async def tipografia(cdp, amb):
+    print("\n--- tamanho mínimo e caixa alta nas seções novas ---")
+    await cdp.viewport(1440, 900, dsf=1, sem_barras=True)
+    await cdp.ir(amb.url("index.html"))
+    await cdp.assentar()
+    for mobile in (False, True):
+        if mobile:
+            await cdp.viewport(390, 844, dsf=2, mobile=True, sem_barras=True)
+            await cdp.ir(amb.url("index.html"))
+            await cdp.assentar()
+        tpl = """
+            ((escopos) => {
+              const miudos = [], caixa = [];
+              const visivel = (el) => {
+                const r = el.getBoundingClientRect(), s = getComputedStyle(el);
+                return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none';
+              };
+              escopos.forEach((sel) => {
+                document.querySelectorAll(sel).forEach((raiz) => {
+                  const it = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT);
+                  let no;
+                  while ((no = it.nextNode())) {
+                    if (!no.textContent.trim()) continue;
+                    const el = no.parentElement;
+                    if (!visivel(el) || el.closest('[aria-hidden="true"]') && !el.closest('.campanhas__capitulo')) continue;
+                    const s = getComputedStyle(el);
+                    // Texto em SVG: o font-size computado está em unidades do
+                    // viewBox; o tamanho real é ele vezes a escala do desenho.
+                    const escala = el instanceof SVGElement && el.getScreenCTM ? Math.abs(el.getScreenCTM().a) : 1;
+                    const px = Math.round(parseFloat(s.fontSize) * escala * 10) / 10;
+                    const nome = el.className && el.className.baseVal === undefined ? el.className : el.tagName;
+                    if (px < 12) miudos.push(sel + ' ' + nome + ' ' + px + 'px "' + no.textContent.trim().slice(0, 24) + '"');
+                    if (s.textTransform === 'uppercase' && !el.closest('.nome-produto, .subtitulo-produto'))
+                      caixa.push(sel + ' ' + nome + ' "' + no.textContent.trim().slice(0, 24) + '"');
+                  }
+                });
+              });
+              return { miudos, caixa };
+            })(%s)
+        """
+        rel = await cdp.js(tpl % json.dumps(SECOES_NOVAS))
+        rot = "mobile" if mobile else "desktop"
+        checa(f"home {rot}: nenhum texto abaixo de 12px", not rel["miudos"], "; ".join(rel["miudos"][:4]))
+        checa(f"home {rot}: caixa alta só em nome e subtítulo de produto", not rel["caixa"], "; ".join(rel["caixa"][:4]))
+        # Os dois modais da home: diretório de distribuidores e leitor do acervo.
+        for nome, abre, escopo in [("diretório", "window.HAGIL_ABRIR_DISTRIBUIDORES({})", ".dist-modal"),
+                                   ("acervo", "document.querySelector('.editorial__capa').click()", ".editorial-modal")]:
+            await cdp.js(abre)
+            await asyncio.sleep(0.7)
+            relm = await cdp.js(tpl % json.dumps([escopo]))
+            checa(f"modal {nome} {rot}: nenhum texto abaixo de 12px", not relm["miudos"], "; ".join(relm["miudos"][:4]))
+            checa(f"modal {nome} {rot}: caixa alta só em nome e subtítulo de produto", not relm["caixa"], "; ".join(relm["caixa"][:4]))
+            await cdp.js("document.querySelectorAll('dialog[open]').forEach(d => d.close())")
+            await asyncio.sleep(0.3)
+
+    for mobile in (False, True):
+        if mobile:
+            await cdp.viewport(390, 844, dsf=2, mobile=True, sem_barras=True)
+        else:
+            await cdp.viewport(1440, 900, dsf=1, mobile=False, sem_barras=True)
+        await cdp.ir(amb.url("produtos.html?produto=dynamis-mh1000"))
+        await cdp.assentar()
+        rel = await cdp.js("""
+            ((escopos) => {
+              const miudos = [], caixa = [];
+              const visivel = (el) => {
+                const r = el.getBoundingClientRect(), s = getComputedStyle(el);
+                return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none';
+              };
+              escopos.forEach((sel) => {
+                document.querySelectorAll(sel).forEach((raiz) => {
+                  const it = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT);
+                  let no;
+                  while ((no = it.nextNode())) {
+                    if (!no.textContent.trim()) continue;
+                    const el = no.parentElement;
+                    if (!visivel(el) || el.closest('[aria-hidden="true"]')) continue;
+                    const s = getComputedStyle(el);
+                    const escala = el instanceof SVGElement && el.getScreenCTM ? Math.abs(el.getScreenCTM().a) : 1;
+                    const px = Math.round(parseFloat(s.fontSize) * escala * 10) / 10;
+                    const nome = el.className && el.className.baseVal === undefined ? el.className : el.tagName;
+                    if (px < 12) miudos.push(sel + ' ' + nome + ' ' + px + 'px "' + no.textContent.trim().slice(0, 24) + '"');
+                    if (s.textTransform === 'uppercase' && !el.closest('.nome-produto, .subtitulo-produto'))
+                      caixa.push(sel + ' ' + nome + ' "' + no.textContent.trim().slice(0, 24) + '"');
+                  }
+                });
+              });
+              return { miudos, caixa };
+            })(%s)
+        """ % json.dumps(SECOES_CATALOGO))
+        rot = "mobile" if mobile else "desktop"
+        checa(f"catálogo+modal {rot}: nenhum texto abaixo de 12px", not rel["miudos"], "; ".join(rel["miudos"][:4]))
+        checa(f"catálogo+modal {rot}: caixa alta só em nome e subtítulo de produto", not rel["caixa"], "; ".join(rel["caixa"][:4]))
+
+    for mobile in (False, True):
+        if mobile:
+            await cdp.viewport(390, 844, dsf=2, mobile=True, sem_barras=True)
+        else:
+            await cdp.viewport(1440, 900, dsf=1, mobile=False, sem_barras=True)
+        await cdp.ir(amb.url("produto.html?id=dynamis-mh1000"))
+        await cdp.assentar()
+        rel = await cdp.js("""
+            ((escopos) => {
+              const miudos = [], caixa = [];
+              const visivel = (el) => {
+                const r = el.getBoundingClientRect(), s = getComputedStyle(el);
+                return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none';
+              };
+              escopos.forEach((sel) => {
+                document.querySelectorAll(sel).forEach((raiz) => {
+                  const it = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT);
+                  let no;
+                  while ((no = it.nextNode())) {
+                    if (!no.textContent.trim()) continue;
+                    const el = no.parentElement;
+                    if (!visivel(el) || el.closest('[aria-hidden="true"]')) continue;
+                    const s = getComputedStyle(el);
+                    const escala = el instanceof SVGElement && el.getScreenCTM ? Math.abs(el.getScreenCTM().a) : 1;
+                    const px = Math.round(parseFloat(s.fontSize) * escala * 10) / 10;
+                    const nome = el.className && el.className.baseVal === undefined ? el.className : el.tagName;
+                    if (px < 12) miudos.push(sel + ' ' + nome + ' ' + px + 'px "' + no.textContent.trim().slice(0, 24) + '"');
+                    if (s.textTransform === 'uppercase' && !el.closest('.nome-produto, .subtitulo-produto'))
+                      caixa.push(sel + ' ' + nome + ' "' + no.textContent.trim().slice(0, 24) + '"');
+                  }
+                });
+              });
+              return { miudos, caixa };
+            })(%s)
+        """ % json.dumps(SECOES_PRODUTO))
+        rot = "mobile" if mobile else "desktop"
+        checa(f"produto {rot}: nenhum texto abaixo de 12px", not rel["miudos"], "; ".join(rel["miudos"][:4]))
+        checa(f"produto {rot}: caixa alta só em nome e subtítulo de produto", not rel["caixa"], "; ".join(rel["caixa"][:4]))
+
+
+async def premium(cdp, amb):
+    print("\n--- nomes premium: pior trecho do gradiente dourado ---")
+    await cdp.viewport(1440, 900, dsf=1, sem_barras=True)
+    await cdp.ir(amb.url("index.html"))
+    await cdp.assentar()
+    for n, rotulo in [(0, "Dynamis"), (1, "Máximo Baby")]:
+        await cdp.js(f"""
+            (n => {{
+              const b = [...document.querySelectorAll('[data-carrossel-banner]')];
+              const marcas = document.querySelectorAll('[data-carrossel-para]');
+              if (marcas[n]) marcas[n].click();
+              b.forEach((x, i) => {{ x.style.display = i === n ? '' : 'none'; }});
+              const t = document.querySelector('[data-carrossel-trilha]');
+              if (t) {{ t.style.overflow = 'hidden'; t.scrollLeft = 0; }}
+            }})({n})
+        """)
+        await asyncio.sleep(2.1)
+        m = await cdp.js("""
+            (() => {
+              const el = document.querySelectorAll('.campanha__produto .nome-produto--premium')[%d];
+              el.scrollIntoView({ block: 'center', behavior: 'instant' });
+              const r = el.getBoundingClientRect(), s = getComputedStyle(el);
+              const cores = [...s.backgroundImage.matchAll(/rgb\\((\\d+), (\\d+), (\\d+)\\)/g)].map(x => [+x[1], +x[2], +x[3]]);
+              return { x: r.left, y: r.top, w: r.width, h: r.height, sx: scrollX, sy: scrollY, cores };
+            })()
+        """ % n)
+        recorte = {"x": m["sx"] + m["x"], "y": m["sy"] + m["y"], "width": max(4, m["w"]), "height": max(4, m["h"]), "scale": 1}
+        r = await cdp.cmd("Page.captureScreenshot", {"format": "png", "clip": recorte, "captureBeyondViewport": False})
+        fundo = await cdp.js(LE_FUNDO % json.dumps(r["data"]), aguarda=True)
+        # o recorte contém o texto dourado; a mediana ainda é o fundo
+        pior = min(razao(c, fundo) for c in m["cores"])
+        checa(f"{rotulo}: pior trecho do ouro", pior >= 3.0, f"{pior:.2f}:1 (mínimo 3, texto grande), fundo rgb{tuple(fundo)}")
+
+    for pagina, seletor, rotulo in [
+        ("produtos.html", ".vitrine-card--lider .nome-produto--premium", "catálogo vitrine líder (ouro sobre escuro)"),
+        ("produtos.html", ".card-prod--premium .nome-produto--premium", "catálogo card (ouro sobre claro)"),
+        ("produtos.html?produto=dynamis-mh1000", "#produto-modal-titulo", "modal rápido (ouro sobre claro)"),
+        ("produto.html?id=dynamis-mh1000", "#produto-titulo", "produto hero Dynamis (ouro sobre escuro)"),
+        ("produto.html?id=maximo-baby-h1000", "#produto-titulo", "produto hero Máximo Baby (ouro sobre tinta azul)"),
+    ]:
+        await cdp.ir(amb.url(pagina))
+        await cdp.assentar()
+        await cdp.js("document.querySelector(%s).scrollIntoView({ block: 'center', behavior: 'instant' })" % json.dumps(seletor))
+        await asyncio.sleep(0.25)
+        m = await cdp.js("""
+            (sel => {
+              const el = document.querySelector(sel);
+              const r = el.getBoundingClientRect(), s = getComputedStyle(el);
+              const cores = [...s.backgroundImage.matchAll(/rgb\\((\\d+), (\\d+), (\\d+)\\)/g)].map(x => [+x[1], +x[2], +x[3]]);
+              return { x: r.left, y: r.top, w: r.width, h: r.height, sx: scrollX, sy: scrollY, cores };
+            })(%s)
+        """ % json.dumps(seletor))
+        recorte = {"x": m["sx"] + m["x"], "y": m["sy"] + m["y"], "width": max(4, m["w"]), "height": max(4, m["h"]), "scale": 1}
+        r = await cdp.cmd("Page.captureScreenshot", {"format": "png", "clip": recorte, "captureBeyondViewport": False})
+        fundo = await cdp.js(LE_FUNDO % json.dumps(r["data"]), aguarda=True)
+        pior = min(razao(c, fundo) for c in m["cores"])
+        checa(f"{rotulo}: pior trecho do ouro", pior >= 3.0, f"{pior:.2f}:1 (mínimo 3, texto grande), fundo rgb{tuple(fundo)}")
+
+
+async def rolagem(cdp, amb):
+    print("\n--- rolagem real: CLS e tarefas longas (sem reduced-motion) ---")
+    await cdp.movimento_reduzido(False)
+    await cdp.viewport(1440, 900, dsf=1, sem_barras=True)
+    await cdp.cmd("Page.addScriptToEvaluateOnNewDocument", {"source": """
+        window.__m = { cls: 0, longas: [] };
+        new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__m.cls += e.value; })
+          .observe({ type: 'layout-shift', buffered: true });
+        try { new PerformanceObserver((l) => { for (const e of l.getEntries()) window.__m.longas.push(Math.round(e.duration)); })
+          .observe({ type: 'longtask', buffered: true }); } catch (e) {}
+    """})
+    await cdp.ir(amb.url("index.html"))
+    altura = await cdp.js("document.documentElement.scrollHeight")
+    y = 0
+    while y < altura:
+        y += 420
+        await cdp.rolar(y)
+        await asyncio.sleep(0.22)
+    await asyncio.sleep(0.6)
+    m = await cdp.js("window.__m")
+    checa("CLS durante carga e rolagem", m["cls"] <= 0.05, f"{m['cls']:.4f}")
+    longas = sorted(m["longas"], reverse=True)
+    checa("nenhuma tarefa longa acima de 400 ms", not longas or longas[0] <= 400, f"{len(longas)} tarefas longas; maior {longas[0] if longas else 0} ms")
+
+
+async def reduzido(cdp, amb):
+    print("\n--- movimento reduzido: estado final, sem transform residual ---")
+    await cdp.movimento_reduzido(True)
+    await cdp.viewport(1440, 900, dsf=1, sem_barras=True)
+    await cdp.ir(amb.url("index.html"))
+    await asyncio.sleep(0.6)
+    r = await cdp.js("""
+        (() => {
+          const tf = (el) => getComputedStyle(el).transform;
+          return {
+            hero: document.querySelector('.hero').classList.contains('aberta'),
+            titulo: document.querySelector('.hero__titulo').classList.contains('aberta'),
+            palavras: [...document.querySelectorAll('.hero__titulo .palavra__i')].every(e => tf(e) === 'none'),
+            colinas: [...document.querySelectorAll('.paisagem .colinas__camada')].every(e => {
+              const t = tf(e); const tr = getComputedStyle(e).translate;
+              return (t === 'none' || t === 'matrix(1, 0, 0, 1, 0, 0)') && (tr === 'none' || tr === '0px 0%' || tr === '0px');
+            }),
+            classeReduzido: document.documentElement.classList.contains('mov-reduzido'),
+            // fase 2: entradas, mapa e paisagem do rodapé já no estado final
+            fase2: (() => {
+              const ruins = [];
+              const parado = (el) => {
+                const s = getComputedStyle(el);
+                const t = s.transform, tr = s.translate;
+                return (t === 'none' || t === 'matrix(1, 0, 0, 1, 0, 0)') && (tr === 'none' || tr === '0px' || tr === '0px 0%' || tr === '0px 0px') && s.opacity === '1';
+              };
+              [['.destaque', 'destaque'], ['.credencial', 'credencial'], ['.uf-path', 'estado do mapa'],
+               ['.paisagem__embalagem', 'embalagem da prateleira'], ['.paisagem__animal--cavalo', 'cavalo']]
+                .forEach(([sel, nome]) => { document.querySelectorAll(sel).forEach(el => { if (!parado(el)) ruins.push(nome); }); });
+              const contador = document.querySelector('[data-rede-total]');
+              if (contador.textContent.trim() !== contador.dataset.contar) ruins.push('contador ' + contador.textContent);
+              return [...new Set(ruins)];
+            })()
+          };
+        })()
+    """)
+    checa("hero e título abertos de imediato", r["hero"] and r["titulo"])
+    checa("palavras do título sem deslocamento", r["palavras"])
+    checa("colinas do rodapé sem deslocamento", r["colinas"])
+    checa("html marcado com mov-reduzido", r["classeReduzido"])
+    checa("seções da fase 2 já no estado final", not r["fase2"], "; ".join(r["fase2"]))
+
+    await cdp.ir(amb.url("produtos.html"))
+    await asyncio.sleep(0.5)
+    r_cat = await cdp.js("""
+        (() => {
+          const ruins = [];
+          const parado = (el) => {
+            const s = getComputedStyle(el);
+            const t = s.transform, tr = s.translate;
+            return (t === 'none' || t === 'matrix(1, 0, 0, 1, 0, 0)') && (tr === 'none' || tr === '0px' || tr === '0px 0%' || tr === '0px 0px') && s.opacity === '1';
+          };
+          [['.catalogo-hero__prateleira img', 'prateleira hero'],
+           ['.vitrine-card', 'card da vitrine'],
+           ['.rodape .colinas__camada', 'colina do rodapé']]
+            .forEach(([sel, nome]) => { document.querySelectorAll(sel).forEach(el => { if (!parado(el)) ruins.push(nome); }); });
+          return [...new Set(ruins)];
+        })()
+    """)
+    checa("seções da fase 3 (catálogo) já no estado final", not r_cat, "; ".join(r_cat))
+
+    await cdp.ir(amb.url("produto.html?id=dynamis-mh1000"))
+    await asyncio.sleep(0.5)
+    r_prod = await cdp.js("""
+        (() => {
+          const ruins = [];
+          const parado = (el) => {
+            const s = getComputedStyle(el);
+            const t = s.transform, tr = s.translate;
+            return (t === 'none' || t === 'matrix(1, 0, 0, 1, 0, 0)') && (tr === 'none' || tr === '0px' || tr === '0px 0%' || tr === '0px 0px') && s.opacity === '1';
+          };
+          [['.produto-hero__texto .nome-produto', 'título produto'],
+           ['.produto-hero__palco', 'palco produto'],
+           ['.rodape .colinas__camada', 'colina do rodapé']]
+            .forEach(([sel, nome]) => { document.querySelectorAll(sel).forEach(el => { if (!parado(el)) ruins.push(nome); }); });
+          return [...new Set(ruins)];
+        })()
+    """)
+    checa("seções da fase 4 (produto) já no estado final", not r_prod, "; ".join(r_prod))
+    await cdp.movimento_reduzido(False)
+
+
+async def atendimento(cdp, amb):
+    print("\n--- botão de atendimento não cobre ações ---")
+    for pagina in ("index.html", "produtos.html", "produto.html?id=dynamis-mh1000"):
+        for larg, alt, mobile in [(1440, 900, False), (390, 844, True)]:
+            await cdp.viewport(larg, alt, dsf=1, mobile=mobile, sem_barras=True)
+            await cdp.ir(amb.url(pagina))
+            await cdp.assentar()
+            cobertos = []
+            posicoes_com_botao = 0
+            altura = await cdp.js("document.documentElement.scrollHeight")
+            for y in range(0, altura, 450):
+                await cdp.rolar(y)
+                await asyncio.sleep(0.15)
+                c = await cdp.js("""
+                    (() => {
+                      const fab = document.getElementById('atendimento-dock-btn');
+                      const dock = document.getElementById('atendimento-dock');
+                      if (!fab || !dock || !dock.classList.contains('visivel')) return [];
+                      const f = fab.getBoundingClientRect();
+                      return [...document.querySelectorAll('a.btn, button.btn, .link-texto, .campanhas__seta, .suporte__canal, .campo')]
+                        .filter(e => { const r = e.getBoundingClientRect(); const s = getComputedStyle(e);
+                          return r.width > 0 && r.bottom > 0 && r.top < innerHeight && s.visibility !== 'hidden' &&
+                            !(r.right < f.left || r.left > f.right || r.bottom < f.top || r.top > f.bottom); })
+                        .map(e => (e.textContent || e.getAttribute('aria-label') || '').trim().slice(0, 30));
+                    })()
+                """)
+                cobertos += c
+                if await cdp.js("document.getElementById('atendimento-dock')?.classList.contains('visivel')"):
+                    posicoes_com_botao += 1
+            checa(f"{pagina} {larg}px: nenhuma ação sob o botão de atendimento",
+                  not cobertos and posicoes_com_botao > 0,
+                  ("; ".join(sorted(set(cobertos))) or "ok") + f" ({posicoes_com_botao} posições com o botão visível)")
+
+
+def camadas_e_fontes():
+    """Leitura estática: toda regra dentro de @layer, !important só na camada
+    reset, nenhum link para o legado e nenhuma Spline Sans Mono."""
+    print("\n--- camadas, !important e fontes (leitura dos arquivos) ---")
+    raiz = Path(__file__).resolve().parent.parent
+    fora, importantes = [], []
+    for css in sorted((raiz / "css").glob("*.css")):
+        txt = re.sub(r"/\*.*?\*/", "", css.read_text(encoding="utf-8"), flags=re.S)
+        i, prof, camada = 0, 0, []
+        while i < len(txt):
+            c = txt[i]
+            if c == "{":
+                cab = txt[txt.rfind("}", 0, i) + 1 if prof else max(txt.rfind("}", 0, i), txt.rfind(";", 0, i)) + 1:i].strip()
+                if prof == 0 and not cab.startswith("@layer"):
+                    fora.append(f"{css.name}: {cab[:40]}")
+                camada.append(cab.split()[1] if cab.startswith("@layer") else None)
+                prof += 1
+            elif c == "}":
+                prof -= 1
+                camada.pop()
+            elif txt.startswith("!important", i):
+                dono = next((x for x in camada if x), None)
+                if dono != "reset":
+                    importantes.append(f"{css.name} ({dono})")
+            i += 1
+    checa("nenhuma regra fora de camada", not fora, "; ".join(fora[:4]))
+    checa("!important só na camada reset", not importantes, "; ".join(sorted(set(importantes))[:4]))
+    paginas = [(raiz / p).read_text(encoding="utf-8") for p in ("index.html", "produtos.html", "produto.html")]
+    checa("nenhuma página carrega o legado", not any("legado.css" in p for p in paginas))
+    checa("Spline Sans Mono fora das páginas e do CSS",
+          not any("Spline" in p for p in paginas) and not any("Spline" in c.read_text(encoding="utf-8") or "--f-mono" in c.read_text(encoding="utf-8") for c in (raiz / "css").glob("*.css")))
+
+
+async def colinas_no_rodape(cdp, amb):
+    print("\n--- colinas e pastos só no rodapé ---")
+    for pagina in ("index.html", "produtos.html", "produto.html?id=dynamis-mh1000"):
+        await cdp.viewport(1440, 900, dsf=1, sem_barras=True)
+        await cdp.ir(amb.url(pagina))
+        r = await cdp.js("""
+            (() => {
+              const todas = [...document.querySelectorAll('.colinas, .colinas__camada, [class*="colina"], use[href*="colinas.svg"]')];
+              const fora = todas.filter(el => !el.closest('footer'))
+                .map(el => (el.getAttribute('class') || el.getAttribute('href') || el.tagName).slice(0, 40));
+              return { total: todas.length, fora: [...new Set(fora)] };
+            })()
+        """)
+        checa(f"{pagina}: colinas só no rodapé", not r["fora"] and r["total"] > 0,
+              ("; ".join(r["fora"][:5]) or f"{r['total']} peças, todas no rodapé"))
+
+
+async def header_adaptativo(cdp, amb):
+    print("\n--- header sem borda, no tom da seção ---")
+    await cdp.viewport(1440, 900, dsf=1, sem_barras=True)
+    casos = [("index.html", [("topo", None, "escuro"), ("espécies", ".especies", "claro"),
+                             ("campanhas", ".campanhas", "escuro"), ("destaques", ".destaques", "claro"),
+                             ("prova", ".prova", "escuro"), ("chamada", ".chamada", "claro")]),
+             ("produtos.html", [("topo", None, "escuro"), ("vitrine", ".catalogo-vitrine", "claro"),
+                                ("grade", ".catalogo", "claro")]),
+             ("produto.html?id=dhermus", [("topo", None, "escuro"), ("corpo", ".produto-corpo", "claro")])]
+    for pagina, pontos in casos:
+        await cdp.ir(amb.url(pagina))
+        for rotulo, sel, esperado in pontos:
+            if sel:
+                await cdp.js(f"window.scrollTo({{top: document.querySelector('{sel}').getBoundingClientRect().top + scrollY + 120, behavior: 'instant'}})")
+            else:
+                await cdp.js("window.scrollTo({top: 0, behavior: 'instant'})")
+            await asyncio.sleep(0.6)
+            r = await cdp.js("""
+                (() => {
+                  const h = document.querySelector('.site-header');
+                  const antes = getComputedStyle(h, '::before');
+                  const op = (s) => getComputedStyle(h.querySelector(s)).opacity;
+                  return { tema: h.dataset.tema, sombra: antes.boxShadow, borda: getComputedStyle(h).borderBottomWidth,
+                           clara: op('.site-header__logo-img--clara'), azul: op('.site-header__logo-img--padrao') };
+                })()
+            """)
+            logo_ok = (r["clara"] == "1" and r["azul"] == "0") if esperado == "escuro" else (r["clara"] == "0" and r["azul"] == "1")
+            checa(f"{pagina} {rotulo}: tema {esperado}, logo {'branca' if esperado == 'escuro' else 'azul'}, sem borda",
+                  r["tema"] == esperado and logo_ok and r["sombra"] == "none" and r["borda"] in ("0px", "0"),
+                  f"tema={r['tema']} branca={r['clara']} azul={r['azul']} sombra={r['sombra']}")
+
+
+async def main():
+    async with Ambiente() as amb:
+        cdp = amb.cdp
+        camadas_e_fontes()
+        await colinas_no_rodape(cdp, amb)
+        await header_adaptativo(cdp, amb)
+        await familias(cdp, amb)
+        await titulo(cdp, amb)
+        await tipografia(cdp, amb)
+        await premium(cdp, amb)
+        await reduzido(cdp, amb)
+        await atendimento(cdp, amb)
+        await rolagem(cdp, amb)
+        if cdp.problemas:
+            print("\n[!] console reportou:")
+            for tipo, texto in cdp.problemas:
+                print(f"    {tipo}: {texto[:180]}")
+            falhas.append("erros de console")
+    print("\n" + "=" * 60)
+    if falhas:
+        print("FALHAS:")
+        for f in falhas:
+            print("  ·", f)
+        return 1
+    print("Sistema verificado.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(asyncio.run(main()))

@@ -50,40 +50,98 @@ ALVOS = [
      '.especie[data-especie="bubalinos"] .especie__contagem'),
     ("nome do tile de espécie", "index.html",
      '.especie[data-especie="caprinos"] .especie__rotulo strong'),
+    ("hero · título, linha condensada", "index.html", '.hero__t1'),
+    ("hero · título, linha extralarga em lima", "index.html", '.hero__t2'),
+    ("hero · apoio", "index.html", '.hero__apoio'),
+    ("hero · provas em linha", "index.html", '.hero__claims li'),
+    ("hero · link Seja um distribuidor", "index.html", '.hero__acoes .link-texto'),
+    ("espécies · apoio do cabeçalho", "index.html", '.especies__apoio'),
+    ("espécies · fases em Bovinos", "index.html", '.especie[data-especie="bovinos"] .especie__fases'),
+    ("campanhas · subtítulo da seção", "index.html", '.campanhas__subtitulo'),
+    ("campanhas · subtítulo do produto no Dynamis", "index.html", 0, '.campanha--dynamis .subtitulo-produto'),
+    ("campanhas · subtítulo do produto no Máximo Baby", "index.html", 1, '.campanha--baby .subtitulo-produto'),
+    ("campanhas · subtítulo do produto no Enthérikos", "index.html", 2, '.campanha--entherikos .subtitulo-produto'),
+    ("campanhas · link Encontrar distribuidor no Dynamis", "index.html", 0, '.campanha--dynamis .campanha__acoes .link-texto'),
+    ("campanhas · link Encontrar distribuidor no Máximo Baby", "index.html", 1, '.campanha--baby .campanha__acoes .link-texto'),
+    ("campanhas · fase de um capítulo no dock", "index.html", '.campanhas__capitulo-fase'),
     ("apoio do Máximo Baby sobre a névoa", "index.html",
      1, '.campanha--baby .campanha__apoio'),
     ("ficha do Máximo Baby", "index.html", 1, '.campanha--baby .campanha__ficha'),
     ("título do Máximo Baby", "index.html", 1, '.campanha--baby .campanha__editorial h3'),
     ("apoio do Dynamis", "index.html", 0, '.campanha--dynamis .campanha__apoio'),
     ("ficha do Enthérikos", "index.html", 2, '.campanha--entherikos .campanha__ficha'),
-    ("texto do diferencial em destaque", "index.html", '.dif:nth-child(1) p'),
-    ("registro técnico 03", "index.html", '.dif:nth-child(3) p'),
-    ("indicador de rolagem sobre a dissolução", "index.html", '.hero__rolar'),
-    ("legenda REG. MAPA na hero", "index.html", '.hero__chip--b'),
-    ("marco da trajetória sobre a areia", "index.html",
-     '.trajetoria li:last-child span'),
+    # Fase 2: destaques, prova, conteúdo, rede, chamada final e rodapé
+    ("destaques · subtítulo do produto", "index.html", '.destaque .subtitulo-produto'),
+    ("destaques · função do Endecthon", "index.html", '.destaque__funcao'),
+    ("destaques · fases no painel", "index.html", '.destaque:nth-child(3) .destaque__fases'),
+    ("prova · texto de abertura", "index.html", '.prova__lead'),
+    ("prova · legenda da foto", "index.html", '.prova__foto figcaption'),
+    ("prova · texto da credencial", "index.html", '.credencial__texto'),
+    ("prova · descrição de um diferencial", "index.html", '.diferenciais dd'),
+    ("prova · resumo institucional", "index.html", '.institucional summary'),
+    ("conteúdo · apoio do cabeçalho", "index.html", '.conteudo .apoio-secao'),
+    ("conteúdo · meta da capa sobre a foto", "index.html", '.editorial__meta'),
+    ("conteúdo · resumo da capa", "index.html", '.editorial__resumo'),
+    ("conteúdo · ação da capa", "index.html", '.editorial__acao'),
+    ("conteúdo · tipo na lista", "index.html", '.editorial__tipo'),
     ("data no editorial", "index.html", '.editorial__data'),
-    ("apoio da CTA final", "index.html", '.cta-final p'),
-    ("credencial sobre a superfície elevada", "index.html", '.cert p'),
-    ("categoria em card de superfície alternada", "produtos.html",
-     '.card-prod:nth-child(3n+2) .card-prod__cats'),
+    ("conteúdo · filtro ativo", "index.html", '#editorial-abas .pilula[aria-pressed="true"]'),
+    ("conteúdo · filtro inativo", "index.html", '#editorial-abas .pilula[aria-pressed="false"]'),
+    ("rede · apoio", "index.html", '.rede .apoio-secao'),
+    ("rede · legenda do mapa", "index.html", '.rede__legenda li'),
+    ("rede · filtro ativo", "index.html", '.rede .pilula[aria-pressed="true"]'),
+    ("rede · filtro inativo", "index.html", '.rede .pilula[aria-pressed="false"]'),
+    ("rede · rótulo do seletor de UF", "index.html", '.rede__uf-rotulo'),
+    ("rede · horário do atendimento", "index.html", '.suporte__texto p'),
+    ("rede · tipo de canal", "index.html", '.suporte__tipo'),
+    ("chamada · voz extralarga", "index.html", '.chamada__t2'),
+    ("chamada · apoio", "index.html", '.chamada__apoio'),
+    ("chamada · link Enviar e-mail", "index.html", '.chamada .link-texto'),
+    ("rodapé · texto da marca", "index.html", '.rodape__marca p'),
+    ("rodapé · linha de base", "index.html", '.rodape__base span'),
+    # Fase 3: catálogo e modal rápido de produto
+    ("catálogo · título abertura, voz condensada", "produtos.html", '.catalogo-hero__t1'),
+    ("catálogo · título abertura, voz extralarga em lima", "produtos.html", '.catalogo-hero__t2'),
+    ("catálogo · apoio da abertura", "produtos.html", '.catalogo-hero__apoio'),
+    ("catálogo · contagem na barra sticky", "produtos.html", '#filtros-contagem'),
+    ("catálogo · pílula de segmento ativa", "produtos.html", '#filtros-linhas .pilula[aria-pressed="true"]'),
+    ("catálogo · pílula de espécie inativa", "produtos.html", '#filtros-especies .pilula[aria-pressed="false"]'),
+    ("catálogo · subtítulo no destaque líder escuro", "produtos.html", '.vitrine-card--lider .subtitulo-produto'),
+    ("catálogo · fases no destaque líder escuro", "produtos.html", '.vitrine-card--lider .vitrine-card__fases'),
+    ("subtítulo em card de superfície alternada", "produtos.html",
+     '.card-prod:nth-child(3n+2) .subtitulo-produto'),
+    ("etiqueta de espécie no card do catálogo", "produtos.html", '.card-prod .card-prod__chips span'),
+    ("etiqueta +N no card do catálogo", "produtos.html", '.card-prod .card-prod__chip-mais'),
     ("nota do catálogo", "produtos.html", '.catalogo__nota'),
-    ("orientação técnica em produto", "produto.html?id=dynamis-mh1000", '.ficha-card__lead'),
-    ("legenda de fases na hero de produto", "produto.html?id=dynamis-mh1000",
-     '.produto__fases'),
+    ("modal rápido · subtítulo do produto", "produtos.html?produto=dynamis-mh1000", '#produto-modal-sub'),
+    ("modal rápido · fase do ciclo", "produtos.html?produto=dynamis-mh1000", '.produto-modal__lista--fases li'),
+    ("modal rápido · link Ver página completa", "produtos.html?produto=dynamis-mh1000", '#produto-modal-pagina'),
+    # Fase 4: página de produto (tinta escura, tinta amarela clara e corpo)
+    ("produto · subtítulo no hero (Dynamis)", "produto.html?id=dynamis-mh1000", '.produto-hero .subtitulo-produto'),
+    ("produto · apoio no hero (Dynamis)", "produto.html?id=dynamis-mh1000", '.produto-hero__apoio'),
+    ("produto · link WhatsApp no hero (Dynamis)", "produto.html?id=dynamis-mh1000", '.produto-hero .link-texto--luz'),
+    ("produto · apoio no hero amarelo (Dhermus)", "produto.html?id=dhermus", '.produto-hero__apoio'),
+    ("produto · link WhatsApp no hero amarelo (Dhermus)", "produto.html?id=dhermus", '.produto-hero .link-texto--luz'),
+    ("produto · rótulo na ficha", "produto.html?id=dynamis-mh1000", '.ficha-linhas dt'),
+    ("produto · chip de fase na ficha", "produto.html?id=dynamis-mh1000", '.alcance__chip--fase'),
+    ("orientação de uso em produto", "produto.html?id=dynamis-mh1000", '.ficha-painel--orientacao .ficha-painel__lead'),
+    ("produto · status dos distribuidores", "produto.html?id=dynamis-mh1000", '.prod-dist__status'),
+    ("produto · botão WhatsApp do distribuidor", "produto.html?id=dynamis-mh1000", '.prod-dist-card__wa'),
+    ("produto · texto do aside escuro", "produto.html?id=dynamis-mh1000", '.produto-cta p'),
+    ("produto · subtítulo em relacionados", "produto.html?id=dynamis-mh1000", '.produto-familia__info .subtitulo-produto'),
+    ("produto · aviso legal", "produto.html?id=dynamis-mh1000", '.produto__aviso'),
     ("claim real na campanha Dynamis", "index.html", 0, '.campanha--dynamis .campanha__claims li'),
     ("claim real na campanha Máximo Baby", "index.html", 1, '.campanha--baby .campanha__claims li'),
     ("claim real na campanha Enthérikos", "index.html", 2, '.campanha--entherikos .campanha__claims li'),
-    ("aba editorial ativa", "index.html", '.editorial__aba.ativo'),
     ("chip de distribuidor na página de produto", "produto.html?id=dynamis-mh1000", '.prod-uf-chip.ativo'),
-    ("botão atendimento flutuante", "index.html", '.atendimento-dock__fab'),
 ]
 
 SONDA = """
 (sel => {
     const el = document.querySelector(sel);
     if (!el) return null;
-    el.scrollIntoView({ block: 'center' });
+    // instantâneo: o html tem scroll-behavior: smooth e a captura não espera
+    el.scrollIntoView({ block: 'center', behavior: 'instant' });
     const r = el.getBoundingClientRect();
     const est = getComputedStyle(el);
     return {
@@ -136,10 +194,19 @@ def razao(a, b):
 
 
 def compoe(cor_css, fundo):
-    """Compõe uma cor CSS (possivelmente com alfa) sobre o fundo medido."""
+    """Compõe uma cor CSS (possivelmente com alfa) sobre o fundo medido.
+
+    Aceita rgb()/rgba() e color(srgb r g b / a), que é como o Chromium
+    devolve as cores que saem de color-mix()."""
     n = cor_css[cor_css.index("(") + 1:cor_css.rindex(")")]
-    p = [float(x) for x in n.replace("/", " ").replace(",", " ").split()]
+    partes = n.replace("/", " ").replace(",", " ").split()
+    srgb = cor_css.startswith("color(")
+    if srgb:
+        partes = partes[1:]  # descarta o nome do espaço de cor
+    p = [float(x) for x in partes]
     r, g, b = p[0], p[1], p[2]
+    if srgb:
+        r, g, b = r * 255, g * 255, b * 255
     a = p[3] if len(p) > 3 else 1.0
     return [a * c + (1 - a) * f for c, f in zip((r, g, b), fundo)]
 
@@ -148,7 +215,9 @@ async def main():
     falhas = []
     async with Ambiente() as amb:
         cdp = amb.cdp
-        await cdp.viewport(1440, 2400, dsf=1)
+        # Janela de 900px: a captura sem captureBeyondViewport só enxerga o que
+        # está pintado na tela (o alvo é centralizado antes de cada recorte).
+        await cdp.viewport(1440, 900, dsf=1)
         pagina_atual = None
 
         for alvo in ALVOS:
@@ -173,8 +242,10 @@ async def main():
 
             recorte = {"x": m["sx"] + m["x"], "y": m["sy"] + m["y"],
                        "width": max(4, m["w"]), "height": max(4, m["h"]), "scale": 1}
+            # Sem captureBeyondViewport: ele redimensiona a janela durante a
+            # captura e as media queries de largura disparam no meio do recorte.
             r = await cdp.cmd("Page.captureScreenshot", {
-                "format": "png", "clip": recorte, "captureBeyondViewport": True})
+                "format": "png", "clip": recorte, "captureBeyondViewport": False})
             fundo = await cdp.js(LE_FUNDO % json.dumps(r["data"]), aguarda=True)
 
             texto = compoe(m["cor"], fundo)

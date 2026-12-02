@@ -1,15 +1,21 @@
-/* Hágil Terapêutica — catálogo Campo Vivo (38 produtos únicos · 9 espécies).
-   - Vitrine de destaques curados antes da grade (oculta ao filtrar/buscar)
-   - Filtros por linha macro (Todos / Grandes animais / Pet), espécie, fase (sem vazamento) e busca
-   - Cards encorpados com taxonomia estruturada oficial (sem texto inventado)
-   - URL compartilhável e carregamento fluido
+/* Hágil Terapêutica — catálogo "Campo em camadas" (38 produtos únicos, 9 espécies).
+   - Barra sticky de uma linha (busca + segmento + contagem); espécies e fases rolam com a página
+   - Fim da duplicação Todos/Pet: segmentos cuidam de Todos, Grandes animais e Pet; espécies listam as 8 de produção
+   - Preservação de foco: filtros atualizam aria-pressed no lugar sem destruir os botões focados
+   - Vitrine dos 5 destaques e grade alfabética com painéis .papel na tinta da embalagem (js/catalogo-visual.js)
+   - Modal rápido em <dialog> injetado por JS (fonte única), com URL compartilhável (?produto=)
 */
 
 (function () {
   "use strict";
 
   const dados = window.HAGIL_CATALOGO;
-  if (!dados) return;
+  if (!dados || !Array.isArray(dados.produtos)) return;
+
+  const visual = window.HAGIL_VISUAL || { premium: [], tintas: {} };
+  const PREMIUM = new Set(visual.premium || []);
+  const TINTAS = visual.tintas || {};
+  const WA_MATRIZ = "5533999709559";
 
   const PRODUTOS = dados.produtos;
   const POR_PAGINA = 40;
@@ -22,28 +28,52 @@
     "dhermus"
   ];
 
-  const ESPECIES = [
-    ["todos", "Todos"],
+  // Oito espécies de produção: Todos e Pet já estão no seletor de segmento.
+  const ESPECIES_PRODUCAO = [
     ["bovinos", "Bovinos"],
-    ["pet", "Pet"],
     ["caprinos", "Caprinos"],
     ["bubalinos", "Bubalinos"],
     ["equinos", "Equinos"],
     ["ovinos", "Ovinos"],
-    ["aves", "Aves"],
     ["suinos", "Suínos"],
+    ["aves", "Aves"],
     ["peixes", "Peixes"]
   ];
 
-  const ESP_ROTULOS = Object.fromEntries(ESPECIES.slice(1));
+  const ORDEM_ESPECIES = [
+    "bovinos",
+    "equinos",
+    "suinos",
+    "aves",
+    "caprinos",
+    "ovinos",
+    "bubalinos",
+    "peixes",
+    "pet"
+  ];
+
+  const ESP_ROTULOS = {
+    bovinos: "Bovinos",
+    caprinos: "Caprinos",
+    bubalinos: "Bubalinos",
+    equinos: "Equinos",
+    ovinos: "Ovinos",
+    suinos: "Suínos",
+    aves: "Aves",
+    peixes: "Peixes",
+    pet: "Pet"
+  };
+
 
   const grid = document.getElementById("catalogo-grid");
   const vitrineSec = document.getElementById("catalogo-vitrine");
   const vitrineGrid = document.getElementById("catalogo-vitrine-grid");
+  const recortesWrap = document.getElementById("catalogo-recortes");
   const listaLinhas = document.getElementById("filtros-linhas");
   const listaEspecies = document.getElementById("filtros-especies");
   const listaSegmentos = document.getElementById("filtros-segmentos");
   const contagem = document.getElementById("filtros-contagem");
+  const formBusca = document.getElementById("filtros");
   const campoBusca = document.getElementById("catalogo-busca");
   const limparBusca = document.getElementById("catalogo-busca-limpar");
   const vazio = document.getElementById("catalogo-vazio");
@@ -59,15 +89,21 @@
     especie: "todos",
     segmento: "",
     busca: "",
+    produto: "",
     visiveis: POR_PAGINA
   };
   let resultados = PRODUTOS;
+  let ultimaChaveFases = null;
 
   /* ---------- Utilidades ---------- */
 
   const esc = (valor) =>
     String(valor == null ? "" : valor).replace(/[&<>"']/g, (ch) => ({
-      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
     }[ch]));
 
   const normaliza = (texto) =>
@@ -77,28 +113,41 @@
       .toLowerCase()
       .trim();
 
-  const slugSeg = (texto) => normaliza(texto).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  const slugSeg = (texto) =>
+    normaliza(texto)
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "");
 
-  const setaSVG =
-    '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
-    'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-    '<path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+  const tintaDe = (p) => TINTAS[p.id] || "#174A34";
+  const ehPremium = (p) => PREMIUM.has(p.id);
+
+  const subtituloDoProduto = (p) => {
+    if (p.categoriaRotulo === "Pet") return "Linha Pet";
+    return p.categoriaRotulo || (p.linhaPrincipal === "pet" ? "Linha Pet" : "Uso veterinário");
+  };
+
+  const ordenaEspecies = (lista) =>
+    [...(lista || [])].sort((a, b) => {
+      const ia = ORDEM_ESPECIES.indexOf(a);
+      const ib = ORDEM_ESPECIES.indexOf(b);
+      return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+    });
 
   const atendeLinha = (p, linha) => {
     if (linha === "todos") return true;
-    if (linha === "pet") return p.atendePet || (p.especies && p.especies.includes("pet"));
+    if (linha === "pet") return Boolean(p.atendePet || (p.especies && p.especies.includes("pet")));
     if (linha === "grandes") {
-      return p.atendeGrandes || (p.especies && p.especies.some((e) => e !== "pet"));
+      return Boolean(p.atendeGrandes || (p.especies && p.especies.some((e) => e !== "pet")));
     }
     return true;
   };
 
   const atendeEspecie = (p, especie) => {
     if (especie === "todos") return true;
-    return (
+    return Boolean(
       (p.especies && p.especies.includes(especie)) ||
-      (p.categorias && p.categorias.includes(especie)) ||
-      p.especie === especie
+        (p.categorias && p.categorias.includes(especie)) ||
+        p.especie === especie
     );
   };
 
@@ -107,7 +156,6 @@
       return p.segmentosPorEspecie[especie] || [];
     }
     if (!especie || especie === "todos") return p.segmentos || [];
-    // Fallback seguro caso segmentosPorEspecie não exista
     const pref = especie === "bovinos" ? "bovino" : especie === "aves" ? "ave" : "";
     if (!pref) return [];
     return (p.segmentos || []).filter((s) => normaliza(s).startsWith(pref));
@@ -122,7 +170,9 @@
       if (!atendeEspecie(p, estado.especie)) return false;
       if (estado.segmento) {
         const fases = fasesDoProdutoNaEspecie(p, estado.especie);
-        const segMatch = fases.some((s) => slugSeg(s) === estado.segmento || normaliza(s).includes(normaliza(estado.segmento)));
+        const segMatch = fases.some(
+          (s) => slugSeg(s) === estado.segmento || normaliza(s).includes(normaliza(estado.segmento))
+        );
         if (!segMatch) return false;
       }
       if (termo && p.busca.indexOf(termo) === -1) return false;
@@ -130,240 +180,19 @@
     });
   }
 
-  // Fases aparecem exclusivamente quando a espécie selecionada possui subfases (Bovinos ou Aves),
-  // sem jamais vazar fases de outra espécie.
+  // Fases aparecem exclusivamente quando a espécie selecionada possui subfases
+  // (Bovinos ou Aves), sem vazar fases de outra espécie.
   function segmentosDisponiveis() {
     if (estado.especie === "todos") return [];
     const vistos = new Map();
     PRODUTOS.forEach((p) => {
       if (!atendeLinha(p, estado.linha)) return;
       if (!atendeEspecie(p, estado.especie)) return;
-      const fases = fasesDoProdutoNaEspecie(p, estado.especie);
-      fases.forEach((seg) => {
+      fasesDoProdutoNaEspecie(p, estado.especie).forEach((seg) => {
         vistos.set(slugSeg(seg), seg);
       });
     });
     return [...vistos.entries()];
-  }
-
-  /* ---------- Render dos filtros ---------- */
-
-  function montaLinhas() {
-    if (!listaLinhas) return;
-    const totais = {
-      todos: PRODUTOS.length,
-      grandes: PRODUTOS.filter((p) => atendeLinha(p, "grandes")).length,
-      pet: PRODUTOS.filter((p) => atendeLinha(p, "pet")).length
-    };
-    listaLinhas.querySelectorAll("[data-linha]").forEach((btn) => {
-      const val = btn.dataset.linha;
-      const ativo = val === estado.linha;
-      btn.classList.toggle("ativo", ativo);
-      btn.setAttribute("aria-pressed", String(ativo));
-      const span = btn.querySelector("span");
-      if (span && val in totais) span.textContent = String(totais[val]);
-    });
-  }
-
-  function montaEspecies() {
-    listaEspecies.innerHTML = ESPECIES.map(([valor, rotulo]) => {
-      const ativo = valor === estado.especie;
-      const n =
-        valor === "todos"
-          ? PRODUTOS.filter((p) => atendeLinha(p, estado.linha)).length
-          : PRODUTOS.filter((p) => atendeLinha(p, estado.linha) && atendeEspecie(p, valor)).length;
-      if (valor !== "todos" && n === 0) return "";
-      return (
-        '<button class="filtro" type="button" data-especie="' + valor + '"' +
-        ' data-tema="' + valor + '" aria-pressed="' + ativo + '">' +
-        esc(rotulo) + '<span class="filtro__n">' + n + "</span></button>"
-      );
-    }).join("");
-  }
-
-  function montaSegmentos() {
-    const itens = segmentosDisponiveis();
-    listaSegmentos.hidden = itens.length === 0;
-    if (!itens.length) {
-      estado.segmento = "";
-      listaSegmentos.innerHTML = "";
-      return;
-    }
-    listaSegmentos.innerHTML =
-      '<span class="filtros__rotulo">Fase</span>' +
-      '<button class="filtro filtro--fino" type="button" data-segmento=""' +
-      ' aria-pressed="' + (estado.segmento === "") + '">Todas</button>' +
-      itens
-        .map(
-          ([valor, rotulo]) =>
-            '<button class="filtro filtro--fino" type="button" data-segmento="' +
-            esc(valor) +
-            '" aria-pressed="' +
-            (estado.segmento === valor) +
-            '">' +
-            esc(rotulo) +
-            "</button>"
-        )
-        .join("");
-  }
-
-  /* ---------- Vitrine de Destaques ---------- */
-
-  function montaVitrine() {
-    if (!vitrineSec || !vitrineGrid) return;
-    const mostrar = !temFiltro();
-    vitrineSec.hidden = !mostrar;
-    if (!mostrar || vitrineGrid.children.length > 0) return;
-
-    const selecionados = DESTAQUES_IDS.map((id) => PRODUTOS.find((p) => p.id === id)).filter(Boolean);
-    vitrineGrid.innerHTML = selecionados
-      .map((p, idx) => {
-        const linhaRotulo = p.linhaPrincipal === "pet" ? "Linha Pet" : "Produção";
-        const fasesBov = (p.segmentosPorEspecie && p.segmentosPorEspecie.bovinos) || [];
-        const fases = fasesBov.length
-          ? fasesBov.slice(0, 2)
-          : (p.segmentos && p.segmentos.length)
-          ? p.segmentos.slice(0, 2)
-          : (p.especies || []).slice(0, 2).map((e) => ESP_ROTULOS[e] || e);
-        return (
-          '<li class="vitrine-card' + (idx === 0 ? " vitrine-card--lider" : "") + '" data-tema="' + esc(p.especie) + '">' +
-          '<a href="produto.html?id=' + encodeURIComponent(p.id) + '">' +
-          '<span class="vitrine-card__topo">' +
-          '<span class="vitrine-card__selo">' + esc(linhaRotulo) + "</span>" +
-          '<span class="vitrine-card__alcance">' + esc(p.categoriaRotulo || "") + "</span>" +
-          "</span>" +
-          '<span class="vitrine-card__palco' + (p.largo ? " vitrine-card__palco--largo" : "") + '">' +
-          '<img src="' + esc(p.imagemCard) + '" alt="Embalagem do ' + esc(p.nome) + '"' +
-          ' width="' + (p.cardLargura || 460) + '" height="' + (p.cardAltura || 460) + '" loading="lazy" decoding="async">' +
-          "</span>" +
-          '<span class="vitrine-card__corpo">' +
-          "<strong>" + esc(p.nome) + "</strong>" +
-          (fases.length
-            ? '<span class="vitrine-card__chips">' + fases.map((f) => "<span>" + esc(f) + "</span>").join("") + "</span>"
-            : "") +
-          '<span class="vitrine-card__link">Ver produto ' + setaSVG + "</span>" +
-          "</span></a></li>"
-        );
-      })
-      .join("");
-  }
-
-  /* ---------- Render da grade (cards encorpados com taxonomia oficial) ---------- */
-
-  function chipsDoCard(p) {
-    // Se uma espécie com fases está ativa, prioriza mostrar as fases dessa espécie;
-    // senão mostra as principais espécies ou fases oficiais.
-    const fasesEsp = estado.especie !== "todos" ? fasesDoProdutoNaEspecie(p, estado.especie) : [];
-    let lista = [];
-    if (fasesEsp.length) {
-      lista = fasesEsp;
-    } else if (p.especies && p.especies.length > 1) {
-      lista = p.especies.map((e) => ESP_ROTULOS[e] || e);
-    } else if (p.segmentos && p.segmentos.length) {
-      lista = p.segmentos;
-    } else if (p.especies && p.especies.length === 1) {
-      lista = [ESP_ROTULOS[p.especies[0]] || p.especies[0]];
-    }
-
-    if (!lista.length) return "";
-    const visiveis = lista.slice(0, 3);
-    const resto = lista.length - visiveis.length;
-    return (
-      '<span class="card-prod__chips">' +
-      visiveis.map((item) => "<span>" + esc(item) + "</span>").join("") +
-      (resto > 0 ? '<span class="card-prod__chip-mais">+' + resto + "</span>" : "") +
-      "</span>"
-    );
-  }
-
-  function cardHTML(p) {
-    const largura = p.cardLargura || 460;
-    const altura = p.cardAltura || 460;
-    const seloLinha =
-      p.linhaPrincipal === "pet"
-        ? "Linha Pet"
-        : p.especies && p.especies.length > 1
-        ? `Multiespécie · ${p.especies.length}`
-        : ESP_ROTULOS[p.especie] || "Produção";
-    const mostraFamilia =
-      p.familia && normaliza(p.familia) !== normaliza(p.nome);
-
-    return (
-      '<li class="card-prod" data-tema="' + esc(p.especie) + '">' +
-      '<a href="produto.html?id=' + encodeURIComponent(p.id) + '">' +
-      '<span class="card-prod__topo">' +
-      '<span class="card-prod__selo">' + esc(seloLinha) + "</span>" +
-      (mostraFamilia ? '<span class="card-prod__familia">' + esc(p.familia) + "</span>" : "") +
-      "</span>" +
-      '<span class="card-prod__img' + (p.largo ? " card-prod__img--largo" : "") + '">' +
-      '<img src="' + esc(p.imagemCard) + '" alt="Embalagem do ' + esc(p.nome) + '"' +
-      ' width="' + largura + '" height="' + altura + '" loading="lazy" decoding="async">' +
-      "</span>" +
-      '<span class="card-prod__corpo">' +
-      "<strong>" + esc(p.nome) + "</strong>" +
-      '<span class="card-prod__cats">' + esc(p.categoriaRotulo || "") + "</span>" +
-      chipsDoCard(p) +
-      '<span class="card-prod__acao">Ver ficha técnica ' + setaSVG + "</span>" +
-      "</span></a></li>"
-    );
-  }
-
-  function montaGrid(preservaScroll) {
-    const total = resultados.length;
-    const fatia = resultados.slice(0, estado.visiveis);
-
-    grid.innerHTML = fatia.map(cardHTML).join("");
-    vazio.hidden = total !== 0;
-    grid.hidden = total === 0;
-
-    if (total === 0) {
-      vazio.innerHTML =
-        "<strong>Nenhum produto encontrado.</strong>" +
-        "<span>" + sugestao() + "</span>" +
-        '<button class="btn btn--fantasma" type="button" id="catalogo-vazio-limpar">' +
-        "Limpar filtros</button>";
-      const botao = document.getElementById("catalogo-vazio-limpar");
-      if (botao) botao.addEventListener("click", limparFiltros);
-    }
-
-    const rotulo = total === 1 ? " produto" : " produtos";
-    contagem.textContent =
-      total === 0
-        ? "Nenhum resultado"
-        : estado.visiveis < total
-        ? "Mostrando " + fatia.length + " de " + total + rotulo
-        : total + rotulo;
-
-    if (gradeTitulo) {
-      if (estado.especie !== "todos") {
-        gradeTitulo.textContent = "Soluções para " + (ESP_ROTULOS[estado.especie] || estado.especie);
-      } else if (estado.linha === "grandes") {
-        gradeTitulo.textContent = "Linha Grandes Animais";
-      } else if (estado.linha === "pet") {
-        gradeTitulo.textContent = "Linha Pet";
-      } else {
-        gradeTitulo.textContent = "Todos os produtos";
-      }
-    }
-    if (gradeSub) {
-      gradeSub.textContent =
-        estado.busca
-          ? `Resultados para "${estado.busca}"`
-          : `${total} ${total === 1 ? "solução única" : "soluções únicas"} · ordem alfabética`;
-    }
-
-    if (sentinela) sentinela.hidden = estado.visiveis >= total;
-    if (limparTudo) limparTudo.hidden = !temFiltro();
-    if (!preservaScroll) atualizaUrl();
-  }
-
-  function sugestao() {
-    if (estado.busca && estado.especie !== "todos") {
-      return "Tente buscar sem o filtro de espécie.";
-    }
-    if (estado.busca) return "Verifique a grafia ou busque pelo nome do produto, como Dynamis ou Curae.";
-    if (estado.segmento) return "Nenhuma solução dessa fase atende à espécie selecionada.";
-    return "Ajuste os filtros para ver mais resultados.";
   }
 
   function temFiltro() {
@@ -375,80 +204,699 @@
     );
   }
 
-  /* ---------- URL compartilhável ---------- */
+  /* ---------- Sincronização dos filtros (sem destruir botões focados) ---------- */
 
-  function atualizaUrl() {
+  function sincronizaLinhas() {
+    if (!listaLinhas) return;
+    const totais = {
+      todos: PRODUTOS.length,
+      grandes: PRODUTOS.filter((p) => atendeLinha(p, "grandes")).length,
+      pet: PRODUTOS.filter((p) => atendeLinha(p, "pet")).length
+    };
+    listaLinhas.querySelectorAll("[data-linha]").forEach((btn) => {
+      const val = btn.dataset.linha;
+      const ativo = val === estado.linha && (val !== "todos" || estado.especie === "todos");
+      btn.setAttribute("aria-pressed", String(ativo));
+      const span = btn.querySelector(".pilula__n");
+      if (span && val in totais) span.textContent = String(totais[val]);
+    });
+  }
+
+  function garanteEspecies() {
+    if (!listaEspecies || listaEspecies.children.length > 0) return;
+    listaEspecies.innerHTML = ESPECIES_PRODUCAO.map(
+      ([valor, rotulo]) =>
+        '<button class="pilula" type="button" data-especie="' +
+        esc(valor) +
+        '" aria-pressed="false">' +
+        esc(rotulo) +
+        ' <span class="pilula__n">0</span></button>'
+    ).join("");
+  }
+
+  function sincronizaEspecies() {
+    if (!listaEspecies) return;
+    garanteEspecies();
+    const ocultar = estado.linha === "pet";
+    if (recortesWrap) recortesWrap.hidden = ocultar;
+    listaEspecies.hidden = ocultar;
+    if (ocultar) return;
+
+    const linhaRef = estado.linha === "pet" ? "todos" : estado.linha;
+    listaEspecies.querySelectorAll("[data-especie]").forEach((btn) => {
+      const valor = btn.dataset.especie;
+      const n = PRODUTOS.filter((p) => atendeLinha(p, linhaRef) && atendeEspecie(p, valor)).length;
+      const ativo = valor === estado.especie;
+      btn.hidden = n === 0;
+      btn.setAttribute("aria-pressed", String(ativo));
+      const numEl = btn.querySelector(".pilula__n");
+      if (numEl) numEl.textContent = String(n);
+    });
+  }
+
+  function sincronizaSegmentos() {
+    if (!listaSegmentos) return;
+    const itens = estado.linha === "pet" ? [] : segmentosDisponiveis();
+    if (!itens.length) {
+      estado.segmento = "";
+      listaSegmentos.hidden = true;
+      listaSegmentos.innerHTML = "";
+      ultimaChaveFases = "";
+      return;
+    }
+
+    if (!itens.some(([v]) => v === estado.segmento)) {
+      estado.segmento = "";
+    }
+
+    const chave = estado.especie + ":" + itens.map(([v]) => v).join(",");
+    listaSegmentos.hidden = false;
+
+    if (chave !== ultimaChaveFases) {
+      ultimaChaveFases = chave;
+      listaSegmentos.innerHTML =
+        '<span class="catalogo-recortes__rotulo">Fase</span>' +
+        '<button class="pilula pilula--fina" type="button" data-fase="" aria-pressed="' +
+        (estado.segmento === "") +
+        '">Todas</button>' +
+        itens
+          .map(
+            ([valor, rotulo]) =>
+              '<button class="pilula pilula--fina" type="button" data-fase="' +
+              esc(valor) +
+              '" aria-pressed="' +
+              (estado.segmento === valor) +
+              '">' +
+              esc(rotulo) +
+              "</button>"
+          )
+          .join("");
+      return;
+    }
+
+    listaSegmentos.querySelectorAll("[data-fase]").forEach((btn) => {
+      btn.setAttribute("aria-pressed", String(btn.dataset.fase === estado.segmento));
+    });
+  }
+
+  /* ---------- Etiquetas de até 2 espécies/fases + "+N" ---------- */
+
+  function listaResumidaDoCard(p) {
+    const fasesEsp = estado.especie !== "todos" ? fasesDoProdutoNaEspecie(p, estado.especie) : [];
+    if (fasesEsp.length) return fasesEsp;
+    if (p.especies && p.especies.length > 1) {
+      return ordenaEspecies(p.especies).map((e) => ESP_ROTULOS[e] || e);
+    }
+    if (p.segmentos && p.segmentos.length) return p.segmentos;
+    if (p.especies && p.especies.length === 1) {
+      return [ESP_ROTULOS[p.especies[0]] || p.especies[0]];
+    }
+    return [];
+  }
+
+  function chipsDoCard(p) {
+    const lista = listaResumidaDoCard(p);
+    if (!lista.length) return "";
+    const visiveis = lista.slice(0, 2);
+    const resto = lista.length - visiveis.length;
+    return (
+      '<span class="card-prod__chips">' +
+      visiveis.map((item) => "<span>" + esc(item) + "</span>").join("") +
+      (resto > 0 ? '<span class="card-prod__chip-mais">+' + resto + "</span>" : "") +
+      "</span>"
+    );
+  }
+
+  /* ---------- Vitrine dos 5 Destaques ---------- */
+
+  function montaVitrine() {
+    if (!vitrineSec || !vitrineGrid) return;
+    const mostrar = !temFiltro();
+    vitrineSec.hidden = !mostrar;
+    if (!mostrar || vitrineGrid.children.length > 0) return;
+
+    const selecionados = DESTAQUES_IDS.map((id) => PRODUTOS.find((p) => p.id === id)).filter(Boolean);
+    vitrineGrid.innerHTML = selecionados
+      .map((p, idx) => {
+        const lider = idx === 0;
+        const premium = ehPremium(p);
+        const tinta = tintaDe(p);
+        const imgSrc = lider ? p.imagem : p.imagemCard;
+        const larg = lider ? p.largura || 828 : p.cardLargura || 460;
+        const alt = lider ? p.altura || 1100 : p.cardAltura || 460;
+        const classesLi = [
+          "vitrine-card",
+          lider ? "vitrine-card--lider" : "",
+          premium ? "vitrine-card--premium" : "",
+          p.largo ? "vitrine-card--largo" : ""
+        ]
+          .filter(Boolean)
+          .join(" ");
+        const classesLink = lider
+          ? "papel papel--painel papel--escuro"
+          : "papel ouro-claro";
+        const resumoFases =
+          lider && p.segmentos && p.segmentos.length
+            ? '<span class="vitrine-card__fases">' + esc(p.segmentos.join(", ")) + ".</span>"
+            : "";
+
+        return (
+          '<li class="' +
+          classesLi +
+          '" style="--tinta:' +
+          esc(tinta) +
+          "; --i:" +
+          idx +
+          '">' +
+          '<a class="' +
+          classesLink +
+          '" data-mov="inclinar" data-produto-id="' +
+          esc(p.id) +
+          '" href="produto.html?id=' +
+          encodeURIComponent(p.id) +
+          '">' +
+          '<span class="card-prod__palco folhas' +
+          (lider ? " folhas--escuro" : "") +
+          '" aria-hidden="true">' +
+          '<span class="folhas__folha folhas__folha--tras"></span>' +
+          '<span class="folhas__folha folhas__folha--frente"></span>' +
+          '<img class="card-prod__embalagem" src="' +
+          esc(imgSrc) +
+          '" alt="" width="' +
+          larg +
+          '" height="' +
+          alt +
+          '" loading="lazy" decoding="async">' +
+          "</span>" +
+          '<span class="card-prod__corpo">' +
+          '<span class="nome-produto' +
+          (premium ? " nome-produto--premium" : "") +
+          '">' +
+          esc(p.nome) +
+          "</span>" +
+          '<span class="subtitulo-produto">' +
+          esc(subtituloDoProduto(p)) +
+          "</span>" +
+          resumoFases +
+          chipsDoCard(p) +
+          "</span></a></li>"
+        );
+      })
+      .join("");
+
+    if (window.HAGIL_MOV && typeof window.HAGIL_MOV.varrer === "function") {
+      window.HAGIL_MOV.varrer(vitrineGrid);
+    }
+  }
+
+  /* ---------- Grade completa ---------- */
+
+  function cardHTML(p, idx) {
+    const largura = p.cardLargura || 460;
+    const altura = p.cardAltura || 460;
+    const premium = ehPremium(p);
+    const tinta = tintaDe(p);
+    const classesLi = [
+      "card-prod",
+      premium ? "card-prod--premium" : "",
+      p.largo ? "card-prod--largo" : ""
+    ]
+      .filter(Boolean)
+      .join(" ");
+
+    return (
+      '<li class="' +
+      classesLi +
+      '" data-tema="' +
+      esc(p.especie) +
+      '" style="--tinta:' +
+      esc(tinta) +
+      '">' +
+      '<a class="papel ouro-claro" data-mov="inclinar" data-produto-id="' +
+      esc(p.id) +
+      '" href="produto.html?id=' +
+      encodeURIComponent(p.id) +
+      '">' +
+      '<span class="card-prod__palco folhas" aria-hidden="true">' +
+      '<span class="folhas__folha folhas__folha--tras"></span>' +
+      '<span class="folhas__folha folhas__folha--frente"></span>' +
+      '<img class="card-prod__embalagem" src="' +
+      esc(p.imagemCard) +
+      '" alt="" width="' +
+      largura +
+      '" height="' +
+      altura +
+      '" loading="lazy" decoding="async">' +
+      "</span>" +
+      '<span class="card-prod__corpo">' +
+      '<span class="nome-produto' +
+      (premium ? " nome-produto--premium" : "") +
+      '">' +
+      esc(p.nome) +
+      "</span>" +
+      '<span class="subtitulo-produto">' +
+      esc(subtituloDoProduto(p)) +
+      "</span>" +
+      chipsDoCard(p) +
+      "</span></a></li>"
+    );
+  }
+
+  function sugestao() {
+    if (estado.busca && (estado.especie !== "todos" || estado.linha !== "todos")) {
+      return "Tente buscar em todo o catálogo, sem filtro de segmento ou espécie.";
+    }
+    if (estado.busca) {
+      return "Verifique a grafia ou procure pelo nome da família, como Dynamis, Curae, Máximo ou Dhermus.";
+    }
+    if (estado.segmento) {
+      return "Nenhuma solução dessa fase atende à combinação selecionada.";
+    }
+    return "Limpe os filtros ativos para voltar às 38 soluções do catálogo.";
+  }
+
+  function montaGrid(preservaUrl) {
+    const total = resultados.length;
+    const fatia = resultados.slice(0, estado.visiveis);
+
+    grid.innerHTML = fatia.map(cardHTML).join("");
+    vazio.hidden = total !== 0;
+    grid.hidden = total === 0;
+
+    if (total === 0) {
+      const tituloVazio = estado.busca
+        ? 'Nenhum produto encontrado para "' + esc(estado.busca) + '".'
+        : "Nenhum produto encontrado.";
+      vazio.innerHTML =
+        "<strong>" +
+        tituloVazio +
+        "</strong>" +
+        "<p>" +
+        esc(sugestao()) +
+        "</p>" +
+        '<div class="catalogo__vazio-acoes">' +
+        '<button class="btn btn--primario" type="button" id="catalogo-vazio-limpar">Limpar filtros</button>' +
+        '<button class="link-texto" type="button" data-abrir-distribuidores>Encontrar distribuidor</button>' +
+        "</div>";
+      const botao = document.getElementById("catalogo-vazio-limpar");
+      if (botao) {
+        botao.addEventListener("click", () => limparFiltros(true));
+      }
+    } else if (window.HAGIL_MOV && typeof window.HAGIL_MOV.varrer === "function") {
+      window.HAGIL_MOV.varrer(grid);
+    }
+
+    const rotulo = total === 1 ? " produto" : " produtos";
+    if (contagem) {
+      contagem.textContent =
+        total === 0
+          ? "0 produtos"
+          : estado.visiveis < total
+          ? fatia.length + " de " + total + rotulo
+          : total + rotulo;
+    }
+
+    if (gradeTitulo) {
+      if (estado.especie !== "todos") {
+        gradeTitulo.textContent = "Soluções para " + (ESP_ROTULOS[estado.especie] || estado.especie);
+      } else if (estado.linha === "grandes") {
+        gradeTitulo.textContent = "Grandes animais";
+      } else if (estado.linha === "pet") {
+        gradeTitulo.textContent = "Linha Pet";
+      } else {
+        gradeTitulo.textContent = "Todos os produtos";
+      }
+    }
+
+    if (gradeSub) {
+      gradeSub.textContent = estado.busca
+        ? 'Resultados para "' + estado.busca + '"'
+        : total + (total === 1 ? " solução única em ordem alfabética" : " soluções únicas em ordem alfabética");
+    }
+
+    if (sentinela) sentinela.hidden = estado.visiveis >= total;
+    if (limparTudo) limparTudo.hidden = !temFiltro();
+    if (!preservaUrl) atualizaUrl(false);
+  }
+
+  /* ---------- URL compartilhável (?linha, ?especie, ?segmento, ?q, ?produto) ---------- */
+
+  function montaUrl() {
     const params = new URLSearchParams();
     if (estado.linha !== "todos") params.set("linha", estado.linha);
     if (estado.especie !== "todos") params.set("especie", estado.especie);
     if (estado.segmento) params.set("segmento", estado.segmento);
     if (estado.busca) params.set("q", estado.busca);
+    if (estado.produto) params.set("produto", estado.produto);
     const query = params.toString();
-    const url = window.location.pathname + (query ? "?" + query : "");
-    window.history.replaceState(null, "", url);
+    return window.location.pathname + (query ? "?" + query : "");
+  }
+
+  function atualizaUrl(empilhar) {
+    const url = montaUrl();
+    if (url === window.location.pathname + window.location.search) return;
+    if (empilhar) window.history.pushState(null, "", url);
+    else window.history.replaceState(null, "", url);
   }
 
   function leUrl() {
     const params = new URLSearchParams(window.location.search);
     const linha = params.get("linha") || "todos";
     estado.linha = ["todos", "grandes", "pet"].includes(linha) ? linha : "todos";
+
     const especie = params.get("especie") || "todos";
-    estado.especie = ESPECIES.some(([v]) => v === especie) ? especie : "todos";
+    if (especie === "pet") {
+      // Links vindos do mosaico de espécies da home (?especie=pet) caem no segmento Pet.
+      estado.linha = "pet";
+      estado.especie = "todos";
+    } else if (ESPECIES_PRODUCAO.some(([v]) => v === especie)) {
+      estado.especie = especie;
+      if (estado.linha === "pet") estado.linha = "todos";
+    } else {
+      estado.especie = "todos";
+    }
+
     estado.segmento = params.get("segmento") || "";
     estado.busca = params.get("q") || "";
+    const pid = params.get("produto") || "";
+    estado.produto = PRODUTOS.some((p) => p.id === pid) ? pid : "";
+
     if (campoBusca) campoBusca.value = estado.busca;
     if (limparBusca) limparBusca.hidden = !estado.busca;
   }
 
-  /* ---------- Ações ---------- */
+  /* ============================================================
+     MODAL RÁPIDO DE PRODUTO (<dialog> injetado — fonte única)
+     Cards seguem como <a href="produto.html?id=...">; o clique simples
+     abre o resumo com as ações da etapa (Encontrar distribuidor,
+     WhatsApp e Ver página completa).
+     ============================================================ */
 
-  function aplica(preservaScroll) {
-    estado.visiveis = POR_PAGINA;
-    resultados = filtra();
-    montaLinhas();
-    montaEspecies();
-    montaSegmentos();
-    montaVitrine();
-    montaGrid(preservaScroll);
+  let modalProduto = null;
+  let origemProduto = null;
+  let produtoAberto = null;
+
+  function garanteModalProduto() {
+    if (modalProduto) return modalProduto;
+    modalProduto = document.getElementById("modal-produto");
+    if (modalProduto) return modalProduto;
+
+    const tpl = document.createElement("div");
+    tpl.innerHTML =
+      '<dialog class="produto-modal" id="modal-produto" aria-labelledby="produto-modal-titulo">' +
+      '<div class="produto-modal__painel ouro-claro" id="produto-modal-painel">' +
+      '<div class="produto-modal__palco folhas" id="produto-modal-palco" aria-hidden="true">' +
+      '<span class="folhas__folha folhas__folha--tras"></span>' +
+      '<span class="folhas__folha folhas__folha--frente"></span>' +
+      '<img class="produto-modal__embalagem" id="produto-modal-img" src="" alt="" decoding="async">' +
+      "</div>" +
+      '<div class="produto-modal__corpo">' +
+      '<div class="produto-modal__topo">' +
+      '<div class="produto-modal__cabecalho">' +
+      '<h2 class="nome-produto" id="produto-modal-titulo"></h2>' +
+      '<p class="subtitulo-produto" id="produto-modal-sub"></p>' +
+      "</div>" +
+      '<button class="produto-modal__fechar" type="button" id="fechar-modal-produto" aria-label="Fechar resumo do produto">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg>' +
+      "<span>Fechar</span>" +
+      "</button>" +
+      "</div>" +
+      '<div class="produto-modal__taxonomia" id="produto-modal-taxonomia"></div>' +
+      '<div class="produto-modal__acoes">' +
+      '<button type="button" class="btn btn--primario" id="produto-modal-dist">Encontrar distribuidor</button>' +
+      '<div class="produto-modal__links">' +
+      '<a class="link-texto" id="produto-modal-wa" href="#" target="_blank" rel="noopener">WhatsApp<span class="visually-hidden"> (abre em nova aba)</span></a>' +
+      '<a class="link-texto" id="produto-modal-pagina" href="#">Ver página completa</a>' +
+      "</div>" +
+      "</div>" +
+      "</div>" +
+      "</div>" +
+      "</dialog>";
+
+    modalProduto = tpl.firstElementChild;
+    document.body.appendChild(modalProduto);
+
+    const fecharBtn = document.getElementById("fechar-modal-produto");
+    const distBtn = document.getElementById("produto-modal-dist");
+
+    if (fecharBtn) {
+      fecharBtn.addEventListener("click", () => fechaModalProduto(true));
+    }
+
+    if (distBtn) {
+      distBtn.addEventListener("click", () => {
+        const p = produtoAberto;
+        const origem = origemProduto || campoBusca;
+        const seg =
+          p && p.atendePet && p.atendeGrandes
+            ? "todos"
+            : p && p.linhaPrincipal === "pet"
+            ? "pet"
+            : "grandes";
+        origemProduto = null;
+        fechaModalProduto(true);
+        if (typeof window.HAGIL_ABRIR_DISTRIBUIDORES === "function") {
+          window.HAGIL_ABRIR_DISTRIBUIDORES({ segmento: seg, origem });
+        } else {
+          window.location.href = "index.html#distribuidores";
+        }
+      });
+    }
+
+    modalProduto.addEventListener("cancel", (e) => {
+      e.preventDefault();
+      fechaModalProduto(true);
+    });
+
+    modalProduto.addEventListener("close", () => {
+      document.body.classList.remove("dist-modal-aberto");
+      window.HAGIL_CONTEXTO_PRODUTO = null;
+      produtoAberto = null;
+      if (estado.produto) {
+        estado.produto = "";
+        atualizaUrl(false);
+      }
+      if (origemProduto && document.contains(origemProduto)) {
+        origemProduto.focus({ preventScroll: true });
+      }
+      origemProduto = null;
+    });
+
+    modalProduto.addEventListener("click", (e) => {
+      if (e.target !== modalProduto) return;
+      const caixa = modalProduto.getBoundingClientRect();
+      if (
+        e.clientX < caixa.left ||
+        e.clientX > caixa.right ||
+        e.clientY < caixa.top ||
+        e.clientY > caixa.bottom
+      ) {
+        fechaModalProduto(true);
+      }
+    });
+
+    return modalProduto;
   }
 
-  function limparFiltros() {
+  function abreModalProduto(id, origem, silenciosoNaUrl) {
+    const p = PRODUTOS.find((item) => item.id === id);
+    if (!p) return;
+
+    const modal = garanteModalProduto();
+    const painel = document.getElementById("produto-modal-painel");
+    const img = document.getElementById("produto-modal-img");
+    const titulo = document.getElementById("produto-modal-titulo");
+    const sub = document.getElementById("produto-modal-sub");
+    const tax = document.getElementById("produto-modal-taxonomia");
+    const wa = document.getElementById("produto-modal-wa");
+    const pag = document.getElementById("produto-modal-pagina");
+    const fecharBtn = document.getElementById("fechar-modal-produto");
+
+    const premium = ehPremium(p);
+    const tinta = tintaDe(p);
+    produtoAberto = p;
+
+    modal.style.setProperty("--tinta", tinta);
+    painel.classList.toggle("produto-modal__painel--premium", premium);
+    painel.classList.toggle("produto-modal__painel--largo", Boolean(p.largo));
+
+    img.src = p.imagem || p.imagemCard;
+    img.width = p.largura || p.cardLargura || 460;
+    img.height = p.altura || p.cardAltura || 460;
+
+    titulo.textContent = p.nome;
+    titulo.classList.toggle("nome-produto--premium", premium);
+    sub.textContent = subtituloDoProduto(p);
+
+    const especiesOrdenadas = ordenaEspecies(p.especies || [p.especie]).filter(Boolean);
+    const blocoEspecies = especiesOrdenadas.length
+      ? '<div class="produto-modal__grupo">' +
+        '<span class="produto-modal__rotulo">Espécies atendidas</span>' +
+        '<ul class="produto-modal__lista">' +
+        especiesOrdenadas.map((e) => "<li>" + esc(ESP_ROTULOS[e] || e) + "</li>").join("") +
+        "</ul></div>"
+      : "";
+
+    const fases = p.segmentos || [];
+    const blocoFases = fases.length
+      ? '<div class="produto-modal__grupo">' +
+        '<span class="produto-modal__rotulo">Fases do ciclo</span>' +
+        '<ul class="produto-modal__lista produto-modal__lista--fases">' +
+        fases.map((f) => "<li>" + esc(f) + "</li>").join("") +
+        "</ul></div>"
+      : "";
+
+    const blocoBeneficio = p.beneficio
+      ? '<p class="produto-modal__beneficio">' + esc(p.beneficio) + "</p>"
+      : "";
+
+    tax.innerHTML = blocoBeneficio + blocoEspecies + blocoFases;
+
+    const msg =
+      "Olá! Gostaria de orientação técnica e informações de compra sobre o produto " +
+      p.nome +
+      " da Hágil Terapêutica.";
+    wa.href = "https://wa.me/" + WA_MATRIZ + "?text=" + encodeURIComponent(msg);
+    pag.href = "produto.html?id=" + encodeURIComponent(p.id);
+
+    const linhaCtx =
+      p.atendePet && p.atendeGrandes
+        ? "todos"
+        : p.linhaPrincipal === "pet"
+        ? "pet"
+        : "grandes";
+    window.HAGIL_CONTEXTO_PRODUTO = {
+      id: p.id,
+      nome: p.nome,
+      linhaPrincipal: linhaCtx
+    };
+
+    origemProduto = origem || document.activeElement;
+    estado.produto = p.id;
+    if (!silenciosoNaUrl) atualizaUrl(true);
+
+    if (typeof modal.showModal === "function") {
+      if (!modal.open) modal.showModal();
+    } else {
+      modal.setAttribute("open", "");
+    }
+    document.body.classList.add("dist-modal-aberto");
+    if (fecharBtn) fecharBtn.focus({ preventScroll: true });
+  }
+
+  function fechaModalProduto(atualizarHistorico) {
+    if (!modalProduto) return;
+    if (atualizarHistorico && estado.produto) {
+      estado.produto = "";
+      atualizaUrl(false);
+    }
+    if (typeof modalProduto.close === "function" && modalProduto.open) {
+      modalProduto.close();
+    } else {
+      modalProduto.removeAttribute("open");
+      document.body.classList.remove("dist-modal-aberto");
+      window.HAGIL_CONTEXTO_PRODUTO = null;
+      produtoAberto = null;
+      if (origemProduto && document.contains(origemProduto)) {
+        origemProduto.focus({ preventScroll: true });
+      }
+      origemProduto = null;
+    }
+  }
+
+  function interceptaCliqueCard(e) {
+    const link = e.target.closest("a[data-produto-id]");
+    if (!link) return;
+    if (
+      e.defaultPrevented ||
+      e.button !== 0 ||
+      e.metaKey ||
+      e.ctrlKey ||
+      e.shiftKey ||
+      e.altKey
+    ) {
+      return;
+    }
+    e.preventDefault();
+    abreModalProduto(link.dataset.produtoId, link, false);
+  }
+
+  grid.addEventListener("click", interceptaCliqueCard);
+  if (vitrineGrid) vitrineGrid.addEventListener("click", interceptaCliqueCard);
+
+  /* ---------- Ações de filtro ---------- */
+
+  function aplica(preservaUrl) {
+    estado.visiveis = POR_PAGINA;
+    resultados = filtra();
+    sincronizaLinhas();
+    sincronizaEspecies();
+    sincronizaSegmentos();
+    montaVitrine();
+    montaGrid(preservaUrl);
+  }
+
+  function limparFiltros(focarBusca) {
     estado.linha = "todos";
     estado.especie = "todos";
     estado.segmento = "";
     estado.busca = "";
     if (campoBusca) campoBusca.value = "";
     if (limparBusca) limparBusca.hidden = true;
-    aplica();
+    aplica(false);
+    if (focarBusca && campoBusca) {
+      campoBusca.focus({ preventScroll: true });
+    }
   }
 
   if (listaLinhas) {
     listaLinhas.addEventListener("click", (e) => {
       const botao = e.target.closest("[data-linha]");
-      if (!botao || botao.dataset.linha === estado.linha) return;
-      estado.linha = botao.dataset.linha;
-      estado.especie = "todos";
-      estado.segmento = "";
-      aplica();
+      if (!botao) return;
+      const novaLinha = botao.dataset.linha;
+      if (novaLinha === estado.linha && (novaLinha !== "todos" || estado.especie === "todos")) return;
+      estado.linha = novaLinha;
+      if (novaLinha === "todos" || novaLinha === "pet") {
+        estado.especie = "todos";
+        estado.segmento = "";
+      }
+      aplica(false);
     });
   }
 
-  listaEspecies.addEventListener("click", (e) => {
-    const botao = e.target.closest("[data-especie]");
-    if (!botao || botao.dataset.especie === estado.especie) return;
-    estado.especie = botao.dataset.especie;
-    estado.segmento = "";
-    aplica();
-  });
+  if (listaEspecies) {
+    listaEspecies.addEventListener("click", (e) => {
+      const botao = e.target.closest("[data-especie]");
+      if (!botao) return;
+      const clicada = botao.dataset.especie;
+      // Clicar na espécie já ativa desfaz a seleção sem perder o foco do botão.
+      estado.especie = clicada === estado.especie ? "todos" : clicada;
+      if (estado.linha === "pet") estado.linha = "todos";
+      estado.segmento = "";
+      aplica(false);
+    });
+  }
 
-  listaSegmentos.addEventListener("click", (e) => {
-    const botao = e.target.closest("[data-segmento]");
-    if (!botao) return;
-    const valor = botao.dataset.segmento;
-    if (valor === estado.segmento) return;
-    estado.segmento = valor;
-    aplica();
-  });
+  if (listaSegmentos) {
+    listaSegmentos.addEventListener("click", (e) => {
+      const botao = e.target.closest("[data-fase]");
+      if (!botao) return;
+      const valor = botao.dataset.fase;
+      if (valor === estado.segmento) return;
+      estado.segmento = valor;
+      aplica(false);
+    });
+  }
+
+  if (formBusca) {
+    formBusca.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!campoBusca) return;
+      estado.busca = campoBusca.value.trim();
+      if (limparBusca) limparBusca.hidden = !estado.busca;
+      aplica(false);
+    });
+  }
 
   if (campoBusca) {
     let timer = 0;
@@ -457,22 +905,26 @@
       timer = window.setTimeout(() => {
         estado.busca = campoBusca.value.trim();
         if (limparBusca) limparBusca.hidden = !estado.busca;
-        aplica();
-      }, 160);
+        aplica(false);
+      }, 150);
     });
   }
 
   if (limparBusca) {
     limparBusca.addEventListener("click", () => {
       estado.busca = "";
-      campoBusca.value = "";
+      if (campoBusca) {
+        campoBusca.value = "";
+        campoBusca.focus({ preventScroll: true });
+      }
       limparBusca.hidden = true;
-      campoBusca.focus();
-      aplica();
+      aplica(false);
     });
   }
 
-  if (limparTudo) limparTudo.addEventListener("click", limparFiltros);
+  if (limparTudo) {
+    limparTudo.addEventListener("click", () => limparFiltros(true));
+  }
 
   if (sentinela && "IntersectionObserver" in window) {
     const io = new IntersectionObserver(
@@ -500,8 +952,18 @@
   window.addEventListener("popstate", () => {
     leUrl();
     aplica(true);
+    if (estado.produto) {
+      const card = document.querySelector('a[data-produto-id="' + estado.produto + '"]');
+      abreModalProduto(estado.produto, card, true);
+    } else if (modalProduto && modalProduto.open) {
+      fechaModalProduto(false);
+    }
   });
 
   leUrl();
   aplica(true);
+  if (estado.produto) {
+    const card = document.querySelector('a[data-produto-id="' + estado.produto + '"]');
+    abreModalProduto(estado.produto, card, true);
+  }
 })();

@@ -1,0 +1,801 @@
+/* ============================================================
+   Página de produto — sistema "Campo em camadas"
+   Camada `secoes`. Depende de css/nucleo.css (tokens, .btn,
+   .link-texto, .pilula, .papel, .folha, .folhas, .nome-produto).
+   Contrato de breakpoints: 1180px, 920px e 640px.
+   ============================================================ */
+@layer secoes {
+
+  /* ----------------------------------------------------------
+     01 · HERO NA TINTA DA EMBALAGEM
+     Fundo derivado de --tinta misturada ao --profundo para garantir
+     contraste AA/AAA com o header branco, o texto claro e o ouro
+     nos 4 premium, mesmo nas embalagens amarelas ou azuis claras.
+     A embalagem fica na frente de duas folhas sobrepostas na tinta;
+     o corpo da página é uma folha que sobe sobre o pé do hero.
+     ---------------------------------------------------------- */
+  .produto-hero {
+    --tinta: var(--floresta);
+    --heroi-fundo: color-mix(in srgb, var(--tinta) 26%, var(--profundo));
+    --foco: var(--lima);
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    background: var(--heroi-fundo);
+    color: #fff;
+  }
+
+  .produto-hero__inner {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr);
+    gap: clamp(2rem, 4.5vw, 4rem);
+    align-items: end;
+    padding-top: calc(var(--header-h) + clamp(2rem, 4.5vw, 3.5rem));
+  }
+
+  .produto-hero__texto {
+    position: relative;
+    z-index: 4;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding-bottom: calc(var(--folha-raio) + clamp(2.5rem, 5vw, 4rem));
+  }
+
+  /* Breadcrumb semântico em <nav aria-label> */
+  .produto__migalhas {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .35rem .55rem;
+    margin: 0 0 1.25rem;
+    padding: 0;
+    list-style: none;
+    font-size: .875rem;
+    color: rgba(255, 255, 255, .78);
+  }
+
+  .produto__migalhas a {
+    color: rgba(255, 255, 255, .92);
+    text-decoration: underline;
+    text-decoration-color: rgba(255, 255, 255, .36);
+    text-underline-offset: .25em;
+    transition: color var(--dur-2) var(--ease), text-decoration-color var(--dur-2) var(--ease);
+  }
+
+  .produto__migalhas a:hover {
+    color: var(--lima);
+    text-decoration-color: currentColor;
+  }
+
+  .produto__migalhas [aria-current="page"] {
+    color: rgba(255, 255, 255, .74);
+  }
+
+  .produto-hero__texto .nome-produto {
+    font-size: clamp(2.15rem, 1.2rem + 3.1vw, 3.7rem);
+    line-height: 1.02;
+    color: #fff;
+    transition: opacity 640ms var(--ease-saida), transform 740ms var(--ease-saida);
+  }
+
+  .produto-hero__texto .nome-produto--premium {
+    color: var(--ouro-3);
+  }
+
+  .produto-hero__texto .subtitulo-produto {
+    margin-top: .55rem;
+    font-size: .9rem;
+    color: rgba(255, 255, 255, .86);
+    transition: opacity 640ms var(--ease-saida) 100ms, transform 740ms var(--ease-saida) 100ms;
+  }
+
+  /* Filete dourado curto sob o subtítulo nos 4 produtos premium. */
+  .produto-hero--premium .produto-hero__texto .subtitulo-produto::after {
+    content: "";
+    display: block;
+    width: 4.5rem;
+    height: 3px;
+    margin-top: .85rem;
+    border-radius: 999px;
+    background: var(--ouro-gradiente);
+  }
+
+  .produto-hero__apoio {
+    max-width: 44ch;
+    margin: 1.15rem 0 0;
+    font-size: 1.0625rem;
+    line-height: 1.55;
+    color: rgba(255, 255, 255, .9);
+    transition: opacity 680ms var(--ease-saida) 200ms, transform 760ms var(--ease-saida) 200ms;
+  }
+
+  /* Só renderizado quando produto.registroMapa existir em catalogo.js. */
+  .produto-hero__registro {
+    margin: .9rem 0 0;
+    padding: .35rem .8rem;
+    border: 1px solid rgba(255, 255, 255, .3);
+    border-radius: var(--raio-controle);
+    background: rgba(11, 33, 23, .45);
+    font-size: .875rem;
+    font-weight: 600;
+    color: #fff;
+  }
+
+  .produto-hero__acoes {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem 1.6rem;
+    margin-top: 1.75rem;
+    transition: opacity 680ms var(--ease-saida) 280ms, transform 760ms var(--ease-saida) 280ms;
+  }
+
+  .js .produto-hero:not(.aberta) .produto-hero__texto .nome-produto,
+  .js .produto-hero:not(.aberta) .produto-hero__texto .subtitulo-produto,
+  .js .produto-hero:not(.aberta) .produto-hero__apoio,
+  .js .produto-hero:not(.aberta) .produto-hero__acoes {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+
+  /* Palco da embalagem: duas folhas na tinta atrás do pacote. O pé do
+     palco reserva a sobreposição da folha do corpo. */
+  .produto-hero__palco {
+    --pe: calc(var(--folha-raio) + clamp(1.75rem, 3.4vw, 2.75rem));
+    --folhas-tras-pos: 3% 25% calc(var(--pe) + 1.5rem) 7%;
+    --folhas-frente-pos: 13% 7% calc(var(--pe) - 1.25rem) 25%;
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding-bottom: var(--pe);
+    transition: opacity 780ms var(--ease-saida) 180ms, transform 860ms var(--ease-saida) 180ms;
+  }
+
+  .produto-hero--largo .produto-hero__palco {
+    --folhas-tras-pos: 18% 22% calc(var(--pe) + 2.5rem) 4%;
+    --folhas-frente-pos: 30% 4% calc(var(--pe) - 1.25rem) 22%;
+    --pe: calc(var(--folha-raio) + clamp(3rem, 6vw, 4.5rem));
+  }
+
+  .js .produto-hero:not(.aberta) .produto-hero__palco {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+
+  .produto__packshot {
+    width: auto;
+    max-width: min(100%, 24rem);
+    height: clamp(17rem, 30vw, 25rem);
+    object-fit: contain;
+    object-position: bottom;
+    filter: drop-shadow(8px 8px 0 rgba(6, 18, 12, .28));
+  }
+
+  .produto__packshot--largo {
+    width: min(100%, 28rem);
+    height: auto;
+    max-height: 15.5rem;
+  }
+
+  /* ----------------------------------------------------------
+     02 · CORPO DA PÁGINA (ficha, orientação, distribuidores + aside)
+     ---------------------------------------------------------- */
+  .produto-corpo {
+    background: var(--creme);
+    padding-block: clamp(2.5rem, 5vw, 4.25rem) clamp(4.5rem, 8vw, 6.5rem);
+  }
+
+  .produto-corpo__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(18.5rem, .85fr);
+    gap: clamp(1.75rem, 3.5vw, 3rem);
+    align-items: start;
+  }
+
+  .ficha {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(1.5rem, 3vw, 2.25rem);
+    padding: 0 12px 12px 0;
+  }
+
+  .ficha-painel {
+    padding: clamp(1.5rem, 3vw, 2.25rem);
+  }
+
+  .ficha-painel h2 {
+    margin: 0;
+    font-family: var(--f-display);
+    font-size: clamp(1.5rem, 1.1rem + 1.25vw, 2.05rem);
+    font-stretch: 82%;
+    font-weight: 800;
+    line-height: 1.04;
+    letter-spacing: -.01em;
+    color: var(--ink);
+  }
+
+  .ficha-painel__lead {
+    max-width: 58ch;
+    margin: .75rem 0 0;
+    font-size: 1rem;
+    line-height: 1.58;
+    color: #3E4F3B;
+  }
+
+  .ficha-painel__topo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem 1.5rem;
+  }
+
+  /* ---------- Ficha em linhas rótulo/valor ---------- */
+  .ficha-linhas {
+    display: flex;
+    flex-direction: column;
+    margin: 1.4rem 0 0;
+  }
+
+  .ficha-linhas__item {
+    display: grid;
+    grid-template-columns: minmax(9.5rem, 12.5rem) minmax(0, 1fr);
+    gap: .45rem 1.5rem;
+    align-items: baseline;
+    padding-block: 1rem;
+    border-top: 1px solid rgba(20, 37, 26, .1);
+  }
+
+  .ficha-linhas__item:last-child {
+    padding-bottom: 0;
+  }
+
+  .ficha-linhas dt {
+    font-size: .9rem;
+    font-weight: 700;
+    color: var(--musgo);
+  }
+
+  .ficha-linhas dd {
+    margin: 0;
+    font-size: 1rem;
+    line-height: 1.55;
+    color: var(--ink);
+  }
+
+  .alcance__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .45rem;
+  }
+
+  .alcance__chip {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: .45rem .95rem;
+    border: 1.5px solid color-mix(in srgb, var(--floresta) 28%, transparent);
+    border-radius: var(--raio-pilula);
+    background: var(--creme);
+    color: var(--ink);
+    font-size: .9rem;
+    font-weight: 600;
+    line-height: 1.15;
+    text-decoration: none;
+    transition: background-color var(--dur-2) var(--ease), border-color var(--dur-2) var(--ease), color var(--dur-2) var(--ease);
+  }
+
+  .alcance__chip--fase {
+    background: color-mix(in srgb, var(--floresta) 10%, var(--creme));
+    color: var(--floresta);
+  }
+
+  @media (hover: hover) {
+    .alcance__chip:hover {
+      border-color: var(--floresta);
+      background: var(--floresta);
+      color: #fff;
+    }
+  }
+
+  .alcance__grupos {
+    display: flex;
+    flex-direction: column;
+    gap: .75rem;
+  }
+
+  .alcance__grupo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .45rem .75rem;
+  }
+
+  .alcance__grupo-rotulo {
+    min-width: 4.8rem;
+    font-size: .875rem;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  /* ---------- Orientação de uso ---------- */
+  .ficha-painel--orientacao {
+    --papel-fundo: #FAF7EE;
+  }
+
+  .orientacao__acoes {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem 1.5rem;
+    margin-top: 1.4rem;
+  }
+
+  /* ---------- Distribuidores embutidos ---------- */
+  .ficha-painel--dist {
+    scroll-margin-top: calc(var(--header-h) + 1.25rem);
+  }
+
+  .prod-dist__linhas {
+    flex: none;
+  }
+
+  .prod-dist__controles {
+    display: flex;
+    flex-direction: column;
+    gap: .95rem;
+    margin-top: 1.4rem;
+  }
+
+  .prod-dist__campo {
+    width: 100%;
+    min-height: 46px;
+    padding: .65rem 1rem;
+    border: 1.5px solid color-mix(in srgb, var(--ink) 24%, transparent);
+    border-radius: var(--raio-controle);
+    background: var(--creme);
+    color: var(--ink);
+    font-family: var(--f-texto);
+    font-size: 1rem;
+    line-height: 1.2;
+    transition: border-color var(--dur-2) var(--ease);
+  }
+
+  .prod-dist__campo:hover {
+    border-color: var(--floresta);
+  }
+
+  .prod-dist__ufs {
+    gap: .4rem;
+  }
+
+  .prod-uf-chip {
+    min-width: 44px;
+    padding: .45rem .8rem;
+    font-size: .875rem;
+  }
+
+  .prod-dist__status {
+    margin: 1.15rem 0 0;
+    font-size: .9rem;
+    font-weight: 600;
+    color: var(--musgo);
+  }
+
+  .prod-dist__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    margin-top: 1rem;
+  }
+
+  .prod-dist-card {
+    display: flex;
+    flex-direction: column;
+    gap: .35rem;
+    padding: 1.1rem 1.15rem;
+    border: 1px solid rgba(20, 37, 26, .12);
+    border-radius: var(--raio-card);
+    background: var(--creme);
+  }
+
+  .prod-dist-card__topo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem;
+  }
+
+  .prod-dist-card__uf {
+    padding: .16rem .52rem;
+    border-radius: 6px;
+    background: var(--floresta);
+    color: #fff;
+    font-size: .8125rem;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .prod-dist-card__regiao {
+    font-size: .8125rem;
+    font-weight: 600;
+    color: var(--musgo);
+  }
+
+  .prod-dist-card h3 {
+    margin: .15rem 0 0;
+    font-family: var(--f-display);
+    font-size: 1.1rem;
+    font-stretch: 84%;
+    font-weight: 700;
+    line-height: 1.15;
+    color: var(--ink);
+  }
+
+  .prod-dist-card__cidade {
+    margin: 0;
+    font-size: .9rem;
+    line-height: 1.4;
+    color: #3E4F3B;
+  }
+
+  .prod-dist-card__links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .25rem .85rem;
+    margin-top: auto;
+    padding-top: .45rem;
+  }
+
+  .prod-dist-card__links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--floresta);
+    font-size: .9rem;
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, currentColor 38%, transparent);
+    text-underline-offset: .25em;
+    overflow-wrap: anywhere;
+  }
+
+  .prod-dist-card__links a:hover {
+    text-decoration-color: currentColor;
+  }
+
+  .prod-dist-card__links .prod-dist-card__wa {
+    min-height: 44px;
+    padding: .35rem .8rem;
+    border-radius: var(--raio-controle);
+    background: #E2F4E9;
+    color: #114A2B;
+    text-decoration: none;
+  }
+
+  .prod-dist__vazio {
+    grid-column: 1 / -1;
+    margin: 0;
+    padding: 1.1rem 1.25rem;
+    border-radius: var(--raio-card);
+    background: var(--creme);
+    font-size: .95rem;
+    line-height: 1.5;
+    color: var(--ink);
+  }
+
+  .prod-dist__rodape {
+    margin-top: 1.35rem;
+  }
+
+  .produto__aviso {
+    max-width: 66ch;
+    margin: .25rem 0 0;
+    font-size: .875rem;
+    line-height: 1.55;
+    color: var(--musgo);
+  }
+
+  /* ----------------------------------------------------------
+     03 · COLUNA LATERAL (atendimento, relacionados e selos)
+     ---------------------------------------------------------- */
+  .produto-lateral {
+    position: sticky;
+    top: calc(var(--header-h) + 1.5rem);
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    padding: 0 12px 12px 0;
+  }
+
+  .produto-cta {
+    --foco: var(--lima);
+    padding: 1.65rem;
+    color: #fff;
+  }
+
+  .produto-cta h2 {
+    margin: 0;
+    font-family: var(--f-display);
+    font-size: 1.45rem;
+    font-stretch: 82%;
+    font-weight: 800;
+    line-height: 1.06;
+    color: #fff;
+  }
+
+  .produto-cta p {
+    margin: .7rem 0 0;
+    font-size: .95rem;
+    line-height: 1.5;
+    color: rgba(255, 255, 255, .86);
+  }
+
+  .produto-cta__acoes {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: .5rem;
+    margin-top: 1.25rem;
+  }
+
+  .produto-cta__acoes > .btn {
+    width: 100%;
+  }
+
+  .produto-cta__telefones {
+    display: flex;
+    flex-direction: column;
+    gap: .15rem;
+    margin: 1.15rem 0 0;
+    padding: .9rem 0 0;
+    border-top: 1px solid rgba(255, 255, 255, .14);
+    list-style: none;
+  }
+
+  .produto-cta__telefones li {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: .75rem;
+    font-size: .875rem;
+    color: rgba(255, 255, 255, .78);
+  }
+
+  .produto-cta__telefones a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--lima);
+    font-size: .95rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .produto-cta__telefones a:hover {
+    text-decoration: underline;
+    text-underline-offset: .25em;
+  }
+
+  /* Produtos relacionados */
+  .produto-familia {
+    padding: 1.5rem;
+  }
+
+  .produto-familia h2 {
+    margin: 0 0 .9rem;
+    font-family: var(--f-display);
+    font-size: 1.25rem;
+    font-stretch: 82%;
+    font-weight: 800;
+    line-height: 1.1;
+    color: var(--ink);
+  }
+
+  .produto-familia ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .produto-familia li + li {
+    border-top: 1px solid rgba(20, 37, 26, .1);
+  }
+
+  .produto-familia a {
+    display: flex;
+    align-items: center;
+    gap: .85rem;
+    min-height: 64px;
+    padding-block: .6rem;
+    color: var(--ink);
+    text-decoration: none;
+    transition: color var(--dur-2) var(--ease);
+  }
+
+  @media (hover: hover) {
+    .produto-familia a:hover {
+      color: var(--floresta);
+    }
+
+    .produto-familia a:hover .produto-familia__thumb img {
+      transform: translateY(-2px);
+    }
+  }
+
+  .produto-familia__thumb {
+    --tinta: var(--floresta);
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 48px;
+    height: 56px;
+    padding: 4px;
+    border-bottom: 3px solid var(--tinta);
+    border-radius: var(--raio-controle);
+    background: color-mix(in srgb, var(--tinta) 14%, var(--creme));
+  }
+
+  .produto-familia__thumb img {
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    transition: transform var(--dur-2) var(--ease);
+  }
+
+  .produto-familia__info {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: .15rem;
+    min-width: 0;
+  }
+
+  .produto-familia__info .nome-produto {
+    font-size: 1rem;
+    color: inherit;
+  }
+
+  .produto-familia__info .subtitulo-produto {
+    font-size: .75rem;
+    color: var(--musgo);
+  }
+
+  /* Selos institucionais */
+  .produto__certs {
+    display: flex;
+    flex-direction: column;
+    gap: .9rem;
+    padding: 1.35rem 1.5rem;
+  }
+
+  .produto__certs-selos {
+    display: flex;
+    align-items: center;
+    gap: .9rem;
+  }
+
+  .produto__certs-selos img {
+    width: auto;
+    height: 56px;
+    border-radius: 6px;
+  }
+
+  .produto__certs p {
+    margin: 0;
+    font-size: .875rem;
+    line-height: 1.45;
+    color: #3E4F3B;
+  }
+
+  /* ---------- Produto não encontrado ---------- */
+  .produto-ausente {
+    background: var(--creme);
+    padding-block: calc(var(--header-h) + 3.5rem) 5rem;
+  }
+
+  .produto-vazio {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: .75rem;
+    max-width: 36rem;
+    padding: clamp(1.75rem, 4vw, 2.5rem);
+  }
+
+  .produto-vazio h1 {
+    margin: 0;
+    font-family: var(--f-display);
+    font-size: clamp(1.75rem, 1.2rem + 1.8vw, 2.5rem);
+    font-stretch: 82%;
+    font-weight: 800;
+    line-height: 1.05;
+    color: var(--ink);
+  }
+
+  .produto-vazio p {
+    margin: 0;
+    font-size: 1rem;
+    line-height: 1.5;
+    color: #3E4F3B;
+  }
+
+  /* ----------------------------------------------------------
+     04 · RESPONSIVIDADE (contrato único: 1180 / 920 / 640)
+     ---------------------------------------------------------- */
+  @media (max-width: 1180px) {
+    .produto-corpo__grid {
+      grid-template-columns: minmax(0, 1.35fr) minmax(16.5rem, .85fr);
+    }
+  }
+
+  @media (max-width: 920px) {
+    .produto-hero__inner {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.5rem;
+    }
+
+    .produto-hero__texto {
+      padding-bottom: 0;
+    }
+
+    .produto-hero__palco {
+      --pe: calc(var(--folha-raio) + 1.75rem);
+    }
+
+    .produto-hero--largo .produto-hero__palco {
+      --pe: calc(var(--folha-raio) + 2.75rem);
+    }
+
+    .produto__packshot:not(.produto__packshot--largo) {
+      height: clamp(14rem, 46vw, 20rem);
+    }
+
+    .produto-corpo__grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .produto-lateral {
+      position: static;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .ficha,
+    .produto-lateral {
+      padding: 0 10px 10px 0;
+    }
+
+    .ficha-linhas__item {
+      grid-template-columns: minmax(0, 1fr);
+      gap: .35rem;
+    }
+
+    .prod-dist__grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .produto__packshot:not(.produto__packshot--largo) {
+      height: clamp(13rem, 58vw, 18rem);
+    }
+  }
+
+  /* ----------------------------------------------------------
+     05 · MOVIMENTO REDUZIDO
+     ---------------------------------------------------------- */
+  html.mov-reduzido .produto-hero__texto .nome-produto,
+  html.mov-reduzido .produto-hero__texto .subtitulo-produto,
+  html.mov-reduzido .produto-hero__apoio,
+  html.mov-reduzido .produto-hero__acoes,
+  html.mov-reduzido .produto-hero__palco,
+  html.mov-reduzido .produto-familia__thumb img {
+    transition: none;
+  }
+}

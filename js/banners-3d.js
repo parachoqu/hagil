@@ -12,6 +12,10 @@
 
   const mqReduzido = window.matchMedia("(prefers-reduced-motion: reduce)");
   const mqPonteiroFino = window.matchMedia("(hover: hover) and (pointer: fine)");
+  // Composição vertical (contrato de breakpoints: até 920px): a cena vira
+  // um quadro plano acima do texto, então a troca de capítulo é só um
+  // cruzamento de opacidade, sem câmera nem voo de embalagem.
+  const mqVertical = window.matchMedia("(max-width: 920px)");
 
   /* ============================================================
      UTILIDADE: Respiração 2.5D amortecida (rAF + lerp)
@@ -295,7 +299,8 @@
     btnAutoplay.setAttribute("aria-pressed", String(autoplayAtivo));
     btnAutoplay.classList.toggle("ativo", autoplayAtivo);
     const label = btnAutoplay.querySelector("[data-autoplay-rotulo]");
-    if (label) label.textContent = autoplayAtivo ? "Pausar" : "Autoplay";
+    // O texto visível precisa estar contido no nome acessível (WCAG 2.5.3).
+    if (label) label.textContent = autoplayAtivo ? "Pausar troca" : "Troca automática";
     btnAutoplay.setAttribute(
       "aria-label",
       autoplayAtivo ? "Pausar troca automática de campanhas" : "Ativar troca automática de campanhas"
@@ -339,7 +344,7 @@
     slideProx.classList.add("is-next");
     slideProx.removeAttribute("aria-hidden");
 
-    const reduzido = mqReduzido.matches || typeof slideProx.animate !== "function";
+    const reduzido = mqReduzido.matches || mqVertical.matches || typeof slideProx.animate !== "function";
 
     if (reduzido) {
       defineEstado("travel");

@@ -113,12 +113,19 @@ class CDP:
         await self.cmd("Log.enable")
         return self.session_id
 
-    async def viewport(self, largura, altura, dsf=2, mobile=False):
+    async def viewport(self, largura, altura, dsf=2, mobile=False, sem_barras=False):
         await self.cmd("Emulation.setDeviceMetricsOverride", {
             "width": largura, "height": altura,
             "deviceScaleFactor": dsf, "mobile": mobile,
         })
         await self.cmd("Emulation.setVisibleSize", {"width": largura, "height": altura})
+        if sem_barras:
+            await self.sem_barras()
+
+    async def sem_barras(self, ocultas=True):
+        """Esconde as scrollbars do Chromium: o viewport passa a ter a largura
+        pedida e os prints não carregam artefatos de rolagem."""
+        await self.cmd("Emulation.setScrollbarsHidden", {"hidden": ocultas})
 
     async def movimento_reduzido(self, ligado):
         await self.cmd("Emulation.setEmulatedMedia", {
@@ -152,12 +159,20 @@ class CDP:
             raise RuntimeError(det.get("exception", {}).get("description", det.get("text")))
         return r.get("result", {}).get("value")
 
-    async def assentar(self):
-        """Revela o que depende de IntersectionObserver e zera as animações."""
+    async def assentar(self, neutralizar=False):
+        """Revela o que depende de IntersectionObserver e zera as animações.
+
+        `neutralizar=True` serve às capturas por seção: tira o botão de
+        atendimento do quadro e devolve header e barras sticky ao fluxo,
+        para que não vazem por cima do recorte.
+        """
         await self.js("""
             (() => {
               document.querySelectorAll('[data-reveal], [data-entrada]').forEach(el => {
                 el.classList.add('visivel');
+              });
+              document.querySelectorAll('[data-mov]').forEach(el => {
+                el.classList.add('aberta', 'visivel');
               });
               document.querySelectorAll('img[loading="lazy"]').forEach(i => { i.loading = 'eager'; });
               if (!document.getElementById('captura-estatica')) {
@@ -170,11 +185,38 @@ class CDP:
               }
             })()
         """)
+        if neutralizar:
+            await self.js("""
+                (() => {
+                  document.querySelectorAll('*').forEach(el => {
+                    const p = getComputedStyle(el).position;
+                    if (p === 'fixed') el.setAttribute('data-captura-fixo', '1');
+                    else if (p === 'sticky') el.setAttribute('data-captura-sticky', '1');
+                  });
+                  if (!document.getElementById('captura-neutra')) {
+                    const s = document.createElement('style');
+                    s.id = 'captura-neutra';
+                    s.textContent = `#atendimento-dock{display:none!important}
+                      [data-captura-fixo]{position:absolute!important}
+                      [data-captura-sticky]{position:static!important}`;
+                    document.head.appendChild(s);
+                  }
+                })()
+            """)
         for _ in range(40):
             if (await self.js("[...document.images].filter(i => !i.complete).length")) == 0:
                 break
             await asyncio.sleep(0.1)
         await asyncio.sleep(0.25)
+
+    async def ponteiro(self, x, y):
+        """Move o ponteiro (dispara pointermove, que alimenta o parallax)."""
+        await self.cmd("Input.dispatchMouseEvent", {
+            "type": "mouseMoved", "x": x, "y": y, "pointerType": "mouse",
+        })
+
+    async def rolar(self, y):
+        await self.js(f"window.scrollTo(0, {y})")
 
     # ---------- captura ----------
 
@@ -190,7 +232,7 @@ class CDP:
             (() => {{
                 const el = document.querySelector({json.dumps(seletor)});
                 if (!el) return null;
-                el.scrollIntoView({{ block: 'start', inline: 'nearest' }});
+                el.scrollIntoView({{ block: 'start', inline: 'nearest', behavior: 'instant' }});
                 return true;
             }})()
         """)
@@ -206,15 +248,19 @@ class CDP:
                     x: Math.max(0, window.scrollX + r.left - {folga}),
                     y: Math.max(0, window.scrollY + r.top - {folga}),
                     width: r.width + {folga} * 2,
-                    height: r.height + {folga} * 2
+                    height: r.height + {folga} * 2,
+                    cabe: r.top >= -1 && r.bottom <= window.innerHeight + 1
                 }};
             }})()
         """)
+        # captureBeyondViewport redimensiona a janela por um instante durante a
+        # captura: media queries de largura disparam e o header sai no estado de
+        # folha cheia. Quando o recorte cabe na tela, captura sem ele.
         dados = await self._png({
             "x": caixa["x"], "y": caixa["y"],
             "width": max(10, caixa["width"]), "height": max(10, caixa["height"]),
             "scale": 1,
-        })
+        }, alem=not caixa["cabe"])
         destino.write_bytes(dados)
         print(f"  [ok] {destino.name} ({len(dados):,} B)")
         return True

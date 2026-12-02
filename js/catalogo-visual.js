@@ -1,0 +1,46 @@
+/* Gerado por scripts/gerar_visual.py. Não editar à mão.
+   tintas: cor-base do corpo de cada embalagem (alimenta --tinta nos painéis de papel).
+   premium: produtos da linha premium (nome em gradiente dourado). */
+window.HAGIL_VISUAL = {
+  premium: ["dynamis-mh1000", "maximo-baby-h1000", "maximo-l-h1000", "maximo-c-h1000"],
+  tintas: {
+    "actio": "#92B631",
+    "actio-creme-para-pentear": "#5088AE",
+    "actio-shampoo": "#A3BA1C",
+    "aliviatto": "#1B754E",
+    "andhir": "#C7779A",
+    "arlevh": "#A9367C",
+    "avivar-pet": "#48AE99",
+    "billifort": "#C5671E",
+    "ciclantur-h1000": "#C74E76",
+    "curae-hc1000": "#E4C316",
+    "curae-pet": "#165792",
+    "dhermus": "#E6CD28",
+    "dhermus-creme": "#E6CF3A",
+    "durin": "#106B5D",
+    "dynamis-mh1000": "#1B5A45",
+    "dynamis-pet": "#905B98",
+    "ecthon-hb1000": "#103F6B",
+    "ecthon-pour-on": "#28743E",
+    "endecthon-hp1000": "#1A7A5C",
+    "entherikos": "#3DB3BC",
+    "entherikos-pet": "#A85899",
+    "ethos": "#1E98C7",
+    "hepathor-h1000": "#6E4A35",
+    "hmais-h1000": "#24A4A8",
+    "intramasthe-10": "#165996",
+    "macru-h1000": "#A5C555",
+    "masthe-hmc1000": "#C7713A",
+    "muhlus": "#8B3545",
+    "maximo-baby-h1000": "#6EA5C7",
+    "maximo-c-h1000": "#B02D34",
+    "maximo-l-h1000": "#4998C5",
+    "olhim": "#6569AE",
+    "pipih-pet": "#C73337",
+    "qualis-h1000": "#1C6A9E",
+    "reproducao-gold": "#34322E",
+    "silencio": "#C7777B",
+    "verruther-hp1000": "#7E3E8A",
+    "virtus-hv1000": "#7065A8"
+  }
+};

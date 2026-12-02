@@ -1,0 +1,1652 @@
+/* ============================================================
+   Hágil Terapêutica — núcleo do sistema "Campo em camadas"
+
+   Carregado antes de qualquer outro CSS: a primeira linha fixa a
+   ordem das camadas. As do fim vencem as do começo, sem briga de
+   especificidade e sem !important.
+
+     reset        [hidden] e movimento reduzido: as únicas regras com
+                  !important. Na primeira camada a ordem do !important se
+                  inverte e elas vencem qualquer outra.
+     tokens       cores, famílias, raios, papel, folhas, ouro, tempo
+     base         elementos e utilitários
+     estrutura    esqueleto do diretório de distribuidores (aqui) e do
+                  carrossel de campanhas e do leitor do acervo (home.css):
+                  regras do sistema Campo Vivo que ainda valem, podadas
+                  regra a regra e declaração a declaração (cada uma muda
+                  a tela). As camadas de cima vestem por cima.
+     componentes  botão, link, papel, folhas, colinas, produto, header, dock
+     secoes       home.css, catalogo.css e produto.css
+   ============================================================ */
+@layer reset, tokens, base, estrutura, componentes, secoes;
+
+/* ------------------------------------------------------------
+   RESET
+   ------------------------------------------------------------ */
+@layer reset {
+  [hidden] {
+    display: none !important;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: .001s !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: .001s !important;
+    }
+  }
+}
+
+/* ------------------------------------------------------------
+   TOKENS
+   Abrem com os primitivos de cor do PDF Campo Vivo (--profundo,
+   --floresta, --marinho, --lima, --creme, --areia, --ocre, --terra,
+   --ceu, --ink, --musgo) e as medidas do sistema anterior que alguma
+   regra ainda usa; depois vêm os semânticos e o que é novo. Um style
+   externo se encaixa aqui: basta sobrescrever --f-*, --raio-* e --acao*.
+   ------------------------------------------------------------ */
+@layer tokens {
+  :root {
+    /* Primitivos do PDF Campo Vivo e medidas herdadas do sistema anterior
+       (só as que alguma regra usa). */
+    --profundo: #0B2117;
+    --floresta: #174A34;
+    --marinho: #0F2C4C;
+    --lima: #A9C84F;
+    --creme: #F4F0E5;
+    --areia: #DCC9A4;
+    --ocre: #C38B32;
+    --terra: #A55135;
+    --ceu: #64BFC9;
+    --ink: #14251A;
+    --musgo: #55684F;
+    --nevoa: #F3F5EF;
+    --branco: #FFFFFF;
+    --hairline: rgba(20, 37, 26, .12);
+    --t-h2: clamp(1.75rem, 3.2vw, 2.5rem);
+    --t-h2-lh: 1.1;
+    --t-h3-lh: 1.25;
+    --t-body-l: clamp(1.0625rem, 1.4vw, 1.25rem);
+    --t-body-lh: 1.5625;
+    --e-5: 24px;
+    --e-6: 32px;
+    --r-controle: 8px;
+    --r-card: 16px;
+    --r-campanha: 24px;
+    --container: 1240px;
+    --margem: clamp(24px, 5vw, 64px);
+    --sombra-produto: 0 22px 22px rgba(11, 33, 23, .38);
+    --foco: var(--floresta);
+    --dur: .45s;
+    --ease: cubic-bezier(.33, 1, .5, 1);
+    --header-h: 92px;
+    --banner-proporcao: 16 / 7;
+    --banner-alt-min: clamp(30rem, 40vw, 38rem);
+    --banner-alt-max: 78svh;
+    --banner-area-segura: clamp(1.75rem, 3.6vw, 3.75rem);
+    --banner-packshot: clamp(14rem, 24vw, 23rem);
+    --luz-x: 78%;
+    --luz-y: 30%;
+
+    /* Quatro famílias, cada uma com um papel só. */
+    --f-display: "Bricolage Grotesque", "Figtree", system-ui, sans-serif; /* títulos, voz condensada */
+    --f-larga: "Anybody", "Bricolage Grotesque", "Figtree", system-ui, sans-serif; /* títulos, voz extralarga */
+    --f-produto: "Chakra Petch", "Figtree", system-ui, sans-serif; /* nomes e subtítulos de produto */
+    --f-texto: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+    /* Ouro das embalagens: amostrado dos pixels do packshot do Dynamis
+       (p03, p20, p80, p97 dos pixels dourados). */
+    --ouro-1: #97744D;
+    --ouro-2: #B19340;
+    --ouro-3: #D9CB76;
+    --ouro-4: #E8DB80;
+    /* Sobre escuro e sobre foto: a faixa clara do ouro da embalagem. As pontas
+       escuras da amostra (--ouro-1, --ouro-2) ficam abaixo de 3:1 sobre o verde
+       médio da cena, então só entram como sombreado no claro. */
+    --ouro-gradiente: linear-gradient(100deg,
+        #C4A24A 0%, var(--ouro-4) 20%, #CDAE56 40%, #BF9C41 55%,
+        var(--ouro-3) 74%, #F3E9A8 100%);
+    /* Sobre claro: a mesma família de tons, escurecida para passar de 3:1
+       em texto grande sobre o creme. */
+    --ouro-gradiente-claro: linear-gradient(100deg,
+        #5E4510 0%, #8A6416 30%, #A8791F 50%, #8A6416 70%, #5E4510 100%);
+    --ouro-texto: var(--ouro-gradiente);
+
+    /* Ação */
+    --acao: var(--lima);
+    --acao-texto: var(--profundo);
+    --acao-sobre-claro: var(--floresta);
+    --acao-sobre-claro-texto: #fff;
+
+    /* Raios: R8 controles, R16 cards, R24 campanhas, R40 mídia editorial. */
+    --raio-controle: 8px;
+    --raio-card: 16px;
+    --raio-painel: 24px;
+    --raio-midia: 40px;
+    --raio-pilula: 999px;
+
+    /* Papel gráfico: sombras duras empilhadas, sem desfoque. */
+    --papel-passo: 6px;
+    --papel-fundo: #fff;
+    --papel-s1: color-mix(in srgb, var(--profundo) 22%, transparent);
+    --papel-s2: color-mix(in srgb, var(--profundo) 10%, transparent);
+
+    /* Superfícies novas: areia clara (destaques) e a sombra dura das folhas
+       sobre o marinho. */
+    --areia-suave: color-mix(in srgb, var(--areia) 38%, var(--creme));
+    --sombra-marinho-1: rgba(4, 14, 26, .55);
+    --sombra-marinho-2: rgba(4, 14, 26, .26);
+
+    /* Colinas: só no rodapé (a paisagem da home e as duas colinas das
+       páginas internas). */
+    --colina-1: color-mix(in srgb, var(--lima) 55%, var(--floresta));
+    --colina-2: var(--floresta);
+    --colina-3: var(--profundo);
+    --colina-sombra: rgba(6, 18, 12, .34);
+    --colinas-h: clamp(110px, 17vh, 200px);
+
+    /* Folhas: cada seção se apoia sobre a anterior. O raio também é o
+       quanto ela sobe; a sombra dura dupla cai para cima, sobre a de trás. */
+    --folha-raio: 40px;
+    --folha-s1: rgba(6, 18, 12, .3);
+    --folha-s2: rgba(6, 18, 12, .14);
+    --secao-pad: clamp(4.5rem, 8vw, 7rem);
+
+    /* Tempo */
+    --dur-1: 120ms;
+    --dur-2: 220ms;
+    --dur-3: 320ms;
+    --dur-4: 480ms;
+    --dur-5: 800ms;
+    --ease-saida: cubic-bezier(.22, 1, .36, 1);
+
+    /* Camadas de empilhamento */
+    --z-header: 60;
+    --z-dock: 70;
+    --z-modal: 100;
+  }
+
+  @media (max-width: 640px) {
+    :root {
+      --folha-raio: 24px;
+      --header-h: 76px;
+    }
+  }
+}
+
+/* ------------------------------------------------------------
+   BASE
+   ------------------------------------------------------------ */
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  /* Trava de rolagem quando o menu em folha cheia está aberto. */
+  body.menu-aberto {
+    overflow: hidden;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0px;
+    font-family: var(--f-texto);
+    line-height: var(--t-body-lh);
+    color: var(--ink);
+    background: var(--creme);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizelegibility;
+  }
+
+  img {
+    max-width: 100%;
+    display: block;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--f-display);
+    letter-spacing: -0.02em;
+    margin: 0px;
+    font-weight: 700;
+    text-wrap: balance;
+  }
+
+  h2 {
+    font-size: var(--t-h2);
+    line-height: var(--t-h2-lh);
+  }
+
+  h3 {
+    line-height: var(--t-h3-lh);
+  }
+
+  h4 {
+    font-size: 1.0625rem;
+    line-height: 1.3;
+  }
+
+  p {
+    margin: 0px;
+  }
+
+  a {
+    color: var(--floresta);
+  }
+
+  button {
+    font: inherit;
+    color: inherit;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--foco);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  ::selection {
+    background: var(--lima);
+    color: var(--profundo);
+  }
+
+  .container {
+    width: min(var(--container), 100% - (var(--margem) * 2));
+    margin-inline: auto;
+  }
+
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  .pular {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    z-index: 200;
+    transform: translate(-50%, -120%);
+    padding: 0.8rem 1.4rem;
+    background: var(--lima);
+    color: var(--profundo);
+    font-weight: 600;
+    text-decoration: none;
+    border-radius: 0 0 var(--r-controle) var(--r-controle);
+    transition: transform 220ms var(--ease);
+  }
+
+  .pular:focus-visible {
+    transform: translate(-50%, 0px);
+  }
+
+  body.dist-modal-aberto {
+    overflow: hidden;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}
+
+/* ------------------------------------------------------------
+   ESTRUTURA: diretório de distribuidores, marcador gota e rótulo
+   dos modais. Regras herdadas que ainda valem (podadas).
+   ------------------------------------------------------------ */
+@layer estrutura {
+  *,
+  ::before,
+  ::after {
+    box-sizing: border-box;
+  }
+
+  .gota {
+    width: 0.55em;
+    height: 0.55em;
+    background: var(--lima);
+    border-radius: 50% 0px 50% 50%;
+    transform: rotate(45deg);
+    flex: 0 0 auto;
+  }
+
+  /* Rótulo dos modais (diretório e acervo): em frase, sem caixa alta. */
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    font-family: var(--f-texto);
+    font-size: .875rem;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--musgo);
+  }
+
+  .dist-modal {
+    width: min(960px, 100% - 2rem);
+    max-width: none;
+    height: min(85vh, 820px);
+    max-height: none;
+    padding: 0px;
+    overflow: hidden;
+    color: var(--ink);
+    border: 0px;
+    border-radius: var(--r-campanha);
+    box-shadow: rgba(6, 20, 11, 0.34) 0px 30px 90px;
+  }
+
+  .dist-modal::backdrop {
+    background: rgba(8, 24, 14, 0.66);
+    backdrop-filter: blur(5px);
+  }
+
+  .dist-modal[open] {
+    animation: dist-modal-entrada .3s var(--ease) both;
+  }
+
+  .dist-modal__painel {
+    display: grid;
+    grid-template-rows: auto auto minmax(0px, 1fr);
+    height: 100%;
+  }
+
+  .dist-modal__cabecalho {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+    padding: 1.5rem clamp(1.25rem, 4vw, 2.5rem);
+    border-bottom: 1px solid var(--hairline);
+    background: rgba(255, 255, 255, 0.96);
+  }
+
+  .dist-modal__cabecalho h2 {
+    margin-top: 0.55rem;
+    font-size: clamp(1.55rem, 3vw, 2.2rem);
+  }
+
+  .dist-modal__cabecalho #dist-contagem {
+    margin-top: 0.45rem;
+    color: var(--musgo);
+    font-size: 0.88rem;
+  }
+
+  .dist-modal__fechar {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0.65rem 1rem;
+    color: var(--floresta);
+    background: var(--nevoa);
+    border: 1px solid var(--hairline);
+    border-radius: 999px;
+    cursor: pointer;
+    font-size: 0.82rem;
+    font-weight: 700;
+    transition: background var(--dur) var(--ease), color var(--dur) var(--ease), border-color var(--dur) var(--ease);
+  }
+
+  .dist-modal__fechar:hover {
+    background: var(--floresta);
+    color: rgb(255, 255, 255);
+    border-color: var(--floresta);
+  }
+
+  .dist-modal__fechar svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .dist-modal__busca-wrap {
+    padding: 0.9rem clamp(1.25rem, 4vw, 2.5rem);
+    background: var(--nevoa);
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .dist-modal__busca {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+  }
+
+  .dist-modal__busca-icon {
+    position: absolute;
+    left: 1.15rem;
+    width: 18px;
+    height: 18px;
+    stroke: var(--musgo);
+    pointer-events: none;
+    transition: stroke var(--dur) var(--ease);
+  }
+
+  .dist-modal__busca-input {
+    width: 100%;
+    height: 46px;
+    padding: 0px 2.8rem 0px 3rem;
+    border-radius: 999px;
+    border: 1px solid var(--hairline);
+    color: var(--ink);
+    font-family: var(--f-texto);
+    font-size: 0.92rem;
+    box-shadow: rgba(18, 41, 27, 0.04) 0px 2px 6px;
+    outline: none;
+    transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease), background var(--dur) var(--ease);
+  }
+
+  .dist-modal__busca-input::-webkit-search-cancel-button {
+    display: none;
+  }
+
+  .dist-modal__busca-input::placeholder {
+    color: rgba(92, 115, 85, 0.75);
+  }
+
+  .dist-modal__busca-input:focus {
+    border-color: var(--floresta);
+    box-shadow: rgba(34, 84, 58, 0.15) 0px 0px 0px 3px;
+  }
+
+  .dist-modal__busca:focus-within .dist-modal__busca-icon {
+    stroke: var(--floresta);
+  }
+
+  .dist-modal__busca-limpar {
+    position: absolute;
+    right: 0.65rem;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    padding: 0px;
+    border-style: none;
+    border-color: currentcolor;
+    background: rgba(92, 115, 85, 0.15);
+    color: var(--floresta);
+    border-radius: 50%;
+    cursor: pointer;
+    transition: background var(--dur) var(--ease), color var(--dur) var(--ease), transform var(--dur) var(--ease);
+  }
+
+  .dist-modal__busca-limpar:hover {
+    background: var(--floresta);
+    color: rgb(255, 255, 255);
+    transform: scale(1.05);
+  }
+
+  .dist-modal__busca-limpar svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .dist-modal__corpo {
+    min-height: 0px;
+    padding: 1.25rem clamp(1.25rem, 4vw, 2.5rem) 2.5rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .dist-modal__nota {
+    color: var(--musgo);
+    font-size: 0.84rem;
+    max-width: 64ch;
+  }
+
+  .dist__lista {
+    display: grid;
+    gap: 2.3rem;
+    margin-top: 1.5rem;
+  }
+
+  .dist-regiao h4 {
+    margin: 0px 0px 1rem;
+    color: var(--floresta);
+    font: 700 .9375rem/1.4 var(--f-texto);
+  }
+
+  .dist-regiao__grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.8rem;
+  }
+
+  .dist-card {
+    scroll-margin-top: 1rem;
+    padding: 0.85rem 1rem;
+    border: 1px solid var(--hairline);
+    border-radius: 14px;
+    background: var(--branco);
+    transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease), transform var(--dur) var(--ease);
+  }
+
+  .dist-card__segmento {
+    color: var(--musgo);
+    font: 600 .75rem/1.3 var(--f-texto);
+  }
+
+  .dist-card h5 {
+    margin: 0.15rem 0px 0px;
+    font: 700 .98rem/1.25 var(--f-display);
+  }
+
+  .dist-card__local {
+    margin-top: 0.2rem;
+    color: var(--musgo);
+    font-size: 0.82rem;
+    line-height: 1.35;
+  }
+
+  .dist-card__contatos {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    margin-top: 0.45rem;
+  }
+
+  .dist-card__contatos a {
+    padding: 0.1rem 0px;
+    display: inline-flex;
+    align-items: center;
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-decoration: none;
+    word-break: break-word;
+  }
+
+  .dist-card__contatos a:hover {
+    text-decoration: underline;
+    color: var(--profundo);
+  }
+
+  .dist__vazio {
+    margin-top: 2rem;
+    padding: 2.5rem 1.5rem;
+    text-align: center;
+    background: var(--nevoa);
+    border: 1px dashed var(--hairline);
+    border-radius: var(--r-card);
+    color: var(--musgo);
+    font-size: 0.95rem;
+  }
+
+  .dist-modal__segmentos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .dist-modal__seg {
+    min-height: 44px;
+    padding: 0.45rem 0.95rem;
+    border-radius: 999px;
+    border: 1px solid var(--hairline);
+    background: var(--branco);
+    font-family: var(--f-texto);
+    font-size: .875rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .dist-modal__seg.ativo {
+    background: var(--floresta);
+    border-color: var(--floresta);
+    color: rgb(255, 255, 255);
+  }
+
+  .dist-modal__ufs {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: 0.75rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 0.15rem;
+  }
+
+  .dist-modal__ufs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .dist-uf-chip {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.3rem;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0.35rem 0.72rem;
+    border-radius: 999px;
+    border: 1px solid var(--hairline);
+    background: var(--branco);
+    font-family: var(--f-texto);
+    font-size: .8125rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .dist-uf-chip span {
+    opacity: .72;
+  }
+
+  .dist-uf-chip.ativo {
+    background: var(--floresta);
+    border-color: var(--floresta);
+    color: rgb(255, 255, 255);
+  }
+
+  .dist-card__contatos a.dist-card__wa {
+    border-radius: 999px;
+    background: rgb(233, 246, 238);
+    color: rgb(18, 76, 45);
+  }
+
+  @keyframes dist-modal-entrada { 
+    0% { opacity: 0; transform: translateY(18px) scale(0.985); }
+    100% { opacity: 1; transform: none; }
+  }
+}
+
+/* ------------------------------------------------------------
+   COMPONENTES
+   ------------------------------------------------------------ */
+@layer componentes {
+
+  /* ---------- Botão: R8, sombra dura de 3px, sem seta por padrão ---------- */
+  .btn {
+    --btn-fundo: transparent;
+    --btn-texto: currentColor;
+    --btn-borda: transparent;
+    --btn-sombra: transparent;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .6rem;
+    min-height: 48px;
+    padding: .8rem 1.5rem;
+    border: 1.5px solid var(--btn-borda);
+    border-radius: var(--raio-controle);
+    background: var(--btn-fundo);
+    color: var(--btn-texto);
+    font-family: var(--f-texto);
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.15;
+    text-decoration: none;
+    cursor: pointer;
+    box-shadow: 0 3px 0 var(--btn-sombra);
+    transition: transform var(--dur-2) var(--ease), box-shadow var(--dur-2) var(--ease),
+      background-color var(--dur-2) var(--ease), color var(--dur-2) var(--ease),
+      border-color var(--dur-2) var(--ease);
+  }
+
+  .btn:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 var(--btn-sombra);
+  }
+
+  .btn svg {
+    flex: none;
+    transition: transform var(--dur-2) var(--ease);
+  }
+
+  .btn--primario {
+    --btn-fundo: var(--acao-sobre-claro);
+    --btn-texto: var(--acao-sobre-claro-texto);
+    --btn-sombra: var(--profundo);
+  }
+
+  .btn--luz {
+    --btn-fundo: var(--acao);
+    --btn-texto: var(--acao-texto);
+    --btn-sombra: color-mix(in srgb, var(--lima) 42%, var(--profundo));
+  }
+
+  .btn--fantasma {
+    --btn-texto: var(--floresta);
+    --btn-borda: color-mix(in srgb, var(--floresta) 40%, transparent);
+  }
+
+  .btn--fantasma-luz {
+    --btn-texto: #fff;
+    --btn-borda: rgba(255, 255, 255, .42);
+  }
+
+  @media (hover: hover) {
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 0 var(--btn-sombra);
+    }
+
+    .btn:hover svg {
+      transform: translateX(3px);
+    }
+
+    .btn--fantasma:hover {
+      --btn-borda: var(--floresta);
+    }
+
+    .btn--fantasma-luz:hover {
+      --btn-borda: var(--lima);
+      --btn-texto: var(--lima);
+    }
+  }
+
+  /* ---------- Link de texto ---------- */
+  .link-texto {
+    --lt-cor: var(--floresta);
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--lt-cor);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: .28em;
+    text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+    transition: text-decoration-color var(--dur-2) var(--ease), text-underline-offset var(--dur-2) var(--ease);
+  }
+
+  .link-texto:hover {
+    text-decoration-color: currentColor;
+    text-underline-offset: .4em;
+  }
+
+  .link-texto--luz {
+    --lt-cor: var(--lima);
+  }
+
+  /* ---------- Papel: folha de cor chapada, sombras duras empilhadas ----------
+     As duas sombras são duas folhas deslocadas por baixo da primeira. Em
+     hover (só com ponteiro fino) a folha sobe e as de baixo se afastam. */
+  .papel {
+    --pdx: var(--papel-passo);
+    --pdy: var(--papel-passo);
+    --tx: 0px;
+    --ty: 0px;
+    --rx: 0deg;
+    --ry: 0deg;
+    position: relative;
+    background: var(--papel-fundo);
+    transform: translate(var(--tx), var(--ty));
+    border-radius: var(--raio-card);
+    box-shadow:
+      var(--pdx) var(--pdy) 0 var(--papel-s1),
+      calc(var(--pdx) * 2) calc(var(--pdy) * 2) 0 var(--papel-s2);
+    transition: transform var(--dur-3) var(--ease-saida), box-shadow var(--dur-3) var(--ease-saida);
+  }
+
+  .papel--painel {
+    border-radius: var(--raio-painel);
+  }
+
+  .papel--escuro {
+    --papel-fundo: var(--profundo);
+    --papel-s1: rgba(0, 0, 0, .38);
+    --papel-s2: rgba(0, 0, 0, .18);
+  }
+
+  @media (hover: hover) {
+
+    a.papel:hover,
+    .papel--reage:hover {
+      --pdx: calc(var(--papel-passo) + 3px);
+      --pdy: calc(var(--papel-passo) + 3px);
+      --tx: -3px;
+      --ty: -3px;
+    }
+  }
+
+  /* Inclinação por ponteiro fino (movimento.js liga .inclinando): a folha
+     gira e a sombra dura acompanha. Segue o ponteiro de perto; ao soltar,
+     volta com a transição normal. */
+  .papel[data-mov~="inclinar"].inclinando {
+    transform: translate(var(--tx), var(--ty)) perspective(900px) rotateX(var(--rx)) rotateY(var(--ry));
+    transition-duration: 90ms;
+    transition-timing-function: linear;
+  }
+
+  /* ---------- Folha de seção: a seção se apoia sobre a anterior ----------
+     Sobe o tamanho do raio, arredonda os cantos de cima e projeta a sombra
+     dura dupla para cima. A seção de trás reserva esse espaço no padding
+     de baixo (+ var(--folha-raio)), então nenhum conteúdo fica coberto.
+     Uma seção com overflow: clip recorta o próprio conteúdo nos cantos.
+     Sem z-index: entre seções posicionadas, a ordem do documento já põe
+     a de baixo por cima, e a chamada final deixa o texto acima da
+     paisagem do rodapé. */
+  .folha {
+    position: relative;
+    margin-top: calc(var(--folha-raio) * -1);
+    border-radius: var(--folha-raio) var(--folha-raio) 0 0;
+    box-shadow:
+      0 calc(var(--papel-passo) * -1) 0 var(--folha-s1),
+      0 calc(var(--papel-passo) * -2) 0 var(--folha-s2);
+  }
+
+  /* ---------- Folhas sobrepostas: o palco das embalagens ----------
+     Duas folhas deslocadas atrás da embalagem, na tinta dela, cada uma
+     com a sombra dura do papel. Sem chão: a embalagem fica na frente das
+     duas. Cada palco ajusta a geometria com --folhas-tras-pos e
+     --folhas-frente-pos (valores de inset). */
+  .folhas {
+    --folhas-tras: color-mix(in srgb, var(--tinta, var(--floresta)) 22%, #fff);
+    --folhas-frente: color-mix(in srgb, var(--tinta, var(--floresta)) 44%, #fff);
+    --folhas-sombra: color-mix(in srgb, var(--profundo) 24%, transparent);
+    position: relative;
+    isolation: isolate;
+  }
+
+  .folhas__folha {
+    position: absolute;
+    z-index: -1;
+    border-radius: var(--raio-card);
+    box-shadow: var(--papel-passo) var(--papel-passo) 0 var(--folhas-sombra);
+    pointer-events: none;
+  }
+
+  .folhas__folha--tras {
+    inset: var(--folhas-tras-pos, 10% 36% 24% 12%);
+    background: var(--folhas-tras);
+  }
+
+  .folhas__folha--frente {
+    inset: var(--folhas-frente-pos, 24% 12% 8% 34%);
+    background: var(--folhas-frente);
+  }
+
+  /* Sobre fundo escuro (hero do produto, painel amplo): as folhas são a
+     própria tinta, clareada aos poucos, e a sombra é preta. */
+  .folhas--escuro {
+    --folhas-tras: color-mix(in srgb, var(--tinta, var(--floresta)) 86%, #fff);
+    --folhas-frente: color-mix(in srgb, var(--tinta, var(--floresta)) 72%, #fff);
+    --folhas-sombra: rgba(0, 0, 0, .3);
+  }
+
+  /* ---------- Colinas: só no rodapé ----------
+     A paisagem da home e as duas colinas das páginas internas. As camadas
+     são <svg><use> com preserveAspectRatio="none". */
+  .colinas {
+    position: absolute;
+    inset: auto 0 -1px 0;
+    z-index: 3;
+    height: var(--colinas-h);
+    pointer-events: none;
+  }
+
+  .colinas__camada {
+    position: absolute;
+    inset: auto 0 0 0;
+    width: 100%;
+    height: calc(var(--colinas-h) * var(--alt, 1));
+    fill: var(--cor);
+    /* Sombra dura para cima: a camada de trás recebe a sombra da da frente. */
+    filter: drop-shadow(0 calc(var(--papel-passo) * -1) 0 var(--colina-sombra));
+    translate: 0 var(--entra, 0%);
+    /* --dy: parallax por rolagem (movimento.js). --px: ponteiro no hero
+       (banners-3d.js), escalado por --vx em cada camada. */
+    transform: translate3d(calc(var(--px, 0) * var(--vx, 0px)), var(--dy, 0px), 0);
+    transition: translate var(--dur-5) var(--ease-saida) calc(var(--i, 0) * 90ms);
+  }
+
+  .colinas__camada:nth-child(1) {
+    --cor: var(--c1, var(--colina-1));
+    --alt: var(--a1, 1.9);
+    --i: 0;
+  }
+
+  .colinas__camada:nth-child(2) {
+    --cor: var(--c2, var(--colina-2));
+    --alt: var(--a2, 1.5);
+    --i: 1;
+  }
+
+  .colinas__camada:nth-child(3) {
+    --cor: var(--c3, var(--colina-3));
+    --alt: var(--a3, 1.15);
+    --i: 2;
+  }
+
+  .colinas__camada:nth-child(4) {
+    --cor: var(--c4, var(--creme));
+    --alt: var(--a4, .8);
+    --i: 3;
+  }
+
+  /* Com JavaScript as camadas sobem ao entrar na seção; sem ele ficam no lugar. */
+  .js .colinas[data-mov~="abrir"]:not(.aberta) .colinas__camada {
+    --entra: 42%;
+  }
+
+  /* ---------- Produto: Chakra Petch em caixa alta ----------
+     Nome em 700, subtítulo em 400. Premium recebe o gradiente dourado da
+     embalagem; sobre fundo claro entra a variante escurecida (.ouro-claro
+     no contêiner), que mantém 3:1 em texto grande. */
+  .nome-produto {
+    margin: 0;
+    font-family: var(--f-produto);
+    font-weight: 700;
+    line-height: 1.12;
+    letter-spacing: .03em;
+    text-transform: uppercase;
+  }
+
+  .subtitulo-produto {
+    margin: 0;
+    font-family: var(--f-produto);
+    font-weight: 400;
+    line-height: 1.3;
+    letter-spacing: .07em;
+    text-transform: uppercase;
+  }
+
+  .ouro-claro {
+    --ouro-texto: var(--ouro-gradiente-claro);
+  }
+
+  .nome-produto--premium {
+    color: var(--ouro-3);
+    background-image: var(--ouro-texto);
+    background-size: 100% 100%;
+    background-position: 0 0;
+    transition: background-size var(--dur-5) var(--ease-saida), background-position var(--dur-5) var(--ease-saida);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  @supports not ((-webkit-background-clip: text) or (background-clip: text)) {
+    .nome-produto--premium {
+      background: none;
+      -webkit-text-fill-color: currentColor;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .nome-produto--premium {
+      background: none;
+      -webkit-text-fill-color: currentColor;
+      color: CanvasText;
+    }
+  }
+
+  @media (hover: hover) {
+    a:hover .nome-produto--premium,
+    button:hover .nome-produto--premium {
+      background-size: 230% 100%;
+      background-position: 100% 0;
+    }
+  }
+
+  /* ---------- Cabeçalho de seção: título, uma frase e, se houver, um link ----------
+     Sobre fundo escuro, a seção troca --titulo-cor e --apoio-cor. */
+  .cabecalho-secao {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.25rem 3rem;
+    margin-bottom: clamp(2.2rem, 4vw, 3.4rem);
+  }
+
+  .cabecalho-secao > .link-texto {
+    flex: none;
+    margin-bottom: .15rem;
+  }
+
+  .titulo-secao {
+    max-width: 21ch;
+    margin: 0;
+    font-family: var(--f-display);
+    font-size: clamp(2.2rem, 1.2rem + 3.6vw, 3.9rem);
+    font-stretch: 80%;
+    font-weight: 800;
+    line-height: .96;
+    letter-spacing: -.012em;
+    color: var(--titulo-cor, var(--ink));
+    text-wrap: balance;
+  }
+
+  .apoio-secao {
+    max-width: 50ch;
+    margin: .95rem 0 0;
+    font-size: 1.1rem;
+    line-height: 1.5;
+    color: var(--apoio-cor, var(--musgo));
+  }
+
+  /* ---------- Pílula: só para filtros ----------
+     Estado em aria-pressed. Sobre escuro, .pilulas--luz. */
+  .pilulas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+  }
+
+  .pilula {
+    --pilula-cor: var(--floresta);
+    --pilula-borda: color-mix(in srgb, var(--floresta) 34%, transparent);
+    --pilula-ativo-fundo: var(--floresta);
+    --pilula-ativo-texto: #fff;
+    display: inline-flex;
+    align-items: center;
+    gap: .55rem;
+    min-height: 44px;
+    padding: .5rem 1.1rem;
+    border: 1.5px solid var(--pilula-borda);
+    border-radius: var(--raio-pilula);
+    background: transparent;
+    color: var(--pilula-cor);
+    font-family: var(--f-texto);
+    font-size: .95rem;
+    font-weight: 600;
+    line-height: 1.1;
+    cursor: pointer;
+    transition: background-color var(--dur-2) var(--ease), border-color var(--dur-2) var(--ease), color var(--dur-2) var(--ease);
+  }
+
+  .pilula:hover {
+    border-color: var(--pilula-cor);
+  }
+
+  .pilula[aria-pressed="true"] {
+    border-color: var(--pilula-ativo-fundo);
+    background: var(--pilula-ativo-fundo);
+    color: var(--pilula-ativo-texto);
+  }
+
+  .pilula__n {
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    opacity: .72;
+  }
+
+  .pilulas--luz .pilula {
+    --pilula-cor: #fff;
+    --pilula-borda: rgba(255, 255, 255, .34);
+    --pilula-ativo-fundo: var(--lima);
+    --pilula-ativo-texto: var(--profundo);
+  }
+
+  .pilulas--luz .pilula:hover {
+    border-color: var(--lima);
+  }
+
+  /* ---------- Campo de seleção ---------- */
+  .campo {
+    min-height: 48px;
+    padding: .7rem 2.75rem .7rem 1rem;
+    border: 1.5px solid color-mix(in srgb, var(--ink) 28%, transparent);
+    border-radius: var(--raio-controle);
+    background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2314251A' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right .95rem center / 16px;
+    color: var(--ink);
+    font-family: var(--f-texto);
+    font-size: 1rem;
+    font-weight: 500;
+    line-height: 1.2;
+    cursor: pointer;
+    appearance: none;
+  }
+
+  .campo:hover {
+    border-color: var(--floresta);
+  }
+
+  /* ---------- Rodapé: o único lugar com colinas e pastos ----------
+     Na home, .rodape--paisagem abre com a paisagem completa (home.css).
+     Nas outras páginas, .rodape--colinas desenha duas colinas por cima
+     da borda. */
+  .rodape {
+    --foco: var(--lima);
+    position: relative;
+    background: var(--profundo);
+    color: rgba(255, 255, 255, .8);
+    padding-block: clamp(2.5rem, 5vw, 4rem) 1.5rem;
+    font-size: .95rem;
+    line-height: 1.5;
+  }
+
+  .rodape--colinas {
+    margin-top: 70px;
+  }
+
+  .colinas--rodape {
+    --colinas-h: 70px;
+    inset: auto 0 calc(100% - 1px) 0;
+    --c1: var(--floresta);
+    --a1: 1.35;
+    --c2: var(--profundo);
+    --a2: 1;
+  }
+
+  .rodape__grade {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, 1fr));
+    gap: 2.5rem;
+  }
+
+  .rodape__marca img {
+    width: auto;
+    height: 64px;
+  }
+
+  .rodape__marca p {
+    max-width: 32ch;
+    margin: 1rem 0 0;
+  }
+
+  .rodape__titulo {
+    margin: 0 0 .5rem;
+    font-family: var(--f-display);
+    font-size: 1.15rem;
+    font-stretch: 85%;
+    font-weight: 700;
+    line-height: 1.2;
+    color: #fff;
+  }
+
+  .rodape ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .rodape li {
+    padding-block: .2rem;
+  }
+
+  /* Alvo de 44px sem margem negativa: um link que quebra em duas linhas
+     cresce e empurra o próximo, em vez de se sobrepor a ele. */
+  .rodape a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: rgba(255, 255, 255, .92);
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-underline-offset: .28em;
+    text-decoration-thickness: 2px;
+    transition: color var(--dur-2) var(--ease), text-decoration-color var(--dur-2) var(--ease);
+  }
+
+  .rodape a:hover {
+    color: var(--lima);
+    text-decoration-color: currentColor;
+  }
+
+  .rodape__base {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: .5rem 2rem;
+    margin-top: clamp(2rem, 4vw, 3rem);
+    padding-top: 1.25rem;
+    border-top: 1px solid rgba(255, 255, 255, .14);
+    font-size: .875rem;
+    color: rgba(255, 255, 255, .7);
+  }
+
+  @media (max-width: 920px) {
+    .rodape__grade {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .rodape__marca {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .rodape__grade {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 2rem 1.5rem;
+    }
+
+    .rodape__marca + .rodape__coluna {
+      grid-column: 1 / -1;
+    }
+  }
+
+  /* ---------- Tipografia cinética: palavras que sobem de uma máscara ---------- */
+  .palavra {
+    display: inline-block;
+    overflow: hidden;
+    vertical-align: top;
+    padding-bottom: .14em;
+    margin-bottom: -.14em;
+  }
+
+  .palavra__i {
+    display: inline-block;
+    transition: transform 720ms var(--ease-saida) calc(var(--p, 0) * 70ms + var(--atraso, 0ms));
+  }
+
+  .js [data-mov~="palavras"]:not(.aberta) .palavra__i {
+    transform: translateY(112%);
+  }
+
+  /* ---------- Header: transparente no topo, no tom da seção ao rolar ----------
+     Sem borda e sem sombra. main.js lê a cor da seção que passa sob o
+     header e grava --header-fundo e data-tema: sobre seção escura, logo
+     branca e links claros; sobre seção clara, logo azul e links marinho.
+     Com o menu em folha cheia aberto, vale sempre o tema escuro. */
+  .site-header {
+    --foco: var(--lima);
+    --header-fundo: var(--profundo);
+    --header-link: rgba(255, 255, 255, .92);
+    --header-link-forte: #fff;
+    --header-marca: var(--lima);
+    position: fixed;
+    inset: 0 0 auto 0;
+    z-index: var(--z-header);
+  }
+
+  .site-header[data-tema="claro"] {
+    --foco: var(--floresta);
+    --header-link: var(--marinho);
+    --header-link-forte: var(--profundo);
+    --header-marca: var(--floresta);
+  }
+
+  body.menu-aberto .site-header {
+    --foco: var(--lima);
+    --header-link: rgba(255, 255, 255, .92);
+    --header-link-forte: #fff;
+    --header-marca: var(--lima);
+  }
+
+  /* O fundo vive num pseudo-elemento: um backdrop-filter no próprio header
+     viraria bloco de contenção do menu em folha cheia (position: fixed). */
+  .site-header::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: color-mix(in srgb, var(--header-fundo) 90%, transparent);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+    opacity: 0;
+    transition: opacity var(--dur-3) var(--ease), background-color var(--dur-3) var(--ease);
+  }
+
+  .site-header.rolou::before {
+    opacity: 1;
+  }
+
+  .site-header__inner {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    min-height: var(--header-h);
+    padding-block: .55rem;
+  }
+
+  /* Duas logos na mesma célula: a branca sobre seção escura, a azul
+     (a marca padrão) sobre seção clara. */
+  .site-header__logo {
+    position: relative;
+    z-index: 2;
+    display: inline-grid;
+    flex: none;
+  }
+
+  .site-header__logo img {
+    grid-area: 1 / 1;
+    width: auto;
+    height: 64px;
+    transition: opacity var(--dur-3) var(--ease);
+  }
+
+  .site-header__logo-img--padrao,
+  .site-header[data-tema="claro"] .site-header__logo-img--clara {
+    opacity: 0;
+  }
+
+  .site-header[data-tema="claro"] .site-header__logo-img--padrao,
+  body.menu-aberto .site-header .site-header__logo-img--clara {
+    opacity: 1;
+  }
+
+  body.menu-aberto .site-header .site-header__logo-img--padrao {
+    opacity: 0;
+  }
+
+  .site-nav {
+    display: flex;
+    align-items: center;
+    gap: clamp(1rem, 1.5vw, 1.6rem);
+    margin-left: auto;
+  }
+
+  .site-nav a:not(.btn) {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--header-link);
+    font-family: var(--f-texto);
+    font-size: .95rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: color var(--dur-2) var(--ease);
+  }
+
+  .site-nav a:not(.btn):hover {
+    color: var(--header-link-forte);
+  }
+
+  .site-nav a:not(.btn)::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 6px 0;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--header-marca);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--dur-2) var(--ease);
+  }
+
+  .site-nav a:not(.btn):hover::after,
+  .site-nav a.ativo:not(.btn)::after {
+    transform: scaleX(1);
+  }
+
+  .site-nav .btn {
+    min-height: 44px;
+    padding: .55rem 1.15rem;
+    font-size: .95rem;
+  }
+
+  /* Sobre seção clara (inclusive a lima da chamada final) o botão lima
+     sumiria no fundo: vira a ação sobre claro, em floresta. */
+  .site-header[data-tema="claro"] .site-nav .btn--luz {
+    --btn-fundo: var(--acao-sobre-claro);
+    --btn-texto: var(--acao-sobre-claro-texto);
+    --btn-sombra: var(--profundo);
+  }
+
+  body.menu-aberto .site-header .site-nav .btn--luz {
+    --btn-fundo: var(--acao);
+    --btn-texto: var(--acao-texto);
+    --btn-sombra: color-mix(in srgb, var(--lima) 42%, var(--profundo));
+  }
+
+  .menu-toggle {
+    display: none;
+  }
+
+  /* ---------- Dock de atendimento: círculo de 48px, depois do hero ---------- */
+  .atendimento-dock {
+    --foco: var(--lima);
+    position: fixed;
+    right: max(16px, env(safe-area-inset-right));
+    bottom: max(16px, env(safe-area-inset-bottom));
+    z-index: var(--z-dock);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: .75rem;
+    transition: opacity var(--dur-3) var(--ease), transform var(--dur-3) var(--ease);
+  }
+
+  /* Só aparece depois do hero e some quando o rodapé entra na tela. */
+  .atendimento-dock:not(.visivel):not(.aberto) {
+    opacity: 0;
+    transform: translateY(14px);
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity var(--dur-3) var(--ease), transform var(--dur-3) var(--ease), visibility 0s linear var(--dur-3);
+  }
+
+  .atendimento-dock__fab {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    border: 1.5px solid color-mix(in srgb, var(--lima) 55%, var(--profundo));
+    border-radius: 50%;
+    background: var(--acao);
+    color: var(--acao-texto);
+    cursor: pointer;
+    box-shadow: 0 3px 0 color-mix(in srgb, var(--lima) 42%, var(--profundo));
+    transition: transform var(--dur-2) var(--ease), box-shadow var(--dur-2) var(--ease);
+  }
+
+  .atendimento-dock__fab svg {
+    width: 22px;
+    height: 22px;
+    flex: none;
+  }
+
+  .atendimento-dock__fab-rotulo {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .atendimento-dock__menu {
+    --foco: var(--floresta);
+    display: flex;
+    flex-direction: column;
+    gap: .55rem;
+    width: min(19.5rem, calc(100vw - 2rem));
+    padding: .95rem;
+    border-radius: var(--raio-card);
+    background: #fff;
+    box-shadow:
+      var(--papel-passo) var(--papel-passo) 0 var(--papel-s1),
+      calc(var(--papel-passo) * 2) calc(var(--papel-passo) * 2) 0 var(--papel-s2);
+  }
+
+  .atendimento-dock__menu[hidden] {
+    display: none;
+  }
+
+  .atendimento-dock__head {
+    padding: .15rem .25rem .55rem;
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .atendimento-dock__head strong {
+    display: block;
+    font-family: var(--f-display);
+    font-size: 1.05rem;
+    color: var(--ink);
+  }
+
+  .atendimento-dock__head span {
+    display: block;
+    margin-top: .12rem;
+    font-size: .85rem;
+    color: #465742;
+  }
+
+  .atendimento-dock__acao {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    width: 100%;
+    min-height: 54px;
+    padding: .6rem .75rem;
+    border: 1px solid rgba(20, 37, 26, .12);
+    border-radius: var(--raio-controle);
+    background: var(--creme);
+    color: var(--ink);
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color var(--dur-2) var(--ease), border-color var(--dur-2) var(--ease);
+  }
+
+  .atendimento-dock__acao:hover {
+    border-color: var(--floresta);
+    background: var(--nevoa);
+  }
+
+  .atendimento-dock__acao--wa {
+    border-color: rgba(23, 74, 52, .22);
+    background: #EAF6EE;
+  }
+
+  .atendimento-dock__ico {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--raio-controle);
+    background: var(--floresta);
+    color: var(--lima);
+  }
+
+  .atendimento-dock__ico svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .atendimento-dock__acao strong {
+    display: block;
+    font-size: .95rem;
+    color: var(--ink);
+  }
+
+  .atendimento-dock__acao small {
+    display: block;
+    font-size: .8rem;
+    color: #3E4F3B;
+  }
+
+  @media (hover: hover) {
+    .atendimento-dock__fab:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 0 color-mix(in srgb, var(--lima) 42%, var(--profundo));
+    }
+  }
+
+  /* ---------- Menu em folha cheia (até 1080px: sete links e o botão não cabem em uma linha) ---------- */
+  @media (max-width: 1080px) {
+    .site-header__inner {
+      gap: 1rem;
+    }
+
+    .menu-toggle {
+      position: relative;
+      z-index: 2;
+      display: inline-grid;
+      place-items: center;
+      min-width: 92px;
+      min-height: 44px;
+      margin-left: auto;
+      padding: 0 1.1rem;
+      border: 1.5px solid rgba(255, 255, 255, .42);
+      border-radius: var(--raio-controle);
+      background: rgba(11, 33, 23, .4);
+      color: #fff;
+      font-family: var(--f-texto);
+      font-size: .95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .site-header[data-tema="claro"] .menu-toggle {
+      border-color: color-mix(in srgb, var(--marinho) 42%, transparent);
+      background: rgba(255, 255, 255, .5);
+      color: var(--marinho);
+    }
+
+    body.menu-aberto .site-header .menu-toggle {
+      border-color: rgba(255, 255, 255, .42);
+      background: rgba(11, 33, 23, .4);
+      color: #fff;
+    }
+
+    .menu-toggle__fechar {
+      display: none;
+    }
+
+    .menu-toggle[aria-expanded="true"] .menu-toggle__abrir {
+      display: none;
+    }
+
+    .menu-toggle[aria-expanded="true"] .menu-toggle__fechar {
+      display: inline;
+    }
+
+    .site-nav {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: center;
+      gap: .15rem;
+      margin: 0;
+      padding: calc(var(--header-h) + 1rem) var(--margem) calc(2rem + env(safe-area-inset-bottom));
+      overflow-y: auto;
+      background: var(--profundo);
+      visibility: hidden;
+      clip-path: inset(0 0 100% 0);
+      transition: clip-path var(--dur-4) var(--ease-saida), visibility 0s linear var(--dur-4);
+    }
+
+    .site-nav.aberto {
+      visibility: visible;
+      clip-path: inset(0);
+      transition: clip-path var(--dur-4) var(--ease-saida), visibility 0s;
+    }
+
+    .site-nav a:not(.btn) {
+      min-height: 56px;
+      color: #fff;
+      font-family: var(--f-display);
+      font-size: clamp(2rem, 9vw, 2.75rem);
+      font-stretch: 80%;
+      font-weight: 700;
+      line-height: 1.15;
+    }
+
+    .site-nav a:not(.btn)::after {
+      bottom: 4px;
+    }
+
+    .site-nav .btn {
+      min-height: 56px;
+      margin-top: 1.5rem;
+      font-size: 1.05rem;
+    }
+  }
+
+  /* ---------- Movimento reduzido: estados finais, sem transição ---------- */
+  html.mov-reduzido .palavra__i,
+  html.mov-reduzido .colinas__camada,
+  html.mov-reduzido .papel {
+    transition: none;
+  }
+}

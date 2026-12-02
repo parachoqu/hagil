@@ -1,0 +1,1069 @@
+/* ============================================================
+   Catálogo e modal rápido de produto — sistema "Campo em camadas"
+   Camada `secoes`. Depende de css/nucleo.css (tokens, .btn,
+   .link-texto, .pilula, .papel, .folha, .folhas, .nome-produto).
+   Contrato de breakpoints: 1180px, 920px e 640px.
+   ============================================================ */
+@layer secoes {
+
+  /* ----------------------------------------------------------
+     01 · ABERTURA DO CATÁLOGO
+     Fotografia do campo e três embalagens na frente de duas folhas
+     sobrepostas. A folha do catálogo sobe sobre o pé do hero.
+     ---------------------------------------------------------- */
+  .catalogo-hero {
+    --foco: var(--lima);
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    min-height: clamp(21rem, 38vh, 26.5rem);
+    background: var(--profundo);
+    color: #fff;
+  }
+
+  .catalogo-hero::after {
+    content: none;
+  }
+
+  .catalogo-hero__cena {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: clip;
+    pointer-events: none;
+  }
+
+  .catalogo-hero__media {
+    position: absolute;
+    inset: -6% 0;
+    transform: translate3d(0, var(--dy, 0px), 0);
+  }
+
+  .catalogo-hero__media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 60%;
+  }
+
+  .catalogo-hero__veu {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(96deg,
+        color-mix(in srgb, var(--profundo) 92%, transparent) 0 34%,
+        color-mix(in srgb, var(--profundo) 64%, transparent) 58%,
+        color-mix(in srgb, var(--profundo) 24%, transparent) 84%,
+        color-mix(in srgb, var(--profundo) 12%, transparent) 100%),
+      linear-gradient(180deg,
+        color-mix(in srgb, var(--profundo) 48%, transparent) 0%,
+        transparent 34%);
+  }
+
+  .catalogo-hero__prateleira {
+    --tinta: var(--floresta);
+    --folhas-tras-pos: -12% 34% 18% -16%;
+    --folhas-frente-pos: 16% -14% -12% 30%;
+    position: absolute;
+    right: max(calc(var(--margem) + 1rem), calc((100% - var(--container)) / 2 + 1rem));
+    bottom: calc(var(--folha-raio) + clamp(1.25rem, 2.6vw, 2rem));
+    z-index: 2;
+    display: flex;
+    align-items: flex-end;
+    pointer-events: none;
+  }
+
+  .catalogo-hero__prateleira::before {
+    content: none;
+  }
+
+  .catalogo-hero__prateleira img {
+    width: auto;
+    object-fit: contain;
+    object-position: bottom;
+    transform: none;
+    filter: drop-shadow(6px 6px 0 rgba(6, 18, 12, .34));
+    transition: opacity 640ms var(--ease-saida) calc(220ms + var(--i, 0) * 90ms),
+      translate 760ms var(--ease-saida) calc(220ms + var(--i, 0) * 90ms);
+  }
+
+  .catalogo-hero__prateleira img:nth-of-type(1) {
+    height: clamp(7.5rem, 11vw, 10.4rem);
+    margin-right: -2.2rem;
+  }
+
+  .catalogo-hero__prateleira img:nth-of-type(2) {
+    height: clamp(8.6rem, 12.8vw, 12rem);
+    margin-right: -2rem;
+  }
+
+  .catalogo-hero__prateleira img:nth-of-type(3) {
+    height: clamp(9.8rem, 15vw, 14rem);
+  }
+
+  .js .catalogo-hero:not(.aberta) .catalogo-hero__prateleira img {
+    opacity: 0;
+    translate: 0 24px;
+  }
+
+  .catalogo-hero__inner {
+    position: relative;
+    z-index: 4;
+    display: flex;
+    align-items: center;
+    min-height: inherit;
+    padding-top: calc(var(--header-h) + clamp(1.8rem, 3.8vw, 3rem));
+    padding-bottom: calc(var(--folha-raio) + clamp(2rem, 4vw, 3rem));
+  }
+
+  .catalogo-hero__conteudo {
+    max-width: 46rem;
+  }
+
+  .catalogo-hero__titulo {
+    margin: 0;
+    font-size: clamp(2rem, 1rem + 3.2vw, 3.8rem);
+    line-height: .94;
+  }
+
+  .catalogo-hero__t1,
+  .catalogo-hero__t2 {
+    display: block;
+    white-space: nowrap;
+  }
+
+  .catalogo-hero__t1 {
+    font-family: var(--f-display);
+    font-weight: 800;
+    font-stretch: 80%;
+    letter-spacing: -.008em;
+    color: #fff;
+  }
+
+  .catalogo-hero__t2 {
+    margin-top: .22em;
+    font-family: var(--f-larga);
+    font-weight: 800;
+    font-stretch: 136%;
+    font-size: .46em;
+    line-height: 1.04;
+    letter-spacing: -.01em;
+    color: var(--lima);
+    transition: font-stretch 1100ms var(--ease-saida) 240ms;
+  }
+
+  .js .catalogo-hero__titulo:not(.aberta) .catalogo-hero__t2 {
+    font-stretch: 100%;
+  }
+
+  .catalogo-hero__apoio {
+    max-width: 46ch;
+    margin: 1.15rem 0 0;
+    font-size: 1.0625rem;
+    line-height: 1.5;
+    color: rgba(255, 255, 255, .88);
+    transition: opacity 700ms var(--ease-saida) 420ms, transform 700ms var(--ease-saida) 420ms;
+  }
+
+  .js .catalogo-hero:not(.aberta) .catalogo-hero__apoio {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  /* A folha do catálogo: barra, recortes, vitrine e grade sobem juntos
+     sobre o pé do hero. overflow: clip recorta os cantos da barra em
+     repouso sem quebrar o sticky (clip não cria área de rolagem). */
+  .catalogo-folha {
+    overflow: clip;
+    background: var(--creme);
+  }
+
+  /* ----------------------------------------------------------
+     02 · BARRA STICKY DE UMA LINHA (<= 64px)
+     Acima de 920px: busca, segmentos e contagem ocupam 60px em
+     uma única linha. Até 920px: só busca e contagem ficam presas
+     (60px) e os segmentos fluem junto das espécies.
+     ---------------------------------------------------------- */
+  .catalogo-barra {
+    position: sticky;
+    top: var(--header-h);
+    z-index: 40;
+    height: 60px;
+    background: color-mix(in srgb, var(--creme) 94%, #fff);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid rgba(20, 37, 26, .14);
+  }
+
+  .catalogo-barra__inner {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    height: 100%;
+  }
+
+  .catalogo-barra__fixa {
+    display: contents;
+  }
+
+  .busca {
+    order: 1;
+    position: relative;
+    display: flex;
+    align-items: center;
+    flex: 1 1 14rem;
+    max-width: 24rem;
+    min-width: 0;
+    scroll-margin-top: calc(var(--header-h) + 1rem);
+  }
+
+  .busca__icone {
+    position: absolute;
+    left: .85rem;
+    width: 1.05rem;
+    height: 1.05rem;
+    color: var(--musgo);
+    pointer-events: none;
+  }
+
+  .busca__campo {
+    width: 100%;
+    height: 44px;
+    min-height: 44px;
+    padding: 0 2.6rem 0 2.45rem;
+    border: 1.5px solid color-mix(in srgb, var(--ink) 24%, transparent);
+    border-radius: var(--raio-controle);
+    background: #fff;
+    color: var(--ink);
+    font-family: var(--f-texto);
+    font-size: .95rem;
+    line-height: 1.2;
+    transition: border-color var(--dur-2) var(--ease);
+  }
+
+  .busca__campo:hover {
+    border-color: var(--floresta);
+  }
+
+  .busca__campo::-webkit-search-cancel-button {
+    display: none;
+  }
+
+  .busca__limpar {
+    position: absolute;
+    right: .15rem;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--raio-controle);
+    background: transparent;
+    color: var(--musgo);
+    cursor: pointer;
+  }
+
+  .busca__limpar:hover {
+    color: var(--ink);
+  }
+
+  .busca__limpar svg {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .catalogo-barra__linhas {
+    order: 2;
+    flex: none;
+    flex-wrap: nowrap;
+    gap: .4rem;
+  }
+
+  .catalogo-barra__linhas .pilula {
+    height: 44px;
+    min-height: 44px;
+    padding: 0 .95rem;
+    font-size: .9rem;
+    white-space: nowrap;
+  }
+
+  .catalogo-barra__status {
+    order: 3;
+    display: flex;
+    align-items: center;
+    flex: none;
+    gap: .85rem;
+    margin-left: auto;
+    white-space: nowrap;
+  }
+
+  .catalogo-barra__contagem {
+    font-size: .9rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--musgo);
+  }
+
+  .catalogo-barra__limpar {
+    font-size: .9rem;
+  }
+
+  /* ----------------------------------------------------------
+     03 · ESPÉCIES E FASES (rolam com a página)
+     ---------------------------------------------------------- */
+  /* O pé dos recortes reserva a sobreposição da folha seguinte (vitrine
+     ou, com filtro, a grade). Sem recortes (linha Pet), a grade não sobe
+     sobre a barra. */
+  .catalogo-recortes {
+    background: var(--creme);
+    padding-block: 1rem calc(1.35rem + var(--folha-raio));
+  }
+
+  .catalogo-recortes[hidden] ~ .catalogo {
+    margin-top: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .catalogo-recortes__especies {
+    gap: .45rem;
+  }
+
+  .catalogo-recortes__fases {
+    align-items: center;
+    gap: .45rem;
+    margin-top: .75rem;
+    padding-top: .75rem;
+    border-top: 1px solid rgba(20, 37, 26, .1);
+  }
+
+  .catalogo-recortes__rotulo {
+    margin-right: .25rem;
+    font-size: .875rem;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .pilula--fina {
+    --pilula-borda: color-mix(in srgb, var(--floresta) 24%, transparent);
+    padding: .45rem .9rem;
+    font-size: .875rem;
+  }
+
+  /* ----------------------------------------------------------
+     04 · VITRINE DOS 5 DESTAQUES
+     Folha de areia suave apoiada nos recortes. Some por inteiro
+     quando há filtro ativo, e a grade se apoia direto nos recortes.
+     ---------------------------------------------------------- */
+  .catalogo-vitrine {
+    position: relative;
+    isolation: isolate;
+    background: var(--areia-suave);
+    padding-block: clamp(2.4rem, 4.5vw, 3.6rem) calc(clamp(2.4rem, 4.5vw, 3.6rem) + var(--folha-raio));
+  }
+
+  .catalogo-vitrine__grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: clamp(1.25rem, 2vw, 1.75rem);
+    margin: 0;
+    padding: 0 12px 12px 0;
+    list-style: none;
+  }
+
+  .vitrine-card {
+    --tinta: var(--floresta);
+    grid-column: span 3;
+    transition: opacity 620ms var(--ease-saida) calc(var(--i, 0) * 80ms),
+      transform 740ms var(--ease-saida) calc(var(--i, 0) * 80ms);
+  }
+
+  .vitrine-card--lider {
+    grid-column: span 6;
+    grid-row: span 2;
+  }
+
+  .js .catalogo-vitrine__grid:not(.aberta) .vitrine-card {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+
+  /* ----------------------------------------------------------
+     05 · GRADE COMPLETA E PAINÉIS DE PRODUTO (.card-prod / .vitrine-card)
+     Cada card é uma folha de papel com palco na tinta da embalagem
+     (duas folhas sobrepostas atrás dela) e o nome em Chakra Petch.
+     Premium leva filete dourado.
+     ---------------------------------------------------------- */
+  .catalogo {
+    background: var(--creme);
+    padding-block: clamp(2.2rem, 4.5vw, 3.6rem) clamp(4rem, 7vw, 6rem);
+  }
+
+  .catalogo__grade-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: .5rem 2rem;
+    margin-bottom: clamp(1.5rem, 3vw, 2.25rem);
+  }
+
+  .catalogo__grade-head h2 {
+    margin: 0;
+    font-family: var(--f-display);
+    font-size: clamp(1.75rem, 1.2rem + 1.8vw, 2.6rem);
+    font-stretch: 80%;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -.01em;
+    color: var(--ink);
+  }
+
+  .catalogo__grade-sub {
+    margin: 0;
+    font-size: .95rem;
+    font-weight: 500;
+    color: var(--musgo);
+  }
+
+  .catalogo__grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(1.25rem, 2vw, 1.75rem);
+    margin: 0;
+    padding: 0 12px 12px 0;
+    list-style: none;
+  }
+
+  .card-prod {
+    --tinta: var(--floresta);
+  }
+
+  .card-prod a,
+  .vitrine-card a {
+    --foco: var(--floresta);
+    --papel-s1: color-mix(in srgb, var(--tinta) 78%, var(--profundo));
+    --papel-s2: color-mix(in srgb, var(--tinta) 34%, var(--creme));
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  /* Alternância sutil em passo ímpar (3n+2) para quebrar a chapa única. */
+  .card-prod:nth-child(3n+2) a {
+    --papel-fundo: #FAF7EE;
+  }
+
+  .vitrine-card a {
+    --papel-s2: color-mix(in srgb, var(--tinta) 36%, var(--areia-suave));
+  }
+
+  .vitrine-card--lider a {
+    --foco: var(--lima);
+    --papel-fundo: var(--profundo);
+    --papel-s1: rgba(6, 18, 12, .48);
+    --papel-s2: rgba(6, 18, 12, .22);
+    color: #fff;
+  }
+
+  .card-prod__palco {
+    --folhas-tras-pos: 9% 30% 17% 13%;
+    --folhas-frente-pos: 21% 13% 6% 30%;
+    position: relative;
+    display: block;
+    flex: none;
+    aspect-ratio: 1 / .88;
+    overflow: hidden;
+    background: color-mix(in srgb, var(--tinta) 13%, #fff);
+  }
+
+  .vitrine-card--lider .card-prod__palco {
+    flex: 1 1 auto;
+    min-height: 17.5rem;
+    aspect-ratio: auto;
+    background: color-mix(in srgb, var(--tinta) 36%, var(--profundo));
+  }
+
+  /* Filete dourado no pé do palco das 4 embalagens premium. */
+  .card-prod--premium .card-prod__palco::after,
+  .vitrine-card--premium .card-prod__palco::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0 0;
+    z-index: 3;
+    height: 4px;
+    background: var(--ouro-gradiente);
+  }
+
+  .card-prod__embalagem {
+    position: absolute;
+    left: 50%;
+    bottom: 10%;
+    z-index: 1;
+    width: auto;
+    max-width: 78%;
+    height: 74%;
+    object-fit: contain;
+    translate: -50% var(--sobe, 0px);
+    filter: drop-shadow(5px 5px 0 rgba(6, 18, 12, .18));
+    transition: translate var(--dur-4) var(--ease-saida);
+  }
+
+  /* Caixas horizontais (Enthérikos, Enthérikos Pet, Dynamis Pet): as
+     folhas deitam junto com a embalagem. */
+  .card-prod--largo .card-prod__palco,
+  .vitrine-card--largo .card-prod__palco {
+    --folhas-tras-pos: 17% 24% 31% 8%;
+    --folhas-frente-pos: 31% 8% 17% 24%;
+  }
+
+  .card-prod--largo .card-prod__embalagem,
+  .vitrine-card--largo .card-prod__embalagem {
+    bottom: 26%;
+    max-width: 84%;
+    height: auto;
+    max-height: 48%;
+  }
+
+  @media (hover: hover) {
+    .card-prod a:hover .card-prod__embalagem,
+    .vitrine-card a:hover .card-prod__embalagem {
+      --sobe: -8px;
+    }
+  }
+
+  .card-prod__corpo {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: .28rem;
+    padding: 1.15rem 1.2rem 1.3rem;
+  }
+
+  .vitrine-card--lider .card-prod__corpo {
+    flex: none;
+    padding: clamp(1.35rem, 2.4vw, 1.9rem);
+  }
+
+  /* >= 19.2px em peso 700: texto grande WCAG, garantindo >= 3:1 no ouro. */
+  .card-prod .nome-produto,
+  .vitrine-card .nome-produto {
+    font-size: clamp(1.2rem, 1.12rem + .25vw, 1.35rem);
+    color: var(--ink);
+  }
+
+  .vitrine-card--lider .nome-produto {
+    font-size: clamp(1.65rem, 1.3rem + 1.1vw, 2.25rem);
+    color: #fff;
+  }
+
+  .card-prod .nome-produto--premium,
+  .vitrine-card .nome-produto--premium {
+    color: var(--ouro-3);
+  }
+
+  .card-prod .subtitulo-produto,
+  .vitrine-card .subtitulo-produto {
+    font-size: .8125rem;
+    color: var(--musgo);
+  }
+
+  .vitrine-card--lider .subtitulo-produto {
+    color: rgba(255, 255, 255, .82);
+  }
+
+  .vitrine-card__fases {
+    margin-top: .35rem;
+    font-size: .95rem;
+    line-height: 1.45;
+    color: rgba(255, 255, 255, .86);
+  }
+
+  .card-prod__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .35rem;
+    margin-top: auto;
+    padding-top: .55rem;
+  }
+
+  .card-prod__chips span {
+    display: inline-flex;
+    align-items: center;
+    padding: .22rem .58rem;
+    border-radius: 6px;
+    background: var(--creme);
+    color: var(--ink);
+    font-family: var(--f-texto);
+    font-size: .8125rem;
+    font-weight: 500;
+    line-height: 1.25;
+  }
+
+  .card-prod__chips .card-prod__chip-mais {
+    background: color-mix(in srgb, var(--floresta) 12%, var(--creme));
+    color: var(--floresta);
+    font-weight: 700;
+  }
+
+  .vitrine-card--lider .card-prod__chips span {
+    background: rgba(255, 255, 255, .12);
+    color: #fff;
+  }
+
+  .vitrine-card--lider .card-prod__chips .card-prod__chip-mais {
+    background: var(--lima);
+    color: var(--profundo);
+  }
+
+  /* ---------- Estado vazio, paginação e nota legal ---------- */
+  .catalogo__vazio {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: .65rem;
+    max-width: 38rem;
+    margin: 0 12px 12px 0;
+    padding: clamp(1.5rem, 3vw, 2.25rem);
+  }
+
+  .catalogo__vazio strong {
+    font-family: var(--f-display);
+    font-size: clamp(1.35rem, 1.1rem + .8vw, 1.75rem);
+    font-stretch: 82%;
+    font-weight: 800;
+    line-height: 1.1;
+    color: var(--ink);
+  }
+
+  .catalogo__vazio p {
+    margin: 0;
+    font-size: 1rem;
+    line-height: 1.5;
+    color: #3E4F3B;
+  }
+
+  .catalogo__vazio-acoes {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem 1.4rem;
+    margin-top: .5rem;
+  }
+
+  .catalogo__sentinela {
+    display: grid;
+    place-items: center;
+    padding-top: 2.5rem;
+  }
+
+  .catalogo__nota {
+    max-width: 70ch;
+    margin: clamp(2.5rem, 5vw, 3.5rem) 0 0;
+    padding-top: 1.25rem;
+    border-top: 1px solid rgba(20, 37, 26, .12);
+    font-size: .875rem;
+    line-height: 1.55;
+    color: var(--musgo);
+  }
+
+  /* ----------------------------------------------------------
+     06 · MODAL RÁPIDO DE PRODUTO (<dialog id="modal-produto">)
+     Folha dupla: palco na tinta da embalagem à esquerda, resumo
+     e ações da etapa à direita.
+     ---------------------------------------------------------- */
+  .produto-modal {
+    --tinta: var(--floresta);
+    --foco: var(--floresta);
+    width: min(47rem, calc(100% - 2rem));
+    max-width: none;
+    max-height: min(88svh, 40rem);
+    margin: auto;
+    padding: 0;
+    border: 0;
+    border-radius: var(--raio-painel);
+    overflow: hidden;
+    background: #fff;
+    color: var(--ink);
+    box-shadow:
+      8px 8px 0 rgba(6, 18, 12, .52),
+      16px 16px 0 rgba(6, 18, 12, .24);
+  }
+
+  .produto-modal:not([open]) {
+    display: none;
+  }
+
+  .produto-modal::backdrop {
+    background: rgba(8, 24, 15, .7);
+    -webkit-backdrop-filter: blur(5px);
+    backdrop-filter: blur(5px);
+  }
+
+  .produto-modal__painel {
+    display: grid;
+    grid-template-columns: minmax(14.5rem, .88fr) minmax(0, 1.12fr);
+    max-height: min(88svh, 40rem);
+    overflow-y: auto;
+  }
+
+  .produto-modal__palco {
+    --folhas-tras-pos: 9% 30% 17% 13%;
+    --folhas-frente-pos: 21% 13% 6% 30%;
+    position: relative;
+    min-height: 23rem;
+    overflow: hidden;
+    background: color-mix(in srgb, var(--tinta) 14%, #fff);
+  }
+
+  .produto-modal__painel--premium .produto-modal__palco::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 0 auto;
+    z-index: 3;
+    width: 4px;
+    background: var(--ouro-gradiente);
+  }
+
+  .produto-modal__embalagem {
+    position: absolute;
+    left: 50%;
+    bottom: 10%;
+    z-index: 1;
+    width: auto;
+    max-width: 80%;
+    height: 76%;
+    object-fit: contain;
+    translate: -50% 0;
+    filter: drop-shadow(6px 6px 0 rgba(6, 18, 12, .2));
+  }
+
+  .produto-modal__painel--largo .produto-modal__palco {
+    --folhas-tras-pos: 17% 24% 31% 8%;
+    --folhas-frente-pos: 31% 8% 17% 24%;
+  }
+
+  .produto-modal__painel--largo .produto-modal__embalagem {
+    bottom: 26%;
+    max-width: 86%;
+    height: auto;
+    max-height: 48%;
+  }
+
+  .produto-modal__corpo {
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+    padding: clamp(1.35rem, 3vw, 2rem);
+  }
+
+  .produto-modal__topo {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: .85rem;
+  }
+
+  .produto-modal__fechar {
+    display: inline-flex;
+    align-items: center;
+    flex: none;
+    gap: .4rem;
+    min-height: 44px;
+    margin: -.15rem -.15rem 0 0;
+    padding: .45rem .85rem;
+    border: 1.5px solid rgba(20, 37, 26, .2);
+    border-radius: var(--raio-controle);
+    background: #fff;
+    color: var(--ink);
+    font-family: var(--f-texto);
+    font-size: .875rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color var(--dur-2) var(--ease), background-color var(--dur-2) var(--ease);
+  }
+
+  .produto-modal__fechar:hover {
+    border-color: var(--floresta);
+    background: var(--creme);
+  }
+
+  .produto-modal__fechar svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .produto-modal__cabecalho {
+    display: flex;
+    flex-direction: column;
+    gap: .35rem;
+  }
+
+  .produto-modal__cabecalho .nome-produto {
+    font-size: clamp(1.5rem, 1.25rem + .9vw, 2rem);
+    color: var(--ink);
+  }
+
+  .produto-modal__cabecalho .nome-produto--premium {
+    color: var(--ouro-3);
+  }
+
+  .produto-modal__cabecalho .subtitulo-produto {
+    font-size: .8125rem;
+    color: var(--musgo);
+  }
+
+  .produto-modal__taxonomia {
+    display: flex;
+    flex-direction: column;
+    gap: .9rem;
+  }
+
+  .produto-modal__beneficio {
+    margin: 0;
+    font-size: .95rem;
+    line-height: 1.5;
+    color: #3E4F3B;
+  }
+
+  .produto-modal__grupo {
+    display: flex;
+    flex-direction: column;
+    gap: .4rem;
+  }
+
+  .produto-modal__rotulo {
+    font-size: .8125rem;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .produto-modal__lista {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .35rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .produto-modal__lista li {
+    padding: .24rem .62rem;
+    border-radius: 6px;
+    background: var(--creme);
+    color: var(--ink);
+    font-size: .8125rem;
+    font-weight: 500;
+    line-height: 1.3;
+  }
+
+  .produto-modal__lista--fases li {
+    background: color-mix(in srgb, var(--floresta) 10%, var(--creme));
+    color: var(--floresta);
+    font-weight: 600;
+  }
+
+  .produto-modal__acoes {
+    display: flex;
+    flex-direction: column;
+    gap: .6rem;
+    margin-top: auto;
+    padding-top: .75rem;
+    border-top: 1px solid rgba(20, 37, 26, .1);
+  }
+
+  .produto-modal__acoes > .btn {
+    width: 100%;
+  }
+
+  .produto-modal__links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .25rem 1.25rem;
+  }
+
+  /* ----------------------------------------------------------
+     07 · RESPONSIVIDADE (contrato único: 1180 / 920 / 640)
+     ---------------------------------------------------------- */
+  @media (max-width: 1180px) {
+    .catalogo-hero__prateleira img:first-of-type {
+      display: none;
+    }
+
+    .vitrine-card {
+      grid-column: span 6;
+    }
+
+    .vitrine-card--lider {
+      grid-column: 1 / -1;
+      grid-row: auto;
+    }
+
+    .vitrine-card--lider a {
+      flex-direction: row;
+    }
+
+    .vitrine-card--lider .card-prod__palco {
+      flex: 1 1 52%;
+      min-height: 19rem;
+    }
+
+    .vitrine-card--lider .card-prod__corpo {
+      flex: 1 1 48%;
+      justify-content: flex-end;
+    }
+
+    .catalogo__grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 920px) {
+    .catalogo-hero {
+      min-height: 0;
+    }
+
+    .catalogo-hero__prateleira {
+      display: none;
+    }
+
+    .catalogo-hero__veu {
+      background:
+        linear-gradient(180deg,
+          color-mix(in srgb, var(--profundo) 78%, transparent) 0%,
+          color-mix(in srgb, var(--profundo) 88%, transparent) 100%);
+    }
+
+    /* Só busca e contagem ficam presas (60px <= 64px); segmentos rolam. */
+    .catalogo-barra,
+    .catalogo-barra__inner {
+      display: contents;
+    }
+
+    .catalogo-barra__fixa {
+      position: sticky;
+      top: var(--header-h);
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+      height: 60px;
+      padding-inline: var(--margem);
+      background: color-mix(in srgb, var(--creme) 94%, #fff);
+      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(20, 37, 26, .14);
+    }
+
+    .busca {
+      flex: 1 1 auto;
+      max-width: none;
+    }
+
+    .catalogo-barra__status {
+      margin-left: 0;
+      gap: .65rem;
+    }
+
+    .catalogo-barra__linhas {
+      flex-wrap: wrap;
+      padding: 1rem var(--margem) 0;
+      background: var(--creme);
+    }
+
+    .catalogo__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 640px) {
+    .catalogo-hero__inner {
+      padding-top: calc(var(--header-h) + 1.5rem);
+      padding-bottom: calc(var(--folha-raio) + 1.5rem);
+    }
+
+    .catalogo-hero__titulo {
+      font-size: clamp(1.95rem, .75rem + 5.2vw, 2.75rem);
+    }
+
+    .catalogo-hero__t1,
+    .catalogo-hero__t2 {
+      white-space: normal;
+    }
+
+    .catalogo-barra__contagem,
+    .catalogo-barra__limpar {
+      font-size: .85rem;
+    }
+
+    .catalogo-vitrine__grid,
+    .catalogo__grid {
+      gap: 1.15rem;
+      padding: 0 10px 10px 0;
+    }
+
+    .vitrine-card,
+    .vitrine-card--lider {
+      grid-column: 1 / -1;
+    }
+
+    .vitrine-card--lider a {
+      flex-direction: column;
+    }
+
+    .vitrine-card--lider .card-prod__palco {
+      flex: none;
+      min-height: 0;
+      aspect-ratio: 1 / .86;
+    }
+
+    .catalogo__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .card-prod__corpo {
+      padding: .95rem .95rem 1.1rem;
+    }
+
+    .card-prod .nome-produto {
+      font-size: 1.1875rem; /* 19px em peso 700: mantém o limiar de texto grande */
+    }
+
+    .produto-modal {
+      width: calc(100% - 1.25rem);
+      max-height: 90svh;
+    }
+
+    .produto-modal__painel {
+      grid-template-columns: 1fr;
+      max-height: 90svh;
+    }
+
+    .produto-modal__palco {
+      min-height: 13.5rem;
+    }
+
+    .produto-modal__painel--premium .produto-modal__palco::after {
+      inset: auto 0 0 0;
+      width: 100%;
+      height: 4px;
+    }
+  }
+
+  /* ----------------------------------------------------------
+     08 · MOVIMENTO REDUZIDO
+     ---------------------------------------------------------- */
+  html.mov-reduzido .catalogo-hero__prateleira img,
+  html.mov-reduzido .catalogo-hero__t2,
+  html.mov-reduzido .catalogo-hero__apoio,
+  html.mov-reduzido .vitrine-card,
+  html.mov-reduzido .card-prod__embalagem {
+    transition: none;
+  }
+}

@@ -8,177 +8,215 @@
 <link rel="icon" type="image/png" href="img/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css">
+<link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@100..150,700..900&family=Bricolage+Grotesque:opsz,wdth,wght@96,75..100,500..800&family=Chakra+Petch:wght@400;700&family=Figtree:wght@400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/nucleo.css">
+<link rel="stylesheet" href="css/catalogo.css">
+<!-- Marca a página antes da primeira pintura: entradas e colinas só começam
+     "fechadas" quando há JavaScript para abri-las. -->
+<script>document.documentElement.classList.add("js");</script>
 </head>
 <body>
 
-<a class="pular" href="#catalogo-grid">Pular para o catálogo</a>
+<a class="pular" href="#filtros">Pular para os filtros</a>
 
-<header class="site-header site-header--sobre-escuro">
+<header class="site-header">
   <div class="container site-header__inner">
     <a class="site-header__logo" href="index.html" aria-label="Hágil Terapêutica, página inicial">
-      <img class="site-header__logo-img site-header__logo-img--clara" src="img/LOGOS EM PNG E JPG/MARCA HÁGIL - Transparente - Branca e verde.png" alt="Hágil Terapêutica" width="93" height="64">
-      <img class="site-header__logo-img site-header__logo-img--padrao" src="img/logo.webp" alt="Hágil Terapêutica" width="93" height="64">
+      <img class="site-header__logo-img site-header__logo-img--clara" src="img/LOGOS EM PNG E JPG/MARCA HÁGIL - Transparente - Branca e verde.png" alt="" width="93" height="64">
+      <img class="site-header__logo-img site-header__logo-img--padrao" src="img/logo.webp" alt="" width="93" height="64">
     </a>
-    <button class="menu-toggle" aria-expanded="false" aria-controls="menu-principal">Menu</button>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="menu-principal"><span class="menu-toggle__abrir">Menu</span><span class="menu-toggle__fechar">Fechar</span></button>
     <nav class="site-nav" id="menu-principal" aria-label="Navegação principal">
+      <a href="produtos.html" class="ativo" aria-current="page">Produtos</a>
       <a href="index.html#especies">Espécies</a>
       <a href="index.html#campanhas">Campanhas</a>
       <a href="index.html#empresa">Empresa</a>
-      <a href="index.html#ciencia">Ciência</a>
       <a href="index.html#conteudo">Conteúdo</a>
       <a href="index.html#distribuidores" data-abrir-distribuidores>Distribuidores</a>
-      <a class="btn btn--luz ativo" href="produtos.html" aria-current="page">Produtos</a>
+      <a class="btn btn--luz" href="https://wa.me/5533999709559?text=Ol%C3%A1!%20Tenho%20interesse%20em%20ser%20distribuidor%20da%20H%C3%A1gil%20Terap%C3%AAutica." target="_blank" rel="noopener">Seja um distribuidor<span class="visually-hidden"> (abre o WhatsApp em nova aba)</span></a>
     </nav>
   </div>
 </header>
 
-<main>
+<main id="catalogo-principal">
 
-  <!-- ===== Abertura do catálogo ===== -->
-  <section class="catalogo-hero" aria-labelledby="catalogo-titulo">
-    <picture class="catalogo-hero__media">
-      <img src="assets/images/campo/hero/campo-hero-16x9.webp" alt="" width="1920" height="1080" fetchpriority="high">
-    </picture>
-    <div class="catalogo-hero__veu" aria-hidden="true"></div>
+  <!-- ============================================================
+       01 · ABERTURA DO CATÁLOGO
+       Fotografia do campo ao fundo e três embalagens na frente de duas
+       folhas sobrepostas. A folha do catálogo sobe sobre o pé do hero.
+       ============================================================ -->
+  <section class="catalogo-hero" aria-labelledby="catalogo-titulo" data-mov="abrir">
+    <div class="catalogo-hero__cena" aria-hidden="true">
+      <picture class="catalogo-hero__media" data-mov="parallax" data-v="-.35">
+        <source media="(max-width: 640px)" srcset="assets/images/campo/hero/campo-hero-4x5.webp" width="1080" height="1350">
+        <img src="assets/images/campo/hero/campo-hero-16x9.webp" alt="" width="1920" height="1080" fetchpriority="high" decoding="async">
+      </picture>
+      <div class="catalogo-hero__veu"></div>
 
-    <div class="catalogo-hero__prateleira" aria-hidden="true">
-      <img src="assets/images/produtos/otimizados/Hagil_Bovinos_Bovinos de Corte_Reprodução Gold.webp" alt="" width="845" height="1100" loading="lazy" decoding="async">
-      <img src="assets/images/produtos/otimizados/Hagil_Bovinos_Bovinos 1ª Fase_Máximo Baby H1000.webp" alt="" width="845" height="1100" loading="lazy" decoding="async">
-      <img src="assets/images/produtos/otimizados/Hagil_Bovinos_Bovinos de Corte_Dynamis MH1000.webp" alt="" width="828" height="1100" loading="lazy" decoding="async">
+
+      <div class="catalogo-hero__prateleira folhas folhas--escuro">
+        <span class="folhas__folha folhas__folha--tras"></span>
+        <span class="folhas__folha folhas__folha--frente"></span>
+        <img src="assets/images/produtos/otimizados/Hagil_Bovinos_Bovinos de Corte_Reprodução Gold-card.webp" alt="" width="353" height="460" decoding="async" style="--i:0">
+        <img src="assets/images/produtos/otimizados/Hagil_Bovinos_Bovinos 1ª Fase_Máximo Baby H1000-card.webp" alt="" width="353" height="460" decoding="async" style="--i:1">
+        <img src="assets/images/produtos/otimizados/Hagil_Bovinos_Bovinos 1ª Fase_Dynamis MH1000-card.webp" alt="" width="346" height="460" fetchpriority="high" decoding="async" style="--i:2">
+      </div>
+
     </div>
 
     <div class="container catalogo-hero__inner">
-      <p class="eyebrow" data-entrada style="--i:1"><span class="gota" aria-hidden="true"></span>Catálogo oficial · uso veterinário</p>
-      <h1 id="catalogo-titulo" data-entrada style="--i:2">Soluções veterinárias para cada fase do ciclo.</h1>
-      <p class="catalogo-hero__lead" data-entrada style="--i:3">38 medicamentos homeopáticos únicos para nove espécies — da pecuária de produção à linha Pet, livres de resíduos e com carência zero.</p>
-    </div>
-
-    <div class="container catalogo-hero__base" data-entrada style="--i:4">
-      <dl class="catalogo-hero__numeros">
-        <div><dt>Produtos únicos</dt><dd>38</dd></div>
-        <div><dt>Espécies</dt><dd>9</dd></div>
-        <div><dt>Distribuidores</dt><dd>72</dd></div>
-        <div><dt>Registro</dt><dd>MAPA</dd></div>
-      </dl>
+      <div class="catalogo-hero__conteudo">
+        <h1 class="catalogo-hero__titulo" id="catalogo-titulo" data-mov="palavras">
+          <span class="catalogo-hero__t1">Soluções veterinárias</span>
+          <span class="catalogo-hero__t2">para cada fase do ciclo.</span>
+        </h1>
+        <p class="catalogo-hero__apoio"><span data-total-produtos>38</span> medicamentos homeopáticos únicos para <span data-total-especies>9</span> espécies, da pecuária de produção à linha Pet, livres de resíduos e com carência zero.</p>
+      </div>
     </div>
   </section>
 
-  <!-- ===== Busca e filtros (sticky abaixo do header) ===== -->
-  <div class="filtros" id="filtros">
-    <div class="container">
-      <div class="filtros__topo-linha">
-        <div class="filtros__segmento-macro" id="filtros-linhas" role="group" aria-label="Filtrar por linha">
-          <button type="button" class="filtro-macro ativo" data-linha="todos" aria-pressed="true">Todos <span>38</span></button>
-          <button type="button" class="filtro-macro" data-linha="grandes" aria-pressed="false">Grandes animais <span>20</span></button>
-          <button type="button" class="filtro-macro" data-linha="pet" aria-pressed="false">Linha Pet <span>20</span></button>
-        </div>
+  <!-- ============================================================
+       FOLHA DO CATÁLOGO: barra, recortes, vitrine e grade sobem juntos
+       sobre o pé do hero. Dentro dela, a vitrine e a grade são folhas
+       apoiadas uma sobre a outra.
+       ============================================================ -->
+  <div class="catalogo-folha folha">
 
-        <button type="button" class="btn btn--fantasma btn--pequeno filtros__dist-btn" data-abrir-distribuidores>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10Z"/><circle cx="12" cy="11" r="2.2"/></svg>
-          Encontrar distribuidor
-        </button>
-      </div>
-
-      <div class="filtros__busca-linha">
-        <div class="busca">
+  <!-- ============================================================
+       02 · BARRA DE BUSCA E SEGMENTO (sticky de uma linha, <= 64px)
+       Acima de 920px: busca, segmento e contagem dividem uma linha só.
+       Até 920px: a busca e a contagem seguem presas ao topo (<= 64px)
+       e os segmentos descem para junto das espécies.
+       ============================================================ -->
+  <div class="catalogo-barra">
+    <div class="container catalogo-barra__inner">
+      <div class="catalogo-barra__fixa">
+        <form class="busca" role="search" id="filtros" action="produtos.html" method="get">
           <svg class="busca__icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="11" cy="11" r="8"></circle>
             <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
           </svg>
-          <input type="search" id="catalogo-busca" class="busca__campo" placeholder="Buscar produto, família ou espécie — Dynamis, Curae, Máximo, Dhermus…" aria-label="Buscar produto no catálogo" autocomplete="off" spellcheck="false">
+          <input type="search" id="catalogo-busca" name="q" class="busca__campo" placeholder="Buscar produto, família ou espécie…" aria-label="Buscar produto no catálogo" autocomplete="off" spellcheck="false">
           <button type="button" id="catalogo-busca-limpar" class="busca__limpar" aria-label="Limpar busca" hidden>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"></path></svg>
           </button>
+        </form>
+
+        <div class="catalogo-barra__status">
+          <span class="catalogo-barra__contagem" id="filtros-contagem" aria-live="polite">38 produtos</span>
+          <button type="button" class="link-texto catalogo-barra__limpar" id="catalogo-limpar" hidden>Limpar</button>
         </div>
-        <span class="filtros__contagem" id="filtros-contagem" aria-live="polite"></span>
-        <button type="button" class="btn btn--fantasma btn--pequeno" id="catalogo-limpar" hidden>Limpar filtros</button>
       </div>
 
-      <div class="filtros__lista" id="filtros-especies" role="group" aria-label="Filtrar por espécie"></div>
-      <div class="filtros__lista filtros__lista--fina" id="filtros-segmentos" role="group" aria-label="Filtrar por fase" hidden></div>
+      <div class="pilulas catalogo-barra__linhas" id="filtros-linhas" role="group" aria-label="Filtrar por segmento">
+        <button type="button" class="pilula" data-linha="todos" aria-pressed="true">Todos <span class="pilula__n">38</span></button>
+        <button type="button" class="pilula" data-linha="grandes" aria-pressed="false">Grandes animais <span class="pilula__n">20</span></button>
+        <button type="button" class="pilula" data-linha="pet" aria-pressed="false">Pet <span class="pilula__n">20</span></button>
+      </div>
     </div>
   </div>
 
-  <!-- ===== Vitrine de Destaques (visível no estado inicial sem filtro) ===== -->
-  <section class="catalogo-vitrine grao" id="catalogo-vitrine" aria-labelledby="vitrine-titulo">
-    <div class="container">
-      <div class="catalogo-vitrine__head">
-        <div>
-          <p class="eyebrow"><span class="gota" aria-hidden="true"></span>Destaques do portfólio</p>
-          <h2 id="vitrine-titulo">Principais soluções em campo e Linha Pet</h2>
-        </div>
-        <p class="catalogo-vitrine__apoio">Acesso rápido aos produtos de destaque antes da grade alfabética completa.</p>
-      </div>
-      <ul class="catalogo-vitrine__grid" id="catalogo-vitrine-grid"></ul>
+  <!-- ============================================================
+       03 · ESPÉCIES E FASES — rolam com a página (sem repetir Todos/Pet)
+       ============================================================ -->
+  <div class="catalogo-recortes" id="catalogo-recortes">
+    <div class="container catalogo-recortes__inner">
+      <div class="pilulas catalogo-recortes__especies" id="filtros-especies" role="group" aria-label="Filtrar por espécie"></div>
+      <div class="pilulas catalogo-recortes__fases" id="filtros-segmentos" role="group" aria-label="Filtrar por fase" hidden></div>
     </div>
+  </div>
+
+  <!-- ============================================================
+       04 · VITRINE DOS 5 DESTAQUES (visível sem filtro ativo)
+       Folha de areia suave sobre os recortes: quando um filtro entra,
+       a seção inteira some e a grade se apoia direto nos recortes.
+       ============================================================ -->
+  <section class="catalogo-vitrine folha" id="catalogo-vitrine" aria-labelledby="vitrine-titulo">
+
+    <div class="container">
+      <div class="cabecalho-secao">
+        <div>
+          <h2 class="titulo-secao" id="vitrine-titulo" data-mov="palavras">Cinco soluções de referência no portfólio.</h2>
+          <p class="apoio-secao">Da pecuária de ciclo completo à Linha Pet, antes da grade alfabética.</p>
+        </div>
+      </div>
+      <ul class="catalogo-vitrine__grid" id="catalogo-vitrine-grid" data-mov="abrir"></ul>
+    </div>
+
   </section>
 
-  <!-- ===== Grade completa ===== -->
-  <section class="catalogo">
+  <!-- ============================================================
+       05 · GRADE COMPLETA
+       ============================================================ -->
+  <section class="catalogo folha" aria-labelledby="catalogo-grade-titulo">
     <div class="container">
       <div class="catalogo__grade-head">
         <h2 id="catalogo-grade-titulo">Todos os produtos</h2>
-        <span class="catalogo__grade-sub" id="catalogo-grade-sub">Ordem alfabética · dados estruturados oficiais</span>
+        <p class="catalogo__grade-sub" id="catalogo-grade-sub">38 soluções únicas em ordem alfabética</p>
       </div>
       <ul class="catalogo__grid" id="catalogo-grid"></ul>
-      <p class="catalogo__vazio" id="catalogo-vazio" hidden></p>
-      <div class="catalogo__sentinela" id="catalogo-sentinela" aria-hidden="true">
+      <div class="catalogo__vazio papel" id="catalogo-vazio" hidden></div>
+      <div class="catalogo__sentinela" id="catalogo-sentinela" hidden>
         <button type="button" class="btn btn--fantasma" id="catalogo-mais">Carregar mais produtos</button>
       </div>
-      <p class="catalogo__nota">Uso veterinário. Indicações, composição, modo de uso e registro MAPA seguem a bula oficial da Hágil Terapêutica — consulte o distribuidor ou o responsável técnico da sua região.</p>
+      <p class="catalogo__nota">Uso veterinário. Indicações, composição, modo de uso e registro MAPA seguem a bula que acompanha a embalagem. Consulte o distribuidor da sua região ou o laboratório.</p>
     </div>
   </section>
 
+  </div>
+
 </main>
 
-<footer class="footer" id="contato">
-  <div class="container">
-    <div class="footer__grid">
-      <div class="footer__marca">
-        <img src="assets/images/marca/logo-hagil-branco-oficial.webp" alt="Hágil Terapêutica" width="116" height="80" loading="lazy">
-        <p>Laboratório especializado em medicamentos homeopáticos de uso veterinário. Teófilo Otoni · Minas Gerais.</p>
-      </div>
-      <div>
-        <h3>Contato</h3>
-        <ul>
-          <li><a href="tel:+553335211928">(33) 3521-1928</a></li>
-          <li><a href="https://wa.me/5533999709559" target="_blank" rel="noopener">(33) 99970-9559 · WhatsApp</a></li>
-          <li><a href="mailto:contato@hagil.com.br">contato@hagil.com.br</a></li>
-          <li>Rua Alzira Lopes de Souza, 98<br>Ipiranga · Teófilo Otoni/MG</li>
-        </ul>
-      </div>
-      <div>
-        <h3>Atendimento</h3>
-        <ul>
-          <li>Segunda a quinta<br>07h30 às 18h30</li>
-          <li>Sexta-feira<br>07h30 às 17h30</li>
-          <li>Almoço: 12h às 14h</li>
-        </ul>
-      </div>
-      <div>
-        <h3>Navegação</h3>
-        <ul>
-          <li><a href="index.html">Home</a></li>
-          <li><a href="produtos.html">Produtos</a></li>
-          <li><a href="index.html#empresa">Empresa</a></li>
-          <li><a href="index.html#distribuidores" data-abrir-distribuidores>Distribuidores</a></li>
-          <li><a href="https://www.instagram.com/hagilterapeutica/" target="_blank" rel="noopener">Instagram</a></li>
-          <li><a href="https://www.youtube.com/user/hagilterapeutica" target="_blank" rel="noopener">YouTube</a></li>
-        </ul>
-      </div>
+<footer class="rodape rodape--colinas" id="contato">
+  <div class="colinas colinas--rodape" aria-hidden="true">
+    <svg class="colinas__camada" viewBox="0 0 1440 400" preserveAspectRatio="none"><use href="assets/svg/colinas.svg#h5"/></svg>
+    <svg class="colinas__camada" viewBox="0 0 1440 400" preserveAspectRatio="none"><use href="assets/svg/colinas.svg#h6"/></svg>
+  </div>
+  <div class="container rodape__grade">
+    <div class="rodape__marca">
+      <img src="assets/images/marca/logo-hagil-branco-oficial.webp" alt="Hágil Terapêutica" width="116" height="80" loading="lazy">
+      <p>Laboratório de medicamentos homeopáticos de uso veterinário em Teófilo Otoni, Minas Gerais.</p>
     </div>
-    <div class="footer__base">
-      <span>© Hágil Terapêutica. Todos os direitos reservados</span>
-      <span class="conceito">Projeto conceitual de redesign · estudo de UI/UX</span>
+    <div class="rodape__coluna">
+      <h2 class="rodape__titulo">Contato</h2>
+      <ul>
+        <li><a href="tel:+553335211928">(33) 3521-1928</a></li>
+        <li><a href="https://wa.me/5533999709559" target="_blank" rel="noopener">WhatsApp (33) 99970-9559<span class="visually-hidden"> (abre em nova aba)</span></a></li>
+        <li><a href="mailto:contato@hagil.com.br">contato@hagil.com.br</a></li>
+        <li>Rua Alzira Lopes de Souza, 98, Ipiranga<br>Teófilo Otoni, MG</li>
+      </ul>
     </div>
+    <div class="rodape__coluna">
+      <h2 class="rodape__titulo">Atendimento</h2>
+      <ul>
+        <li>Segunda a quinta<br>7h30 às 18h30</li>
+        <li>Sexta-feira<br>7h30 às 17h30</li>
+        <li>Almoço das 12h às 14h</li>
+      </ul>
+    </div>
+    <nav class="rodape__coluna" aria-labelledby="rodape-nav">
+      <h2 class="rodape__titulo" id="rodape-nav">Navegação</h2>
+      <ul>
+        <li><a href="index.html">Início</a></li>
+        <li><a href="produtos.html">Produtos</a></li>
+        <li><a href="index.html#empresa">Empresa</a></li>
+        <li><a href="index.html#distribuidores" data-abrir-distribuidores>Distribuidores</a></li>
+        <li><a href="https://www.instagram.com/hagilterapeutica/" target="_blank" rel="noopener">Instagram<span class="visually-hidden"> (abre em nova aba)</span></a></li>
+        <li><a href="https://www.youtube.com/user/hagilterapeutica" target="_blank" rel="noopener">YouTube<span class="visually-hidden"> (abre em nova aba)</span></a></li>
+      </ul>
+    </nav>
+  </div>
+  <div class="container rodape__base">
+    <span>© Hágil Terapêutica. Todos os direitos reservados.</span>
+    <span>Projeto conceitual de redesign, estudo de UI/UX</span>
   </div>
 </footer>
 
 <script src="js/distribuidores.js"></script>
-<script src="js/main.js"></script>
 <script src="js/catalogo.js"></script>
+<script src="js/catalogo-visual.js"></script>
 <script src="js/produtos.js"></script>
+<script src="js/movimento.js"></script>
+<script src="js/main.js"></script>
 </body>
 </html>

@@ -39,52 +39,146 @@
     return "";
   };
 
-  /* ---------- Header: estado ao rolar ---------- */
+  /* ---------- Header: estado ao rolar e tom da seção ----------
+     A seção que passa sob a linha do meio do header define o tom dele:
+     --header-fundo recebe a cor dela, e data-tema vira "claro" ou
+     "escuro" conforme o texto que tem mais contraste sobre essa cor
+     (marinho ou branco). Entre folhas sobrepostas vale a de cima, que é
+     a última no documento. Contam só as superfícies de seção (nunca um
+     card ou painel dentro delas), e uma seção pode fixar o tom com
+     data-header-tema="claro|escuro". */
   const header = document.querySelector(".site-header");
   if (header) {
-    const aoRolar = () => header.classList.toggle("rolou", window.scrollY > 24);
-    aoRolar();
-    window.addEventListener("scroll", aoRolar, { passive: true });
+    const superficies = () =>
+      document.querySelectorAll("main > section, main > div, main > div > section, body > footer");
+    const rgbDe = (cor) => {
+      const n = (String(cor).match(/[\d.]+/g) || []).map(Number);
+      if (n.length < 3 || (n.length > 3 && n[3] < 0.5)) return null;
+      const rgb = n.slice(0, 3);
+      return String(cor).startsWith("color(") ? rgb.map((v) => v * 255) : rgb;
+    };
+    const luminancia = (rgb) => {
+      const [r, g, b] = rgb.map((v) => {
+        const c = v / 255;
+        return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+      });
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    const L_MARINHO = luminancia([15, 44, 76]);
+    const corDa = (el) => {
+      for (let n = el; n && n !== document.body; n = n.parentElement) {
+        const rgb = rgbDe(getComputedStyle(n).backgroundColor);
+        if (rgb) return rgb;
+      }
+      return null;
+    };
+    let pedido = false;
+    const atualiza = () => {
+      pedido = false;
+      header.classList.toggle("rolou", window.scrollY > 24);
+      const y = header.offsetHeight / 2;
+      let alvo = null;
+      superficies().forEach((el) => {
+        const r = el.getBoundingClientRect();
+        if (r.height > 0 && r.top <= y && r.bottom > y) alvo = el;
+      });
+      if (!alvo) return;
+      const fixo = alvo.closest("[data-header-tema]");
+      const rgb = corDa(alvo);
+      if (rgb) header.style.setProperty("--header-fundo", `rgb(${rgb.map(Math.round).join(" ")})`);
+      if (fixo && fixo !== header) {
+        header.dataset.tema = fixo.dataset.headerTema;
+      } else if (rgb) {
+        const L = luminancia(rgb);
+        header.dataset.tema = (L + 0.05) / (L_MARINHO + 0.05) > 1.05 / (L + 0.05) ? "claro" : "escuro";
+      }
+    };
+    const pede = () => {
+      if (pedido) return;
+      pedido = true;
+      requestAnimationFrame(atualiza);
+    };
+    atualiza();
+    window.addEventListener("scroll", pede, { passive: true });
+    window.addEventListener("resize", pede);
+    window.addEventListener("load", pede);
   }
 
-  /* ---------- Menu mobile ---------- */
+  /* ---------- Menu mobile em folha cheia ----------
+     Abre, trava a rolagem do corpo, leva o foco ao primeiro link e o
+     prende entre o botão e os links. Esc e clique em link fecham, e o
+     foco volta ao botão. */
   const toggle = document.querySelector(".menu-toggle");
   const nav = document.querySelector(".site-nav");
   if (toggle && nav) {
-    toggle.addEventListener("click", () => {
-      const aberto = nav.classList.toggle("aberto");
-      toggle.setAttribute("aria-expanded", String(aberto));
-    });
+    const mqMobile = window.matchMedia("(max-width: 1080px)");
+    const focaveis = () =>
+      Array.from(nav.querySelectorAll("a[href], button:not([disabled])")).filter(
+        (el) => el.offsetParent !== null
+      );
+    const alterna = (abrir) => {
+      nav.classList.toggle("aberto", abrir);
+      toggle.setAttribute("aria-expanded", String(abrir));
+      document.body.classList.toggle("menu-aberto", abrir);
+      if (abrir) {
+        const primeiro = focaveis()[0];
+        if (primeiro) primeiro.focus({ preventScroll: true });
+      }
+    };
+    toggle.addEventListener("click", () => alterna(!nav.classList.contains("aberto")));
     nav.addEventListener("click", (e) => {
-      if (e.target.closest("a, button")) {
-        nav.classList.remove("aberto");
-        toggle.setAttribute("aria-expanded", "false");
+      if (e.target.closest("a, button")) alterna(false);
+    });
+    document.addEventListener("keydown", (e) => {
+      if (!nav.classList.contains("aberto")) return;
+      if (e.key === "Escape") {
+        alterna(false);
+        toggle.focus();
+        return;
+      }
+      if (e.key === "Tab") {
+        const itens = [toggle, ...focaveis()];
+        const primeiro = itens[0];
+        const ultimo = itens[itens.length - 1];
+        if (e.shiftKey && document.activeElement === primeiro) {
+          e.preventDefault();
+          ultimo.focus();
+        } else if (!e.shiftKey && document.activeElement === ultimo) {
+          e.preventDefault();
+          primeiro.focus();
+        }
       }
     });
+    if (mqMobile.addEventListener) {
+      mqMobile.addEventListener("change", (ev) => {
+        if (!ev.matches) alterna(false);
+      });
+    }
   }
 
-  /* ---------- Reveals no scroll ---------- */
-  const revelaveis = document.querySelectorAll("[data-reveal]");
-  if ("IntersectionObserver" in window && revelaveis.length) {
-    const io = new IntersectionObserver(
-      (entradas) => {
-        entradas.forEach((entrada) => {
-          if (entrada.isIntersecting) {
-            entrada.target.classList.add("visivel");
-            io.unobserve(entrada.target);
-          }
-        });
-      },
-      { threshold: 0.12, rootMargin: "0px 0px -4% 0px" }
-    );
-    revelaveis.forEach((el) => io.observe(el));
-  } else {
-    revelaveis.forEach((el) => el.classList.add("visivel"));
-  }
+  /* As entradas das seções agora são do motor de movimento (js/movimento.js,
+     data-mov="abrir"); não há mais data-reveal. */
+
+  const reduzMovimento = () =>
+    window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* Número escrito no HTML conferido contra os dados. Se o HTML estiver
+     desatualizado, vale o dado. Roda antes da primeira varredura de
+     movimento.js (DOMContentLoaded), então o contador já anima até ele. */
+  const confereNumero = (el, n) => {
+    if (!el || !isFinite(n)) return;
+    if (el.dataset.contar !== undefined) el.dataset.contar = String(n);
+    el.textContent = String(n);
+  };
 
   /* ---------- Sincronização das contagens de espécies na Home ---------- */
   const catalogo = window.HAGIL_CATALOGO;
   if (catalogo && Array.isArray(catalogo.produtos)) {
+    const especiesUnicas = new Set();
+    catalogo.produtos.forEach((p) => (p.especies || [p.especie]).forEach((e) => e && especiesUnicas.add(e)));
+    document.querySelectorAll("[data-total-produtos]").forEach((el) => confereNumero(el, catalogo.produtos.length));
+    document.querySelectorAll("[data-total-especies]").forEach((el) => confereNumero(el, especiesUnicas.size));
+
     document.querySelectorAll(".especie[data-especie]").forEach((tile) => {
       const esp = tile.dataset.especie;
       const n = catalogo.produtos.filter(
@@ -121,62 +215,86 @@
         ? catalogo.produtos.find((p) => p.id === id)
         : null;
 
-    const renderizaListaEditorial = () => {
+    /* Rótulos em frase, sem "A · B": "Informativo nº 82", "Artigo". */
+    const TIPOS = { informativo: "Informativo", artigo: "Artigo", noticia: "Notícia", video: "Vídeo" };
+    const NOMES_ABA = { todos: "conteúdos", informativo: "informativos", artigo: "artigos", noticia: "notícias", video: "vídeos" };
+    const rotuloTipo = (item) => {
+      const base = TIPOS[item.tipo] || item.tipoRotulo || "";
+      const num = /N[º°o]\s*(\d+)/.exec(item.tipoRotulo || "");
+      return num ? `${base} nº ${num[1]}` : base;
+    };
+    // O número do informativo já está no rótulo; o título não precisa repeti-lo.
+    const tituloLimpo = (item) => String(item.titulo || "").replace(/^N[º°o]\s*\d+\s*·\s*/, "");
+    const dataHTML = (item) => {
+      const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(item.data || "");
+      return m ? `<time datetime="${m[3]}-${m[2]}-${m[1]}">${escapa(item.data)}</time>` : "";
+    };
+    const acaoDe = (item) => {
+      if (item.externo) return 'Assistir no YouTube<span class="visually-hidden"> (abre em nova aba)</span>';
+      return { informativo: "Ler o informativo", artigo: "Ler o artigo", noticia: "Ler a notícia" }[item.tipo] || "Ler o conteúdo";
+    };
+    const anuncioEditorial = document.getElementById("editorial-anuncio");
+
+    const renderizaListaEditorial = (anunciar) => {
       const filtrados = itensEditorial.filter((item) => {
         if (abaAtiva === "todos") return !item.destaque;
         return item.tipo === abaAtiva;
       });
 
-      const limite = abaAtiva === "todos" ? 6 : 8;
-      const visiveis = filtrados.slice(0, limite);
+      // Em "Todos" a capa é o destaque do acervo; nos filtros, o primeiro item
+      // do tipo. A lista nunca repete o item da capa.
+      const destaque =
+        abaAtiva === "todos"
+          ? itensEditorial.find((i) => i.destaque) || itensEditorial[0]
+          : filtrados[0] || itensEditorial[0];
+      const limite = 6;
+      const visiveis = filtrados.filter((item) => item !== destaque).slice(0, limite);
 
       listaEditorial.innerHTML = visiveis
         .map((item) => {
           if (item.externo) {
             return `<li>
               <a class="editorial__item editorial__item--video" href="${escapa(item.externo)}" target="_blank" rel="noopener">
-                <span class="editorial__tipo">${escapa(item.tipoRotulo)}</span>
-                <strong>${escapa(item.titulo)}</strong>
-                <span class="editorial__data">${escapa(item.data)} ↗</span>
+                <span class="editorial__tipo">${escapa(rotuloTipo(item))}</span>
+                <strong class="editorial__titulo">${escapa(tituloLimpo(item))}</strong>
+                <span class="editorial__data">No YouTube<span class="visually-hidden"> (abre em nova aba)</span></span>
               </a>
             </li>`;
           }
           return `<li>
             <button type="button" class="editorial__item" data-editorial-id="${escapa(item.id)}">
-              <span class="editorial__tipo">${escapa(item.tipoRotulo)}</span>
-              <strong>${escapa(item.titulo)}</strong>
-              <span class="editorial__data">${escapa(item.data)}</span>
+              <span class="editorial__tipo">${escapa(rotuloTipo(item))}</span>
+              <strong class="editorial__titulo">${escapa(tituloLimpo(item))}</strong>
+              <span class="editorial__data">${dataHTML(item)}</span>
             </button>
           </li>`;
         })
         .join("");
 
-      // Na aba "Todos", mostra capa destacada; nas abas filtradas, adapta a capa ao 1º item da categoria
       if (capaEl) {
-        const destaque =
-          abaAtiva === "todos"
-            ? itensEditorial.find((i) => i.destaque) || itensEditorial[0]
-            : filtrados[0] || itensEditorial[0];
-
         if (destaque) {
           capaEl.dataset.editorialId = destaque.id;
           capaEl.dataset.editorialExterno = destaque.externo || "";
           const img = capaEl.querySelector("img");
           if (img && destaque.imagem) {
             img.src = destaque.imagem;
-            img.alt = destaque.imagemAlt || destaque.titulo;
+            img.alt = ""; // o nome do botão já é o título; a foto é ambiente
           }
           const textoBox = capaEl.querySelector(".editorial__capa-texto");
           if (textoBox) {
-            const acaoLabel = destaque.externo ? "Assistir no YouTube ↗" : "Ler conteúdo completo";
+            const data = dataHTML(destaque);
             textoBox.innerHTML =
-              `<span class="eyebrow eyebrow--luz"><span class="gota" aria-hidden="true"></span>${escapa(destaque.tipoRotulo)} · ${escapa(destaque.data)}</span>` +
-              `<strong>${escapa(destaque.tituloCurto || destaque.titulo)}</strong>` +
-              `<span>${escapa(destaque.resumo)}</span>` +
-              `<span class="destaque__link">${acaoLabel}` +
-              `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>`;
+              `<span class="editorial__meta">${escapa(rotuloTipo(destaque))}${data ? ", " + data : ""}</span>` +
+              `<strong class="editorial__capa-titulo">${escapa(destaque.tituloCurto || tituloLimpo(destaque))}</strong>` +
+              `<span class="editorial__resumo">${escapa(destaque.resumo)}</span>` +
+              `<span class="editorial__acao">${acaoDe(destaque)}</span>`;
           }
         }
+      }
+
+      if (anunciar && anuncioEditorial) {
+        const total = visiveis.length + (destaque ? 1 : 0);
+        anuncioEditorial.textContent = `Mostrando ${total} ${NOMES_ABA[abaAtiva] || "conteúdos"}.`;
       }
     };
 
@@ -193,7 +311,7 @@
       const autorEl = document.getElementById("editorial-modal-autor");
       const corpoEl = document.getElementById("editorial-modal-corpo");
 
-      if (metaEl) metaEl.textContent = `${item.tipoRotulo} · ${item.data}`;
+      if (metaEl) metaEl.innerHTML = `${escapa(rotuloTipo(item))}${dataHTML(item) ? ", " + dataHTML(item) : ""}`;
       if (tituloEl) tituloEl.textContent = item.titulo;
       if (autorEl) autorEl.textContent = item.autor || "Hágil Terapêutica";
 
@@ -267,12 +385,11 @@
         const btn = e.target.closest("[data-editorial-tipo]");
         if (!btn) return;
         abaAtiva = btn.dataset.editorialTipo;
+        // Botões de filtro (aria-pressed): o foco fica no botão clicado.
         abasEditorial.querySelectorAll("[data-editorial-tipo]").forEach((b) => {
-          const ativo = b === btn;
-          b.classList.toggle("ativo", ativo);
-          b.setAttribute("aria-selected", String(ativo));
+          b.setAttribute("aria-pressed", String(b === btn));
         });
-        renderizaListaEditorial();
+        renderizaListaEditorial(true);
       });
     }
 
@@ -396,7 +513,7 @@
         const cel = extraiCelularBR(item.telefone);
         if (cel) {
           links.push(
-            `<a class="dist-card__wa" href="https://wa.me/${cel}" target="_blank" rel="noopener">WhatsApp ↗</a>`
+            `<a class="dist-card__wa" href="https://wa.me/${cel}" target="_blank" rel="noopener">WhatsApp<span class="visually-hidden"> (abre em nova aba)</span></a>`
           );
         }
       }
@@ -405,7 +522,7 @@
       }
       if (item.href) {
         links.push(
-          `<a href="${escapa(item.href)}" target="_blank" rel="noopener">Ficha oficial ↗</a>`
+          `<a href="${escapa(item.href)}" target="_blank" rel="noopener">Ficha oficial<span class="visually-hidden"> (abre em nova aba)</span></a>`
         );
       }
       return links.join("");
@@ -490,7 +607,7 @@
       });
       const ficha = document.getElementById("dist-" + id);
       if (ficha && rolar) {
-        ficha.scrollIntoView({ behavior: "smooth", block: "center" });
+        ficha.scrollIntoView({ behavior: reduzMovimento() ? "auto" : "smooth", block: "center" });
         const titulo = ficha.querySelector("h5");
         if (titulo) {
           titulo.tabIndex = -1;
@@ -569,8 +686,8 @@
           `<strong>${escapa(nome)} (${escapa(uf)})</strong>` +
           `<span>${
             totalUf
-              ? `${totalUf} ${totalUf === 1 ? "distribuidor" : "distribuidores"} · clique para consultar`
-              : "Sem sede cadastrada · consulte distribuidores da região"
+              ? `${totalUf} ${totalUf === 1 ? "distribuidor" : "distribuidores"}. Clique para ver a lista.`
+              : "Sem distribuidor próprio. Clique para ver os da região."
           }</span>`;
         tooltipMapa.hidden = false;
         const pctX = Math.max(14, Math.min(86, (x / 448) * 100));
@@ -588,11 +705,15 @@
         const gEstados = document.createElementNS(ns, "g");
         gEstados.setAttribute("class", "uf-camada");
 
+        // Os estados entram de norte a sul (movimento.js abre .rede__mapa).
+        const ordemEntrada = (est) => Math.round((est.cy / 416) * 18);
+
         dadosDist.estados.forEach((est) => {
           const grupo = porUf[est.uf] || [];
           const path = document.createElementNS(ns, "path");
           path.setAttribute("d", est.d);
           path.setAttribute("data-uf", est.uf);
+          path.style.setProperty("--i", String(ordemEntrada(est)));
           path.setAttribute(
             "class",
             "uf-path" + (grupo.length ? " uf-path--ativa" : " uf-path--vazia")
@@ -627,6 +748,7 @@
             "uf-cluster" + (soPet ? " uf-cluster--pet" : " uf-cluster--grandes")
           );
           link.setAttribute("data-uf", est.uf);
+          link.style.setProperty("--i", String(ordemEntrada(est)));
           link.setAttribute(
             "aria-label",
             `${est.nome} (${est.uf}): ${n} ${n === 1 ? "distribuidor" : "distribuidores"}`
@@ -818,6 +940,49 @@
     });
 
     atualizaMapa();
+
+    /* ---------- Rede e suporte: números e busca por estado ---------- */
+    const totalPorSegmento = {
+      todos: dadosDist.items.length,
+      grandes: dadosDist.items.filter((i) => i.segmento === "grandes").length,
+      pet: dadosDist.items.filter((i) => i.segmento === "pet").length
+    };
+    document.querySelectorAll("[data-rede-total]").forEach((el) => confereNumero(el, totalPorSegmento.todos));
+    document.querySelectorAll("[data-rede-n]").forEach((el) => confereNumero(el, totalPorSegmento[el.dataset.redeN]));
+
+    const formUf = document.querySelector("[data-rede-uf]");
+    const seletorUf = formUf && formUf.querySelector("select");
+    if (formUf && seletorUf && Array.isArray(dadosDist.estados)) {
+      const sedesPorUf = dadosDist.items.reduce((acc, item) => {
+        acc[item.uf] = (acc[item.uf] || 0) + 1;
+        return acc;
+      }, {});
+      ordemRegioes.forEach((regiao) => {
+        const grupo = document.createElement("optgroup");
+        grupo.label = regiao;
+        dadosDist.estados
+          .filter((est) => est.regiao === regiao)
+          .sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"))
+          .forEach((est) => {
+            const n = sedesPorUf[est.uf] || 0;
+            const rotulo = n
+              ? `${est.nome}, ${n} ${n === 1 ? "distribuidor" : "distribuidores"}`
+              : `${est.nome}, sem distribuidor próprio`;
+            grupo.appendChild(new Option(rotulo, est.uf));
+          });
+        seletorUf.appendChild(grupo);
+      });
+
+      formUf.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const uf = seletorUf.value;
+        if (!uf) return;
+        const origem = formUf.querySelector("button") || seletorUf;
+        // Estado sem sede: abre a lista da região, como o clique no mapa.
+        if (sedesPorUf[uf]) abreDiretorio({ uf, origem });
+        else abreDiretorio({ busca: estadosPorUf[uf] ? estadosPorUf[uf].regiao : "", origem });
+      });
+    }
   }
 
   /* ============================================================
@@ -879,6 +1044,57 @@
       </button>`;
 
     document.body.appendChild(dock);
+
+    // Aparece depois do hero e some quando o rodapé entra na tela, para
+    // nunca ficar por cima de conteúdo nem do próprio contato.
+    // Some na reta final da página: na home, a partir de Rede e suporte (que
+    // já traz WhatsApp, telefone e a busca de distribuidor), passando pela
+    // chamada final até o rodapé. Ali o botão só repetiria canais e cobriria
+    // os controles deles.
+    // E nunca cobre uma ação: se o lugar do botão cair sobre um botão, link
+    // de ação, canal ou campo visível, ele se recolhe até a ação passar.
+    const ACOES = "a.btn, button.btn, .link-texto, .campanhas__seta, .suporte__canal, .campo";
+    const cobririaAcao = () => {
+      const fab = document.getElementById("atendimento-dock-btn");
+      if (!fab) return false;
+      const f = fab.getBoundingClientRect();
+      let dy = 0;
+      try {
+        dy = new DOMMatrixReadOnly(getComputedStyle(dock).transform).m42 || 0;
+      } catch (e) {
+        dy = 0;
+      }
+      const topo = f.top - dy - 8;
+      const base = f.bottom - dy + 8;
+      return Array.prototype.some.call(document.querySelectorAll(ACOES), (el) => {
+        if (dock.contains(el)) return false;
+        const r = el.getBoundingClientRect();
+        if (!r.width || !r.height || r.bottom <= topo || r.top >= base || r.right <= f.left - 8 || r.left >= f.right + 8) return false;
+        return getComputedStyle(el).visibility !== "hidden";
+      });
+    };
+    let pedidoDock = false;
+    const atualizaVisibilidade = () => {
+      pedidoDock = false;
+      const abertura = document.querySelector(".hero, .catalogo-hero, .produto-hero");
+      const final = document.querySelector(".rede, .chamada, #produto-distribuidores") || document.querySelector("footer");
+      const passouAbertura = abertura
+        ? abertura.getBoundingClientRect().bottom < window.innerHeight * 0.35
+        : window.scrollY > 240;
+      const finalVisivel = final
+        ? final.getBoundingClientRect().top < window.innerHeight - 40
+        : false;
+      const aberto = dock.classList.contains("aberto");
+      dock.classList.toggle("visivel", passouAbertura && !finalVisivel && (aberto || !cobririaAcao()));
+    };
+    const pedeDock = () => {
+      if (pedidoDock) return;
+      pedidoDock = true;
+      requestAnimationFrame(atualizaVisibilidade);
+    };
+    atualizaVisibilidade();
+    window.addEventListener("scroll", pedeDock, { passive: true });
+    window.addEventListener("resize", pedeDock, { passive: true });
 
     const btn = document.getElementById("atendimento-dock-btn");
     const menu = document.getElementById("atendimento-dock-menu");

@@ -8,8 +8,9 @@
 <link rel="icon" type="image/png" href="img/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css">
+<link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@100..150,700..900&family=Bricolage+Grotesque:opsz,wdth,wght@96,75..100,500..800&family=Chakra+Petch:wght@400;700&family=Figtree:wght@400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/nucleo.css">
+<link rel="stylesheet" href="css/home.css">
 <!-- Marca a página antes da primeira pintura: as animações de entrada
      só existem quando há JavaScript para concluí-las. -->
 <script>document.documentElement.classList.add("js");</script>
@@ -18,23 +19,21 @@
 
 <a class="pular" href="#conteudo-principal">Pular para o conteúdo</a>
 
-<header class="site-header site-header--sobre-escuro" id="topo">
+<header class="site-header" id="topo">
   <div class="container site-header__inner">
     <a class="site-header__logo" href="index.html" aria-label="Hágil Terapêutica, página inicial">
-      <img class="site-header__logo-img site-header__logo-img--clara" src="img/LOGOS EM PNG E JPG/MARCA HÁGIL - Transparente - Branca e verde.png" alt="Hágil Terapêutica" width="93" height="64">
-      <img class="site-header__logo-img site-header__logo-img--padrao" src="img/logo.webp" alt="Hágil Terapêutica" width="93" height="64">
+      <img class="site-header__logo-img site-header__logo-img--clara" src="img/LOGOS EM PNG E JPG/MARCA HÁGIL - Transparente - Branca e verde.png" alt="" width="93" height="64">
+      <img class="site-header__logo-img site-header__logo-img--padrao" src="img/logo.webp" alt="" width="93" height="64">
     </a>
-    <button class="menu-toggle" aria-expanded="false" aria-controls="menu-principal">Menu</button>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="menu-principal"><span class="menu-toggle__abrir">Menu</span><span class="menu-toggle__fechar">Fechar</span></button>
     <nav class="site-nav" id="menu-principal" aria-label="Navegação principal">
+      <a href="produtos.html">Produtos</a>
       <a href="#especies">Espécies</a>
       <a href="#campanhas">Campanhas</a>
       <a href="#empresa">Empresa</a>
-      <a href="#ciencia">Ciência</a>
       <a href="#conteudo">Conteúdo</a>
       <a href="#distribuidores">Distribuidores</a>
-      <a class="btn btn--luz" href="produtos.html">Ver produtos
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-      </a>
+      <a class="btn btn--luz" href="https://wa.me/5533999709559?text=Ol%C3%A1!%20Tenho%20interesse%20em%20ser%20distribuidor%20da%20H%C3%A1gil%20Terap%C3%AAutica." target="_blank" rel="noopener">Seja um distribuidor<span class="visually-hidden"> (abre o WhatsApp em nova aba)</span></a>
     </nav>
   </div>
 </header>
@@ -42,162 +41,167 @@
 <main id="conteudo-principal">
 
   <!-- ============================================================
-       01 · HERO — abertura cinematográfica com respiração 2.5D
-       Camadas: foto → fauna traseira → chão → fauna dianteira →
-       produto → conteúdo estável, selos e dupla conversão.
+       01 · HERO — fotografia, fauna e produto
+       De trás para frente: foto → fauna traseira → produto e fauna
+       dianteira. A folha da seção seguinte sobe sobre o pé do hero e
+       esconde o contato com o chão, nunca o rótulo.
+       O texto fica por cima de tudo, no lado esquerdo.
        ============================================================ -->
-  <section class="campaign hero" aria-labelledby="hero-titulo">
-    <div class="hero__viewport" aria-hidden="true">
-      <div class="hero__camera">
-        <picture class="campaign__media">
-          <source media="(max-width: 767px)" srcset="assets/images/campo/hero/campo-hero-4x5.webp" width="1080" height="1350">
-          <img src="assets/images/campo/hero/campo-hero-16x9.webp"
-               alt=""
-               width="1920" height="1080" fetchpriority="high" decoding="async">
-        </picture>
-        <div class="campaign__veil"></div>
-      </div>
-    </div>
-
-    <div class="container campaign__inner">
-      <div class="campaign__content">
-        <p class="eyebrow" data-entrada style="--i:1"><span class="gota" aria-hidden="true"></span>Laboratório homeopático veterinário · desde 2009</p>
-        <h1 class="hero__titulo" id="hero-titulo" data-entrada style="--i:2">Ciência natural.<em>Resultado no campo.</em></h1>
-        <p class="campaign__apoio" data-entrada style="--i:3">Medicamentos homeopáticos veterinários livres de resíduos. Fortalecem a imunidade e o desempenho do rebanho respeitando o animal, as pessoas e o meio ambiente.</p>
-
-        <ul class="hero__claims" data-entrada style="--i:3">
-          <li><span class="gota" aria-hidden="true"></span>Não tóxico</li>
-          <li><span class="gota" aria-hidden="true"></span>Livre de resíduos</li>
-          <li><span class="gota" aria-hidden="true"></span>Carência zero</li>
-        </ul>
-
-        <div class="hero__acoes" data-entrada style="--i:4">
-          <a class="btn btn--luz" href="produtos.html">Conhecer os produtos
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-          </a>
-          <a class="btn btn--fantasma-luz" href="#especies">Buscar por espécie</a>
-          <button class="hero__atalho-dist" type="button" data-abrir-distribuidores>
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10Z"/><circle cx="12" cy="11" r="2.2"/></svg>
-            72 distribuidores no Brasil
-          </button>
+  <section class="hero" aria-labelledby="hero-titulo" data-mov="abrir">
+    <div class="hero__cena">
+      <div class="hero__viewport" aria-hidden="true">
+        <div class="hero__camera">
+          <picture class="hero__media" data-mov="parallax" data-v="-.4">
+            <source media="(max-width: 640px)" srcset="assets/images/campo/hero/campo-hero-4x5.webp" width="1080" height="1350">
+            <img src="assets/images/campo/hero/campo-hero-16x9.webp"
+                 alt=""
+                 width="1920" height="1080" fetchpriority="high" decoding="async">
+          </picture>
+          <div class="hero__veu"></div>
         </div>
-
-        <dl class="hero__credenciais" data-entrada style="--i:5" aria-label="Credenciais institucionais">
-          <div><dt>Portfólio</dt><dd>38 soluções</dd></div>
-          <div><dt>Alcance</dt><dd>9 espécies</dd></div>
-          <div><dt>Certificações</dt><dd>ISO · IBD · MAPA</dd></div>
-        </dl>
       </div>
 
-      <div class="campaign__stage" data-entrada style="--i:4">
-        <div class="hero__stage-world">
+
+      <div class="hero__palco">
+        <div class="hero__mundo">
           <div class="hero__fauna hero__fauna--traseira" aria-hidden="true">
             <img class="hero__fauna__item hero__fauna--zebu" src="assets/images/hero/animais/otimizados/bovino-zebu-cinza.webp" alt="" width="360" height="424" loading="lazy" decoding="async">
           </div>
-          <span class="campaign__ground" aria-hidden="true"></span>
           <div class="hero__fauna hero__fauna--dianteira" aria-hidden="true">
             <img class="hero__fauna__item hero__fauna--bovinos" src="assets/images/hero/animais/otimizados/bovinos-corte-avermelhados.webp" alt="" width="560" height="354" loading="lazy" decoding="async">
           </div>
-          <img class="campaign__product" src="assets/images/produtos/otimizados/Hagil_Bovinos_Bovinos de Corte_Dynamis MH1000.webp"
+          <img class="hero__produto" src="assets/images/produtos/otimizados/Hagil_Bovinos_Bovinos de Corte_Dynamis MH1000.webp"
                alt="Embalagem do Dynamis MH1000, modificador orgânico Hágil"
                width="828" height="1100" fetchpriority="high">
-          <span class="hero__chip hero__chip--b"><span class="gota" aria-hidden="true"></span>Reg. MAPA · Uso veterinário</span>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="container hero__inner">
+      <div class="hero__conteudo">
+        <h1 class="hero__titulo" id="hero-titulo" data-mov="palavras">
+          <span class="hero__t1">Ciência natural.</span>
+          <span class="hero__t2">Resultado no campo.</span>
+        </h1>
+        <p class="hero__apoio">Medicamentos homeopáticos veterinários livres de resíduos. Fortalecem a imunidade e o desempenho do rebanho respeitando o animal, as pessoas e o meio ambiente.</p>
+
+        <ul class="hero__claims">
+          <li>Livre de resíduos</li>
+          <li>Carência zero</li>
+          <li>Não tóxico</li>
+        </ul>
+
+        <div class="hero__acoes">
+          <a class="btn btn--luz" href="produtos.html">Conhecer os produtos</a>
+          <a class="link-texto link-texto--luz" href="https://wa.me/5533999709559?text=Ol%C3%A1!%20Tenho%20interesse%20em%20ser%20distribuidor%20da%20H%C3%A1gil%20Terap%C3%AAutica." target="_blank" rel="noopener">Seja um distribuidor<span class="visually-hidden"> (abre o WhatsApp em nova aba)</span></a>
         </div>
       </div>
     </div>
 
-    <a class="hero__rolar" href="#especies">
-      Descobrir
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>
-    </a>
   </section>
 
   <!-- ============================================================
-       02 · ESPÉCIES — descoberta fotográfica com contagens reais
-       Sincronizadas com js/catalogo.js (produtos únicos por espécie).
+       02 · ESPÉCIES — mosaico de cards de papel
+       Contagens sincronizadas com js/catalogo.js (main.js).
        ============================================================ -->
-  <section class="secao especies grao" id="especies" aria-labelledby="especies-titulo">
+  <section class="especies folha" id="especies" aria-labelledby="especies-titulo">
     <div class="container">
-      <div class="secao-head secao-head--linha" data-reveal>
+      <div class="especies__cabecalho">
         <div>
-          <p class="eyebrow"><span class="gota" aria-hidden="true"></span>Descoberta por espécie</p>
-          <h2 id="especies-titulo">Para qual animal você precisa de solução?</h2>
-          <p class="secao-head__apoio">38 soluções homeopáticas únicas distribuídas em 9 espécies de produção e companhia.</p>
+          <h2 id="especies-titulo" data-mov="palavras">Para qual animal você precisa de solução?</h2>
+          <p class="especies__apoio"><span data-total-produtos data-mov="contar" data-contar="38">38</span> soluções homeopáticas únicas, em <span data-total-especies data-mov="contar" data-contar="9">9</span> espécies de produção e companhia.</p>
         </div>
-        <a class="btn btn--fantasma" href="produtos.html">Ver o catálogo completo
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-        </a>
+        <a class="link-texto" href="produtos.html">Ver o catálogo completo</a>
       </div>
 
-      <ul class="especies__mosaico" data-reveal>
+      <ul class="especies__mosaico" data-mov="abrir">
         <li class="especie especie--destaque" data-especie="bovinos" style="--i:0">
-          <a href="produtos.html?especie=bovinos">
-            <img src="assets/images/campo/especies/bovinos-4x5.webp" alt="Vaca nelore com bezerro em pastagem" width="1080" height="1350" loading="lazy" decoding="async">
-            <span class="especie__badge" aria-hidden="true"><strong data-especie-num>18</strong><span>soluções</span></span>
+          <a class="papel" data-mov="inclinar" href="produtos.html?especie=bovinos">
+            <img src="assets/images/campo/especies/bovinos-4x5.webp" alt="" width="1080" height="1350" loading="lazy" decoding="async">
             <span class="especie__rotulo">
               <strong>Bovinos</strong>
-              <span class="especie__contagem" data-especie-contagem data-sufixo=" · corte, leite e 1ª fase">18 produtos · corte, leite e 1ª fase</span>
+              <span class="especie__contagem" data-especie-contagem>18 produtos</span>
+              <span class="especie__fases">Corte, leite e 1ª fase</span>
             </span>
           </a>
         </li>
         <li class="especie" data-especie="equinos" style="--i:1">
-          <a href="produtos.html?especie=equinos">
-            <img src="assets/images/campo/especies/equinos-4x5.webp" alt="Cavalo em pastagem brasileira" width="1080" height="1350" loading="lazy" decoding="async">
-            <span class="especie__badge" aria-hidden="true"><strong data-especie-num>17</strong></span>
-            <span class="especie__rotulo"><strong>Equinos</strong><span class="especie__contagem" data-especie-contagem>17 produtos</span></span>
+          <a class="papel" data-mov="inclinar" href="produtos.html?especie=equinos">
+            <img src="assets/images/campo/especies/equinos-4x5.webp" alt="" width="1080" height="1350" loading="lazy" decoding="async">
+            <span class="especie__rotulo">
+              <strong>Equinos</strong>
+              <span class="especie__contagem" data-especie-contagem>17 produtos</span>
+            </span>
           </a>
         </li>
         <li class="especie" data-especie="suinos" style="--i:2">
-          <a href="produtos.html?especie=suinos">
-            <img src="assets/images/campo/especies/suinos-4x5.webp" alt="Suínos em baia de granja" width="1080" height="1350" loading="lazy" decoding="async">
-            <span class="especie__badge" aria-hidden="true"><strong data-especie-num>14</strong></span>
-            <span class="especie__rotulo"><strong>Suínos</strong><span class="especie__contagem" data-especie-contagem>14 produtos</span></span>
+          <a class="papel" data-mov="inclinar" href="produtos.html?especie=suinos">
+            <img src="assets/images/campo/especies/suinos-4x5.webp" alt="" width="1080" height="1350" loading="lazy" decoding="async">
+            <span class="especie__rotulo">
+              <strong>Suínos</strong>
+              <span class="especie__contagem" data-especie-contagem>14 produtos</span>
+            </span>
           </a>
         </li>
         <li class="especie" data-especie="aves" style="--i:3">
-          <a href="produtos.html?especie=aves">
-            <img src="assets/images/campo/especies/aves-4x5.webp" alt="Aves de postura em aviário" width="1080" height="1350" loading="lazy" decoding="async">
-            <span class="especie__badge" aria-hidden="true"><strong data-especie-num>8</strong></span>
-            <span class="especie__rotulo"><strong>Aves</strong><span class="especie__contagem" data-especie-contagem data-sufixo=" · corte e postura">8 produtos · corte e postura</span></span>
+          <a class="papel" data-mov="inclinar" href="produtos.html?especie=aves">
+            <img src="assets/images/campo/especies/aves-4x5.webp" alt="" width="1080" height="1350" loading="lazy" decoding="async">
+            <span class="especie__rotulo">
+              <strong>Aves</strong>
+              <span class="especie__contagem" data-especie-contagem>8 produtos</span>
+              <span class="especie__fases">Corte e postura</span>
+            </span>
           </a>
         </li>
         <li class="especie" data-especie="pet" style="--i:4">
-          <a href="produtos.html?especie=pet">
-            <img src="assets/images/campo/especies/pet-4x5.webp" alt="Cão e gato em ambiente doméstico" width="1080" height="1350" loading="lazy" decoding="async">
-            <span class="especie__badge" aria-hidden="true"><strong data-especie-num>20</strong></span>
-            <span class="especie__rotulo"><strong>Pet</strong><span class="especie__contagem" data-especie-contagem>20 produtos</span></span>
+          <a class="papel" data-mov="inclinar" href="produtos.html?especie=pet">
+            <img src="assets/images/campo/especies/pet-4x5.webp" alt="" width="1080" height="1350" loading="lazy" decoding="async">
+            <span class="especie__rotulo">
+              <strong>Pet</strong>
+              <span class="especie__contagem" data-especie-contagem>20 produtos</span>
+            </span>
           </a>
         </li>
         <li class="especie" data-especie="caprinos" style="--i:5">
-          <a href="produtos.html?especie=caprinos">
-            <img src="assets/images/campo/especies/caprinos-4x5.webp" alt="Cabras leiteiras em terreno semiárido" width="1080" height="1350" loading="lazy" decoding="async">
-            <span class="especie__badge" aria-hidden="true"><strong data-especie-num>18</strong></span>
-            <span class="especie__rotulo"><strong>Caprinos</strong><span class="especie__contagem" data-especie-contagem>18 produtos</span></span>
+          <a class="papel" data-mov="inclinar" href="produtos.html?especie=caprinos">
+            <img src="assets/images/campo/especies/caprinos-4x5.webp" alt="" width="1080" height="1350" loading="lazy" decoding="async">
+            <span class="especie__rotulo">
+              <strong>Caprinos</strong>
+              <span class="especie__contagem" data-especie-contagem>18 produtos</span>
+            </span>
           </a>
         </li>
         <li class="especie" data-especie="ovinos" style="--i:6">
-          <a href="produtos.html?especie=ovinos">
-            <img src="assets/images/campo/especies/ovinos-4x5.webp" alt="Ovelha com cordeiro em pastagem" width="1080" height="1350" loading="lazy" decoding="async">
-            <span class="especie__badge" aria-hidden="true"><strong data-especie-num>16</strong></span>
-            <span class="especie__rotulo"><strong>Ovinos</strong><span class="especie__contagem" data-especie-contagem>16 produtos</span></span>
+          <a class="papel" data-mov="inclinar" href="produtos.html?especie=ovinos">
+            <img src="assets/images/campo/especies/ovinos-4x5.webp" alt="" width="1080" height="1350" loading="lazy" decoding="async">
+            <span class="especie__rotulo">
+              <strong>Ovinos</strong>
+              <span class="especie__contagem" data-especie-contagem>16 produtos</span>
+            </span>
           </a>
         </li>
         <li class="especie" data-especie="bubalinos" style="--i:7">
-          <a href="produtos.html?especie=bubalinos">
-            <img src="assets/images/campo/especies/bubalinos-4x5.webp" alt="Búfalos em várzea alagada" width="1080" height="1350" loading="lazy" decoding="async">
-            <span class="especie__badge" aria-hidden="true"><strong data-especie-num>18</strong></span>
-            <span class="especie__rotulo"><strong>Bubalinos</strong><span class="especie__contagem" data-especie-contagem>18 produtos</span></span>
+          <a class="papel" data-mov="inclinar" href="produtos.html?especie=bubalinos">
+            <img src="assets/images/campo/especies/bubalinos-4x5.webp" alt="" width="1080" height="1350" loading="lazy" decoding="async">
+            <span class="especie__rotulo">
+              <strong>Bubalinos</strong>
+              <span class="especie__contagem" data-especie-contagem>18 produtos</span>
+            </span>
           </a>
         </li>
         <li class="especie" data-especie="peixes" style="--i:8">
-          <a href="produtos.html?especie=peixes">
-            <img src="assets/images/campo/especies/peixes-4x5.webp" alt="Tanque de piscicultura" width="1080" height="1350" loading="lazy" decoding="async">
-            <span class="especie__badge" aria-hidden="true"><strong data-especie-num>8</strong></span>
-            <span class="especie__rotulo"><strong>Peixes</strong><span class="especie__contagem" data-especie-contagem>8 produtos</span></span>
+          <a class="papel" data-mov="inclinar" href="produtos.html?especie=peixes">
+            <img src="assets/images/campo/especies/peixes-4x5.webp" alt="" width="1080" height="1350" loading="lazy" decoding="async">
+            <span class="especie__rotulo">
+              <strong>Peixes</strong>
+              <span class="especie__contagem" data-especie-contagem>8 produtos</span>
+            </span>
           </a>
         </li>
       </ul>
     </div>
+
   </section>
 
   <!-- ============================================================
@@ -207,13 +211,12 @@
        claims reais impressos nas 3 embalagens e dock inferior com miniaturas.
        Sem JS, empilha os três banners integralmente acessíveis.
        ============================================================ -->
-  <section class="campanhas" id="campanhas" aria-labelledby="campanhas-titulo" data-carrossel-raiz>
-    <div class="container campanhas__cabecalho" data-reveal>
+  <section class="campanhas folha" id="campanhas" aria-labelledby="campanhas-titulo" data-carrossel-raiz>
+    <div class="container campanhas__cabecalho">
       <div>
-        <p class="eyebrow"><span class="gota" aria-hidden="true"></span>Campanhas em destaque · cena 2.5D</p>
-        <h2 id="campanhas-titulo">Três soluções, três momentos do ciclo produtivo.</h2>
+        <h2 id="campanhas-titulo" data-mov="palavras">Três soluções, três momentos do ciclo produtivo.</h2>
       </div>
-      <p class="campanhas__subtitulo">Navegue pelos capítulos pelas miniaturas, setas, teclado ou gesto lateral.</p>
+      <p class="campanhas__subtitulo">Dynamis acompanha todo o ciclo, Máximo Baby cuida da primeira fase e Enthérikos atua na saúde digestiva.</p>
     </div>
 
     <div class="campanhas__trilha" data-carrossel-trilha
@@ -239,34 +242,28 @@
               </div>
             </div>
           </div>
+          <span class="campanha__borda" aria-hidden="true"></span>
         </div>
 
         <div class="campanha__editorial">
-          <div class="campanha__selos" aria-label="Selos oficiais da embalagem">
-            <span class="selo-chip selo-chip--ouro">Linha Premium</span>
-            <span class="selo-chip">IBD Aprovado</span>
-            <span class="selo-chip">Descarte Zero</span>
-          </div>
-          <p class="eyebrow">Modificador orgânico · Dynamis MH1000</p>
-          <h3 id="dynamis-titulo">Energia vital<br>para o <em>desempenho</em>.</h3>
+          <p class="campanha__produto"><span class="nome-produto nome-produto--premium">Dynamis MH1000</span><span class="subtitulo-produto">Modificador orgânico</span></p>
+          <h3 id="dynamis-titulo">Energia vital<br><em>para o desempenho.</em></h3>
           <p class="campanha__apoio">Equilíbrio natural para resistência e resultado do rebanho, em todas as fases do ciclo produtivo.</p>
           <ul class="campanha__claims" aria-label="Benefícios impressos na embalagem">
-            <li><span class="gota" aria-hidden="true"></span>Modificador orgânico</li>
-            <li><span class="gota" aria-hidden="true"></span>Fortalece o metabolismo</li>
-            <li><span class="gota" aria-hidden="true"></span>Potencializador da renovação celular</li>
+            <li>Modificador orgânico</li>
+            <li>Fortalece o metabolismo</li>
+            <li>Potencializador da renovação celular</li>
           </ul>
-          <p class="campanha__ficha">20 kg · 8 espécies · Todas as fases do ciclo</p>
+          <p class="campanha__ficha">20 kg, 8 espécies, todas as fases do ciclo</p>
           <div class="campanha__acoes">
-            <a class="btn btn--luz" href="produto.html?id=dynamis-mh1000">Conhecer o Dynamis
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-            </a>
-            <button class="btn btn--fantasma-luz btn--pequeno" type="button" data-abrir-distribuidores data-dist-segmento="grandes">Encontrar distribuidor</button>
+            <a class="btn btn--luz" href="produto.html?id=dynamis-mh1000">Conhecer o Dynamis</a>
+            <button class="link-texto link-texto--luz" type="button" data-abrir-distribuidores data-dist-segmento="grandes">Encontrar distribuidor</button>
           </div>
         </div>
       </article>
 
       <!-- CAPÍTULO 02 · Máximo Baby H1000 -->
-      <article class="campanha campanha--baby campanha--espelhada" data-carrossel-banner data-capitulo="baby"
+      <article class="campanha campanha--baby campanha--espelhada ouro-claro" data-carrossel-banner data-capitulo="baby"
                role="group" aria-roledescription="banner" aria-label="Campanha 2 de 3: Máximo Baby H1000">
         <div class="campanha__viewport">
           <div class="campanha__camera">
@@ -283,28 +280,22 @@
               </div>
             </div>
           </div>
+          <span class="campanha__borda" aria-hidden="true"></span>
         </div>
 
         <div class="campanha__editorial">
-          <div class="campanha__selos selos--claro" aria-label="Selos oficiais da embalagem">
-            <span class="selo-chip selo-chip--claro-ouro">Linha Premium</span>
-            <span class="selo-chip selo-chip--claro">IBD Aprovado</span>
-            <span class="selo-chip selo-chip--claro">Descarte Zero</span>
-          </div>
-          <p class="eyebrow">Primeira fase · Máximo Baby H1000</p>
-          <h3 id="baby-titulo">Cuidado desde<br>o <em>primeiro dia</em>.</h3>
+          <p class="campanha__produto"><span class="nome-produto nome-produto--premium">Máximo Baby H1000</span><span class="subtitulo-produto">Primeira fase</span></p>
+          <h3 id="baby-titulo">Cuidado desde<br><em>o primeiro dia.</em></h3>
           <p class="campanha__apoio">Força, proteção e desenvolvimento para o bezerro, quando cada dia decide o desempenho do animal adulto.</p>
           <ul class="campanha__claims campanha__claims--claro" aria-label="Benefícios impressos na embalagem">
-            <li><span class="gota" aria-hidden="true"></span>Reduz sinais da tristeza parasitária</li>
-            <li><span class="gota" aria-hidden="true"></span>Age em diarreias e pneumonias</li>
-            <li><span class="gota" aria-hidden="true"></span>Proporciona maior precocidade</li>
+            <li>Reduz sinais da tristeza parasitária</li>
+            <li>Age em diarreias e pneumonias</li>
+            <li>Proporciona maior precocidade</li>
           </ul>
-          <p class="campanha__ficha">400 g · 6 espécies · Primeira fase</p>
+          <p class="campanha__ficha">400 g, 6 espécies, primeira fase</p>
           <div class="campanha__acoes">
-            <a class="btn btn--primario" href="produto.html?id=maximo-baby-h1000">Conhecer o Máximo Baby
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-            </a>
-            <button class="btn btn--fantasma btn--pequeno" type="button" data-abrir-distribuidores data-dist-segmento="grandes">Encontrar distribuidor</button>
+            <a class="btn btn--primario" href="produto.html?id=maximo-baby-h1000">Conhecer o Máximo Baby</a>
+            <button class="link-texto" type="button" data-abrir-distribuidores data-dist-segmento="grandes">Encontrar distribuidor</button>
           </div>
         </div>
       </article>
@@ -327,28 +318,22 @@
               </div>
             </div>
           </div>
+          <span class="campanha__borda" aria-hidden="true"></span>
         </div>
 
         <div class="campanha__editorial">
-          <div class="campanha__selos" aria-label="Selos oficiais da embalagem">
-            <span class="selo-chip selo-chip--ciano">Pasta Oral · 38 g</span>
-            <span class="selo-chip">eureciclo</span>
-            <span class="selo-chip">Carência Zero</span>
-          </div>
-          <p class="eyebrow">Saúde digestiva · Enthérikos</p>
-          <h3 id="entherikos-titulo">Equilíbrio que<br>aparece no <em>manejo</em>.</h3>
+          <p class="campanha__produto"><span class="nome-produto">Enthérikos</span><span class="subtitulo-produto">Saúde digestiva</span></p>
+          <h3 id="entherikos-titulo">Equilíbrio que<br><em>aparece no manejo.</em></h3>
           <p class="campanha__apoio">Controle das diarreias com equilíbrio natural e carência zero, para o rebanho seguir o ciclo sem interrupção.</p>
           <ul class="campanha__claims" aria-label="Benefícios impressos na embalagem">
-            <li><span class="gota" aria-hidden="true"></span>Pasta de uso oral em seringa</li>
-            <li><span class="gota" aria-hidden="true"></span>Controle das diarreias</li>
-            <li><span class="gota" aria-hidden="true"></span>Equilíbrio da microbiota intestinal</li>
+            <li>Pasta de uso oral em seringa</li>
+            <li>Controle das diarreias</li>
+            <li>Equilíbrio da microbiota intestinal</li>
           </ul>
-          <p class="campanha__ficha">Seringa 38 g · 6 espécies · Cria, recria e leite</p>
+          <p class="campanha__ficha">Seringa 38 g, 6 espécies, cria, recria e leite</p>
           <div class="campanha__acoes">
-            <a class="btn btn--luz" href="produto.html?id=entherikos">Conhecer o Enthérikos
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-            </a>
-            <button class="btn btn--fantasma-luz btn--pequeno" type="button" data-abrir-distribuidores data-dist-segmento="grandes">Encontrar distribuidor</button>
+            <a class="btn btn--luz" href="produto.html?id=entherikos">Conhecer o Enthérikos</a>
+            <button class="link-texto link-texto--luz" type="button" data-abrir-distribuidores data-dist-segmento="grandes">Encontrar distribuidor</button>
           </div>
         </div>
       </article>
@@ -372,8 +357,8 @@
                 <span class="campanhas__capitulo-indice" aria-hidden="true">01</span>
                 <span class="campanhas__capitulo-meta" aria-hidden="true">20 kg · 8 espécies</span>
               </span>
-              <span class="campanhas__capitulo-nome" aria-hidden="true">Dynamis MH1000</span>
-              <span class="campanhas__capitulo-fase" aria-hidden="true">Ciclo produtivo</span>
+              <span class="campanhas__capitulo-nome nome-produto nome-produto--premium" aria-hidden="true">Dynamis MH1000</span>
+              <span class="campanhas__capitulo-fase subtitulo-produto" aria-hidden="true">Ciclo produtivo</span>
               <span class="campanhas__capitulo-trilho" aria-hidden="true"><span class="campanhas__capitulo-preenche"></span></span>
             </span>
           </button>
@@ -389,8 +374,8 @@
                 <span class="campanhas__capitulo-indice" aria-hidden="true">02</span>
                 <span class="campanhas__capitulo-meta" aria-hidden="true">400 g · 6 espécies</span>
               </span>
-              <span class="campanhas__capitulo-nome" aria-hidden="true">Máximo Baby</span>
-              <span class="campanhas__capitulo-fase" aria-hidden="true">Primeira fase</span>
+              <span class="campanhas__capitulo-nome nome-produto nome-produto--premium" aria-hidden="true">Máximo Baby</span>
+              <span class="campanhas__capitulo-fase subtitulo-produto" aria-hidden="true">Primeira fase</span>
               <span class="campanhas__capitulo-trilho" aria-hidden="true"><span class="campanhas__capitulo-preenche"></span></span>
             </span>
           </button>
@@ -406,8 +391,8 @@
                 <span class="campanhas__capitulo-indice" aria-hidden="true">03</span>
                 <span class="campanhas__capitulo-meta" aria-hidden="true">38 g · 6 espécies</span>
               </span>
-              <span class="campanhas__capitulo-nome" aria-hidden="true">Enthérikos</span>
-              <span class="campanhas__capitulo-fase" aria-hidden="true">Saúde digestiva</span>
+              <span class="campanhas__capitulo-nome nome-produto" aria-hidden="true">Enthérikos</span>
+              <span class="campanhas__capitulo-fase subtitulo-produto" aria-hidden="true">Saúde digestiva</span>
               <span class="campanhas__capitulo-trilho" aria-hidden="true"><span class="campanhas__capitulo-preenche"></span></span>
             </span>
           </button>
@@ -421,125 +406,144 @@
         <button class="campanhas__autoplay" type="button" data-carrossel-autoplay aria-pressed="false" aria-label="Ativar troca automática de campanhas">
           <svg class="icone-play" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5v14l12-7z"/></svg>
           <svg class="icone-pause" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
-          <span data-autoplay-rotulo>Autoplay</span>
+          <span data-autoplay-rotulo>Troca automática</span>
         </button>
       </div>
     </div>
 
     <p class="visually-hidden" aria-live="polite" data-carrossel-anuncio></p>
+
   </section>
 
   <!-- ============================================================
-       04 · DESTAQUES — três famílias com densidade comercial
+       04 · DESTAQUES — painéis de papel na tinta de cada embalagem
+       A embalagem fica na frente de duas folhas sobrepostas da cor
+       dela. Tintas de js/catalogo-visual.js; textos só com espécies e fases do
+       catálogo (Endecthon: parasitas externos, citado no acervo).
        ============================================================ -->
-  <section class="secao destaques grao">
+  <section class="destaques folha" id="destaques" aria-labelledby="destaques-titulo">
     <div class="container">
-      <div class="secao-head secao-head--linha" data-reveal>
-        <div>
-          <p class="eyebrow"><span class="gota" aria-hidden="true"></span>Produtos em destaque</p>
-          <h2>A embalagem carrega a promessa.<br>O campo confirma.</h2>
-        </div>
-        <a class="btn btn--fantasma" href="produtos.html">Ver catálogo completo
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-        </a>
+      <div class="cabecalho-secao">
+        <h2 class="titulo-secao" id="destaques-titulo" data-mov="palavras">A embalagem carrega a promessa.<br>O campo confirma.</h2>
+        <a class="link-texto" href="produtos.html">Ver o catálogo completo</a>
       </div>
 
-      <div class="destaques__grid">
-        <a class="destaque destaque--amplo" data-tema="bovinos" href="produto.html?id=endecthon-hp1000" data-reveal style="--i:0">
-          <div class="destaque__img">
-            <span class="destaque__selo">Multiespécie · 8 espécies</span>
-            <img src="assets/images/produtos/otimizados/Hagil_Bovinos_Bovinos 1ª Fase_Endecthon HP1000.webp" alt="Embalagem do Endecthon HP1000" width="843" height="1100" loading="lazy" decoding="async">
-          </div>
-          <div class="destaque__corpo">
-            <p class="eyebrow">Endecthon HP1000 · Produção</p>
-            <h3>Endecthon</h3>
-            <p>Solução multiespécie cobrindo aves, bovinos, bubalinos, caprinos, equinos, ovinos, peixes e suínos.</p>
-            <ul class="destaque__chips" aria-label="Principais fases e espécies">
-              <li>Bovinos 1ª Fase</li>
-              <li>Corte &amp; Leite</li>
-              <li>Aves</li>
-              <li>+5 espécies</li>
-            </ul>
-            <span class="destaque__link">Ver produto
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      <ul class="destaques__grade" data-mov="abrir">
+        <li class="destaque destaque--amplo" style="--tinta:#1A7A5C; --i:0">
+          <a class="papel papel--painel" data-mov="inclinar" href="produto.html?id=endecthon-hp1000">
+            <span class="destaque__palco folhas" aria-hidden="true">
+              <span class="folhas__folha folhas__folha--tras"></span>
+              <span class="folhas__folha folhas__folha--frente"></span>
+              <img class="destaque__embalagem" src="assets/images/produtos/otimizados/Hagil_Bovinos_Bovinos 1ª Fase_Endecthon HP1000.webp" alt="" width="843" height="1100" loading="lazy" decoding="async">
             </span>
-          </div>
-        </a>
+            <span class="destaque__texto">
+              <span class="nome-produto">Endecthon HP1000</span>
+              <span class="subtitulo-produto">Multiespécie, 8 espécies</span>
+              <span class="destaque__funcao">Controle de parasitas externos.</span>
+              <span class="destaque__fases">Bovinos de 1ª fase, corte e leite. Aves de corte e postura.</span>
+            </span>
+          </a>
+        </li>
 
-        <a class="destaque" data-tema="bovinos" href="produto.html?id=hepathor-h1000" data-reveal style="--i:1">
-          <div class="destaque__img">
-            <span class="destaque__selo destaque__selo--claro">8 espécies</span>
-            <img src="assets/images/produtos/otimizados/Hagil_Bovinos_Bovinos de Leite_Hepathor H1000.webp" alt="Embalagem do Hepathor H1000" width="829" height="1100" loading="lazy" decoding="async">
-          </div>
-          <div class="destaque__corpo">
-            <p class="eyebrow">Hepathor H1000 · Produção</p>
-            <h3>Hepathor</h3>
-            <p>Eficácia e suporte para as principais espécies de produção em todas as fases do manejo.</p>
-            <ul class="destaque__chips destaque__chips--claro" aria-label="Fases e espécies">
-              <li>Bovinos</li>
-              <li>Aves</li>
-              <li>+6 espécies</li>
-            </ul>
-            <span class="destaque__link">Ver produto
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        <li class="destaque" style="--tinta:#6E4A35; --i:1">
+          <a class="papel" data-mov="inclinar" href="produto.html?id=hepathor-h1000">
+            <span class="destaque__palco folhas" aria-hidden="true">
+              <span class="folhas__folha folhas__folha--tras"></span>
+              <span class="folhas__folha folhas__folha--frente"></span>
+              <img class="destaque__embalagem" src="assets/images/produtos/otimizados/Hagil_Bovinos_Bovinos 1ª Fase_Hepathor H1000.webp" alt="" width="829" height="1100" loading="lazy" decoding="async">
             </span>
-          </div>
-        </a>
+            <span class="destaque__texto">
+              <span class="nome-produto">Hepathor H1000</span>
+              <span class="subtitulo-produto">Multiespécie, 8 espécies</span>
+              <span class="destaque__fases">Bovinos de 1ª fase, corte e leite. Aves de corte e postura.</span>
+            </span>
+          </a>
+        </li>
 
-        <a class="destaque" data-tema="aves" href="produto.html?id=curae-hc1000" data-reveal style="--i:2">
-          <div class="destaque__img">
-            <span class="destaque__selo destaque__selo--claro">8 espécies</span>
-            <img src="assets/images/produtos/otimizados/Hagil_Aves_Aves de Corte_Curae HC1000.webp" alt="Embalagem do Curae HC1000" width="828" height="1100" loading="lazy" decoding="async">
-          </div>
-          <div class="destaque__corpo">
-            <p class="eyebrow">Curae HC1000 · Produção</p>
-            <h3>Curae</h3>
-            <p>Ampla cobertura veterinária multiespécie, com versão dedicada também para a Linha Pet.</p>
-            <ul class="destaque__chips destaque__chips--claro" aria-label="Fases e espécies">
-              <li>Aves Corte/Postura</li>
-              <li>Bovinos</li>
-              <li>+6 espécies</li>
-            </ul>
-            <span class="destaque__link">Ver produto
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        <li class="destaque" style="--tinta:#E4C316; --i:2">
+          <a class="papel" data-mov="inclinar" href="produto.html?id=curae-hc1000">
+            <span class="destaque__palco folhas" aria-hidden="true">
+              <span class="folhas__folha folhas__folha--tras"></span>
+              <span class="folhas__folha folhas__folha--frente"></span>
+              <img class="destaque__embalagem" src="assets/images/produtos/otimizados/Hagil_Bovinos_Bovinos 1ª Fase_Curae HC1000.webp" alt="" width="828" height="1100" loading="lazy" decoding="async">
             </span>
-          </div>
-        </a>
-      </div>
+            <span class="destaque__texto">
+              <span class="nome-produto">Curae HC1000</span>
+              <span class="subtitulo-produto">Multiespécie, 8 espécies</span>
+              <span class="destaque__fases">Bovinos de 1ª fase e corte. Aves de corte e postura. Também na Linha Pet.</span>
+            </span>
+          </a>
+        </li>
+      </ul>
     </div>
+
   </section>
 
   <!-- ============================================================
-       05 · EMPRESA — institucional documental encorpado
+       05 · PROVA — empresa, ciência e credenciais numa faixa marinho
+       #empresa (a seção) e #ciencia (o bloco dos diferenciais)
+       continuam valendo como âncoras.
        ============================================================ -->
-  <section class="secao empresa grao" id="empresa" aria-labelledby="empresa-titulo">
+  <section class="prova folha" id="empresa" aria-labelledby="empresa-titulo">
     <div class="container">
-      <div class="empresa__grid">
-        <div class="empresa__texto" data-reveal>
-          <p class="eyebrow"><span class="gota" aria-hidden="true"></span>A empresa</p>
-          <h2 id="empresa-titulo">Um laboratório pioneiro, do interior de Minas para todo o Brasil.</h2>
-          <p class="lead">A Hágil nasceu em 2009, em Teófilo Otoni, com uma convicção: levar ao mercado produtos não tóxicos e livres de resíduos, que não agridem o animal, as pessoas nem o meio ambiente — e ainda fortalecem a imunidade e a nutrição do rebanho.</p>
-          <p>Primeiro laboratório homeopático veterinário registrado no MAPA, reúne especialistas dedicados à criação, ao desenvolvimento e à produção de cada fórmula. E vai além da venda: seus distribuidores prestam assistência técnica ao produtor, de acordo com a necessidade de cada propriedade.</p>
+      <div class="prova__abertura">
+        <div class="prova__texto">
+          <h2 class="titulo-secao" id="empresa-titulo" data-mov="palavras">Um laboratório pioneiro, do interior de Minas para todo o Brasil.</h2>
+          <p class="prova__lead">A Hágil nasceu em 2009, em Teófilo Otoni, com uma convicção: levar ao mercado produtos não tóxicos e livres de resíduos, que não agridem o animal, as pessoas nem o meio ambiente, e ainda fortalecem a imunidade e a nutrição do rebanho.</p>
         </div>
-
-        <figure class="empresa__figura" data-reveal style="--i:1">
+        <figure class="prova__foto">
           <img src="assets/images/campo/ciencia/assistencia-3x2.webp" alt="Veterinário orientando produtor rural no curral" width="1200" height="800" loading="lazy" decoding="async">
           <figcaption>Assistência técnica no campo, junto ao produtor</figcaption>
         </figure>
       </div>
 
-      <ol class="trajetoria" data-reveal aria-label="Trajetória da Hágil">
-        <li><strong>2009</strong><span>Fundação do laboratório em Teófilo Otoni, Minas Gerais</span></li>
-        <li><strong>Pioneirismo</strong><span>1º laboratório homeopático veterinário registrado no MAPA</span></li>
-        <li><strong>Expansão</strong><span>Rede de distribuidores nas cinco regiões do Brasil</span></li>
-        <li><strong>ISO 9001 · 14001</strong><span>Sistema de gestão integrada certificado</span></li>
-        <li><strong>IBD</strong><span>Certificação da maior certificadora de orgânicos da América Latina</span></li>
-        <li><strong>Hoje</strong><span>Catálogo multiespécie, da produção animal aos pets</span></li>
-      </ol>
+      <ul class="credenciais" aria-label="Credenciais do laboratório" data-mov="abrir">
+        <li class="credencial papel" style="--i:0">
+          <span class="credencial__marca credencial__marca--ano">2009</span>
+          <strong>Fundação</strong>
+          <span class="credencial__texto">Em Teófilo Otoni, Minas Gerais.</span>
+        </li>
+        <li class="credencial papel" style="--i:1">
+          <span class="credencial__marca credencial__marca--mapa" aria-hidden="true">
+            <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M24 6 9 12v11c0 10.5 6.4 16.5 15 19 8.6-2.5 15-8.5 15-19V12L24 6Z"/><path d="m17 24 4.5 4.5L31 19"/></svg>
+            MAPA
+          </span>
+          <strong>Registro MAPA</strong>
+          <span class="credencial__texto">Primeiro laboratório homeopático veterinário registrado no Ministério da Agricultura.</span>
+        </li>
+        <li class="credencial papel" style="--i:2">
+          <span class="credencial__marca"><img src="assets/images/certificacoes/iso-9001-14001.png" alt="" width="1026" height="891" loading="lazy" decoding="async"></span>
+          <strong>ISO 9001 e 14001</strong>
+          <span class="credencial__texto">Gestão da qualidade e gestão ambiental auditadas, do desenvolvimento à entrega.</span>
+        </li>
+        <li class="credencial papel" style="--i:3">
+          <span class="credencial__marca"><img src="assets/images/certificacoes/ibd.jpeg" alt="" width="1043" height="1043" loading="lazy" decoding="async"></span>
+          <strong>IBD, insumo aprovado</strong>
+          <span class="credencial__texto">Certificação da maior certificadora de orgânicos da América Latina.</span>
+        </li>
+      </ul>
 
-      <div class="institucional" data-reveal>
-        <details class="institucional__item">
-          <summary><span class="gota" aria-hidden="true"></span>Missão, visão e valores</summary>
+      <div class="prova__ciencia" id="ciencia">
+        <figure class="prova__foto prova__foto--lab">
+          <img src="assets/images/campo/ciencia/laboratorio-3x2.webp" alt="Técnico manipulando vidraria em laboratório veterinário" width="1200" height="800" loading="lazy" decoding="async">
+          <figcaption>Controle de qualidade em cada lote</figcaption>
+        </figure>
+        <div class="prova__dif">
+          <h3 class="prova__subtitulo" data-mov="palavras">O que torna a Hágil referência em homeopatia animal.</h3>
+          <dl class="diferenciais">
+            <div><dt>Livre de resíduos</dt><dd>Produtos não tóxicos, sem carência e sem resíduos nos alimentos.</dd></div>
+            <div><dt>Tecnologia</dt><dd>Produção com rigor técnico e controle de qualidade em cada lote.</dd></div>
+            <div><dt>Homeopatia veterinária</dt><dd>Especialistas dedicados à criação e ao desenvolvimento de cada fórmula.</dd></div>
+            <div><dt>Pesquisa</dt><dd>Desenvolvimento contínuo, orientado por resultados práticos no campo.</dd></div>
+            <div><dt>Qualidade certificada</dt><dd>Sistema de gestão integrada certificado ISO 9001 e ISO 14001.</dd></div>
+            <div><dt>Sustentabilidade</dt><dd>Respeito ao animal, às pessoas e ao meio ambiente em todo o ciclo.</dd></div>
+          </dl>
+        </div>
+      </div>
+
+      <div class="prova__institucional">
+        <details class="institucional">
+          <summary>Missão, visão e valores</summary>
           <div class="institucional__corpo">
             <h3>Missão</h3>
             <p>Desenvolver, produzir e comercializar medicamentos homeopáticos de qualidade, altamente eficazes para a saúde animal, gerando resultados que satisfaçam às necessidades dos clientes.</p>
@@ -554,8 +558,8 @@
           </div>
         </details>
 
-        <details class="institucional__item">
-          <summary><span class="gota" aria-hidden="true"></span>Política Integrada · V.03</summary>
+        <details class="institucional">
+          <summary>Política Integrada V.03</summary>
           <div class="institucional__corpo">
             <p><strong>Escopo:</strong> projeto, desenvolvimento e produção de produtos veterinários homeopáticos em Teófilo Otoni, Minas Gerais; comercialização e prestação de assistência técnica em todo o território nacional.</p>
             <ol>
@@ -571,287 +575,169 @@
         </details>
       </div>
     </div>
+
   </section>
 
   <!-- ============================================================
-       06 · CIÊNCIA — bloco técnico com 6 diferenciais encorpados
+       06 · CONTEÚDO — capa e lista do acervo editorial
+       Filtros em botões aria-pressed; main.js refaz a lista e a capa.
        ============================================================ -->
-  <section class="secao secao--tecnica grao grao--luz" id="ciencia" aria-labelledby="ciencia-titulo">
+  <section class="conteudo folha" id="conteudo" aria-labelledby="conteudo-titulo">
     <div class="container">
-      <div class="ciencia__abertura" data-reveal>
+      <div class="cabecalho-secao">
         <div>
-          <p class="eyebrow eyebrow--luz"><span class="gota" aria-hidden="true"></span>Ciência e diferenciais</p>
-          <h2 id="ciencia-titulo">O que torna a Hágil referência em homeopatia animal.</h2>
-          <dl class="indicadores">
-            <div><dt>Fundação</dt><dd>2009</dd></div>
-            <div><dt>Registro</dt><dd>MAPA</dd></div>
-            <div><dt>Gestão</dt><dd>ISO 9001</dd></div>
-            <div><dt>Ambiental</dt><dd>ISO 14001</dd></div>
-          </dl>
+          <h2 class="titulo-secao" id="conteudo-titulo" data-mov="palavras">Informativos, artigos, notícias e vídeos do campo.</h2>
+          <p class="apoio-secao">Acervo técnico da Hágil, com leitura na própria página e os produtos citados em cada texto.</p>
         </div>
-        <figure class="ciencia__figura">
-          <img src="assets/images/campo/ciencia/laboratorio-3x2.webp" alt="Técnico manipulando vidraria em laboratório veterinário" width="1200" height="800" loading="lazy" decoding="async">
-          <figcaption>Controle de qualidade em cada lote</figcaption>
-        </figure>
-      </div>
-
-      <ul class="difs">
-        <li class="dif" data-reveal style="--i:0">
-          <div class="dif__topo">
-            <span class="dif__icone" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/><path d="m9.5 13.5 1.8 1.8 3.7-3.8"/></svg>
-            </span>
-            <span class="dif__indice">01</span>
-          </div>
-          <h3>Livre de resíduos</h3>
-          <p>Produtos não tóxicos, sem carência e sem resíduos nos alimentos.</p>
-        </li>
-        <li class="dif" data-reveal style="--i:1">
-          <div class="dif__topo">
-            <span class="dif__icone" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6.5L5.2 18a2 2 0 0 0 1.7 3h10.2a2 2 0 0 0 1.7-3L14 9.5V3"/><path d="M8.5 14.5h7"/></svg>
-            </span>
-            <span class="dif__indice">02</span>
-          </div>
-          <h3>Tecnologia</h3>
-          <p>Produção com rigor técnico e controle de qualidade em cada lote.</p>
-        </li>
-        <li class="dif" data-reveal style="--i:2">
-          <div class="dif__topo">
-            <span class="dif__icone" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M7 12h10"/></svg>
-            </span>
-            <span class="dif__indice">03</span>
-          </div>
-          <h3>Homeopatia veterinária</h3>
-          <p>Especialistas dedicados à criação e ao desenvolvimento de cada fórmula.</p>
-        </li>
-        <li class="dif" data-reveal style="--i:3">
-          <div class="dif__topo">
-            <span class="dif__icone" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M11 8v6M8 11h6"/></svg>
-            </span>
-            <span class="dif__indice">04</span>
-          </div>
-          <h3>Pesquisa</h3>
-          <p>Desenvolvimento contínuo, orientado por resultados práticos no campo.</p>
-        </li>
-        <li class="dif" data-reveal style="--i:4">
-          <div class="dif__topo">
-            <span class="dif__icone" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 7v6c0 5 3.4 7.7 8 9 4.6-1.3 8-4 8-9V7l-8-4Z"/><path d="m9 12 2 2 4-4"/></svg>
-            </span>
-            <span class="dif__indice">05</span>
-          </div>
-          <h3>Qualidade certificada</h3>
-          <p>Sistema de gestão integrada certificado ISO 9001 e ISO 14001.</p>
-        </li>
-        <li class="dif" data-reveal style="--i:5">
-          <div class="dif__topo">
-            <span class="dif__icone" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 4 13C4 7 10 3 20 3c0 10-4 17-9 17Z"/><path d="M4 20c3-3 6-5 10-7"/></svg>
-            </span>
-            <span class="dif__indice">06</span>
-          </div>
-          <h3>Sustentabilidade</h3>
-          <p>Respeito ao animal, às pessoas e ao meio ambiente em todo o ciclo.</p>
-        </li>
-      </ul>
-    </div>
-  </section>
-
-  <!-- ============================================================
-       07 · CENTRAL EDITORIAL — abas + leitor em modal (zero links mortos)
-       ============================================================ -->
-  <section class="secao conteudo grao" id="conteudo" aria-labelledby="conteudo-titulo">
-    <div class="container">
-      <div class="secao-head secao-head--linha" data-reveal>
-        <div>
-          <p class="eyebrow"><span class="gota" aria-hidden="true"></span>Central editorial</p>
-          <h2 id="conteudo-titulo">Informativos, artigos, notícias e vídeos do campo.</h2>
-          <p class="secao-head__apoio">Acervo técnico oficial da Hágil com leitura direta na página e ligação aos produtos citados.</p>
-        </div>
-        <div class="editorial__abas" role="tablist" aria-label="Filtrar conteúdo editorial por categoria" id="editorial-abas">
-          <button class="editorial__aba ativo" type="button" role="tab" aria-selected="true" data-editorial-tipo="todos">Todos</button>
-          <button class="editorial__aba" type="button" role="tab" aria-selected="false" data-editorial-tipo="informativo">Informativos</button>
-          <button class="editorial__aba" type="button" role="tab" aria-selected="false" data-editorial-tipo="artigo">Artigos</button>
-          <button class="editorial__aba" type="button" role="tab" aria-selected="false" data-editorial-tipo="noticia">Notícias</button>
-          <button class="editorial__aba" type="button" role="tab" aria-selected="false" data-editorial-tipo="video">Vídeos</button>
+        <div class="pilulas" role="group" aria-label="Filtrar o acervo por tipo" id="editorial-abas">
+          <button class="pilula" type="button" aria-pressed="true" data-editorial-tipo="todos">Todos</button>
+          <button class="pilula" type="button" aria-pressed="false" data-editorial-tipo="informativo">Informativos</button>
+          <button class="pilula" type="button" aria-pressed="false" data-editorial-tipo="artigo">Artigos</button>
+          <button class="pilula" type="button" aria-pressed="false" data-editorial-tipo="noticia">Notícias</button>
+          <button class="pilula" type="button" aria-pressed="false" data-editorial-tipo="video">Vídeos</button>
         </div>
       </div>
 
       <div class="editorial" id="editorial-painel">
-        <button class="editorial__capa" type="button" data-editorial-id="informativo-82-senepol-da-grama" data-reveal>
-          <img src="assets/images/campo/ciencia/manejo-3x2.webp" alt="Manejo de bezerro no curral" width="1200" height="800" loading="lazy" decoding="async">
+        <button class="editorial__capa papel papel--painel" type="button" data-editorial-id="informativo-82-senepol-da-grama">
+          <img src="assets/images/campo/ciencia/manejo-3x2.webp" alt="" width="1200" height="800" loading="lazy" decoding="async">
           <span class="editorial__capa-texto">
-            <span class="eyebrow eyebrow--luz"><span class="gota" aria-hidden="true"></span>Informativo · Nº 82 · 06/02/2026</span>
-            <strong>Senepol da Grama</strong>
-            <span>Endecthon e Ecthon Pour-On no controle de parasitas externos: a experiência de manejo com o rebanho Senepol.</span>
-            <span class="destaque__link">Abrir informativo
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-            </span>
+            <span class="editorial__meta">Informativo nº 82, <time datetime="2026-02-06">06/02/2026</time></span>
+            <strong class="editorial__capa-titulo">Senepol da Grama</strong>
+            <span class="editorial__resumo">Endecthon e Ecthon Pour-On no controle de parasitas externos: a experiência de manejo com o rebanho Senepol.</span>
+            <span class="editorial__acao">Ler o informativo</span>
           </span>
         </button>
 
-        <ul class="editorial__lista" id="editorial-lista" data-reveal style="--i:1">
+        <ul class="editorial__lista" id="editorial-lista">
           <li>
             <button type="button" class="editorial__item" data-editorial-id="artigo-glandula-mamaria">
               <span class="editorial__tipo">Artigo</span>
-              <strong>A proteção natural da glândula mamária</strong>
-              <span class="editorial__data">26/08/2025</span>
+              <strong class="editorial__titulo">A proteção natural da glândula mamária</strong>
+              <span class="editorial__data"><time datetime="2025-08-26">26/08/2025</time></span>
             </button>
           </li>
           <li>
             <button type="button" class="editorial__item" data-editorial-id="informativo-68-homeopatia">
-              <span class="editorial__tipo">Informativo · Nº 68</span>
-              <strong>Nº 68 · Tudo sobre homeopatia</strong>
-              <span class="editorial__data">06/02/2026</span>
+              <span class="editorial__tipo">Informativo nº 68</span>
+              <strong class="editorial__titulo">Tudo sobre homeopatia</strong>
+              <span class="editorial__data"><time datetime="2026-02-06">06/02/2026</time></span>
             </button>
           </li>
           <li>
             <button type="button" class="editorial__item" data-editorial-id="artigo-calcarea-carbonica">
               <span class="editorial__tipo">Artigo</span>
-              <strong>Calcarea Carbonica, a construtora da homeopatia</strong>
-              <span class="editorial__data">15/03/2021</span>
+              <strong class="editorial__titulo">Calcarea Carbonica, a construtora da homeopatia</strong>
+              <span class="editorial__data"><time datetime="2021-03-15">15/03/2021</time></span>
             </button>
           </li>
           <li>
             <button type="button" class="editorial__item" data-editorial-id="noticia-minerva-indonesia">
               <span class="editorial__tipo">Notícia</span>
-              <strong>Minerva (BEEF3) recebe habilitação para exportar à Indonésia</strong>
-              <span class="editorial__data">24/01/2023</span>
+              <strong class="editorial__titulo">Minerva (BEEF3) recebe mais uma habilitação para exportar carne bovina para Indonésia</strong>
+              <span class="editorial__data"><time datetime="2023-01-24">24/01/2023</time></span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="editorial__item" data-editorial-id="noticia-canada-mercado">
+              <span class="editorial__tipo">Notícia</span>
+              <strong class="editorial__titulo">Canadá abre mercado para carne bovina e suína do Brasil</strong>
+              <span class="editorial__data"><time datetime="2022-03-15">15/03/2022</time></span>
             </button>
           </li>
           <li>
             <button type="button" class="editorial__item" data-editorial-id="informativo-74-pet">
-              <span class="editorial__tipo">Informativo · Nº 74</span>
-              <strong>Nº 74 · O melhor para o seu pet</strong>
-              <span class="editorial__data">06/02/2026</span>
+              <span class="editorial__tipo">Informativo nº 74</span>
+              <strong class="editorial__titulo">O melhor para o seu pet</strong>
+              <span class="editorial__data"><time datetime="2026-02-06">06/02/2026</time></span>
             </button>
-          </li>
-          <li>
-            <a class="editorial__item editorial__item--video" href="https://www.youtube.com/user/hagilterapeutica" target="_blank" rel="noopener">
-              <span class="editorial__tipo">Vídeo · YouTube</span>
-              <strong>Homeopatia metabólica e seu estímulo modulador</strong>
-              <span class="editorial__data">YouTube ↗</span>
-            </a>
           </li>
         </ul>
       </div>
+      <p class="visually-hidden" aria-live="polite" id="editorial-anuncio"></p>
     </div>
+
   </section>
 
   <!-- ============================================================
-       08 · DISTRIBUIÇÃO E CREDENCIAIS — Mapa 27 UFs + Clusters
+       07 · REDE E SUPORTE — mapa, busca por estado e atendimento
+       As contagens vêm de js/distribuidores.js (main.js confere os
+       números do HTML e monta a lista de estados do seletor).
        ============================================================ -->
-  <section class="secao secao--escura prova grao grao--luz" id="distribuidores" aria-labelledby="prova-titulo">
+  <section class="rede folha" id="distribuidores" aria-labelledby="rede-titulo">
     <div class="container">
-      <div class="dist__grid">
-        <div class="dist__mapa" data-reveal>
+      <div class="rede__grade">
+        <div class="rede__mapa" data-mov="abrir">
           <div class="dist__mapa-palco">
-            <svg id="mapa-brasil" viewBox="0 0 448 416" role="img" aria-labelledby="mapa-titulo mapa-desc">
-              <title id="mapa-titulo">Mapa interativo de distribuidores Hágil nos 27 estados do Brasil</title>
-              <desc id="mapa-desc">Os estados e marcadores agrupam os 72 distribuidores oficiais da Hágil por UF. Clique em qualquer estado ou cluster para abrir a lista filtrada.</desc>
+            <svg id="mapa-brasil" viewBox="0 0 448 416" role="group" aria-labelledby="mapa-titulo">
+              <title id="mapa-titulo">Mapa de distribuidores Hágil por estado</title>
             </svg>
             <div class="dist__mapa-tooltip" id="mapa-tooltip" role="status" aria-live="polite" hidden></div>
           </div>
-          <p class="dist__mapa-legenda">
-            <span class="legenda-dot legenda-dot--grandes" aria-hidden="true"></span>Grandes animais
-            <span class="legenda-dot legenda-dot--pet" aria-hidden="true"></span>Pet
-            <span class="legenda-sep" aria-hidden="true">·</span>
-            Clique em uma UF para filtrar
-          </p>
+          <ul class="rede__legenda" aria-label="Legenda do mapa">
+            <li><span class="rede__marca rede__marca--grandes" aria-hidden="true"></span>Grandes animais</li>
+            <li><span class="rede__marca rede__marca--pet" aria-hidden="true"></span>Pet</li>
+            <li><span class="rede__marca rede__marca--vazio" aria-hidden="true"></span>Sem distribuidor próprio</li>
+          </ul>
         </div>
 
-        <div class="dist__info" data-reveal style="--i:1">
-          <p class="eyebrow eyebrow--luz"><span class="gota" aria-hidden="true"></span>Rede nacional</p>
-          <h2 id="prova-titulo">Sempre existe um distribuidor Hágil perto da sua porteira.</h2>
-          <p>Presente nas cinco regiões do Brasil, a rede Hágil vai além da venda: cada distribuidor presta assistência técnica de acordo com a necessidade da sua propriedade.</p>
-          <div class="dist__linhas" role="group" aria-label="Filtrar distribuidores por segmento">
-            <button type="button" class="dist__filtro ativo" data-segmento="todos" aria-pressed="true">Todos <span class="dist__filtro-n">72</span></button>
-            <button type="button" class="dist__filtro" data-segmento="grandes" aria-pressed="false"><span class="gota" aria-hidden="true"></span>Grandes animais <span class="dist__filtro-n">55</span></button>
-            <button type="button" class="dist__filtro" data-segmento="pet" aria-pressed="false"><span class="gota" aria-hidden="true"></span>Pet <span class="dist__filtro-n">17</span></button>
+        <div class="rede__info">
+          <h2 class="titulo-secao" id="rede-titulo" data-mov="palavras">Uma rede de distribuidores que vai além da venda.</h2>
+          <p class="apoio-secao"><span data-rede-total data-mov="contar" data-contar="72">72</span> distribuidores nas cinco regiões do Brasil. Cada um presta assistência técnica de acordo com a necessidade da propriedade.</p>
+
+          <div class="pilulas pilulas--luz" role="group" aria-label="Filtrar o mapa por linha">
+            <button type="button" class="pilula" data-segmento="todos" aria-pressed="true">Todos <span class="pilula__n" data-rede-n="todos">72</span></button>
+            <button type="button" class="pilula" data-segmento="grandes" aria-pressed="false">Grandes animais <span class="pilula__n" data-rede-n="grandes">55</span></button>
+            <button type="button" class="pilula" data-segmento="pet" aria-pressed="false">Pet <span class="pilula__n" data-rede-n="pet">17</span></button>
           </div>
-          <div class="dist__regioes-atalhos" aria-label="Atalhos por região">
-            <button type="button" data-abrir-distribuidores data-dist-busca="Norte">Norte</button>
-            <button type="button" data-abrir-distribuidores data-dist-busca="Nordeste">Nordeste</button>
-            <button type="button" data-abrir-distribuidores data-dist-busca="Centro-Oeste">Centro-Oeste</button>
-            <button type="button" data-abrir-distribuidores data-dist-busca="Sudeste">Sudeste</button>
-            <button type="button" data-abrir-distribuidores data-dist-busca="Sul">Sul</button>
-          </div>
-          <button class="btn btn--luz" type="button" id="abrir-modal-distribuidores">Consultar todos os distribuidores
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-          </button>
+
+          <form class="rede__uf" data-rede-uf>
+            <label class="rede__uf-rotulo" for="rede-uf">Encontre pelo estado</label>
+            <div class="rede__uf-linha">
+              <select class="campo" id="rede-uf" name="uf" required>
+                <option value="">Escolha o estado</option>
+              </select>
+              <button class="btn btn--luz" type="submit">Ver distribuidores</button>
+            </div>
+          </form>
+
+          <button class="link-texto link-texto--luz" type="button" id="abrir-modal-distribuidores">Ver a lista completa</button>
         </div>
       </div>
 
-      <div class="certs" data-reveal>
-        <div class="cert">
-          <span class="cert__placa">
-            <img class="cert__marca" src="assets/images/certificacoes/iso-9001-14001.png" alt="Selo ISO 9001 e ISO 14001 · Sistema de Gestão Integrada" width="1026" height="891" loading="lazy" decoding="async">
-          </span>
-          <div>
-            <h3>ISO 9001 · 14001</h3>
-            <p>Gestão da qualidade e gestão ambiental auditadas, do desenvolvimento à entrega.</p>
-          </div>
+      <div class="suporte">
+        <div class="suporte__texto">
+          <h3 class="suporte__titulo">Atendimento do laboratório</h3>
+          <p>Segunda a quinta, das 7h30 às 18h30. Sexta, das 7h30 às 17h30. Fechado para almoço das 12h às 14h.</p>
         </div>
-        <div class="cert">
-          <span class="cert__placa cert__placa--ibd">
-            <img class="cert__marca" src="assets/images/certificacoes/ibd.jpeg" alt="Selo IBD · Insumo aprovado" width="1043" height="1043" loading="lazy" decoding="async">
-          </span>
-          <div>
-            <h3>IBD · Insumo aprovado</h3>
-            <p>Certificação da maior certificadora de produtos orgânicos da América Latina.</p>
-          </div>
-        </div>
-        <div class="cert">
-          <span class="cert__placa cert__placa--mapa" aria-hidden="true">
-            <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M24 6 9 12v11c0 10.5 6.4 16.5 15 19 8.6-2.5 15-8.5 15-19V12L24 6Z"/>
-              <path d="m17 24 4.5 4.5L31 19"/>
-            </svg>
-            <strong>MAPA</strong>
-          </span>
-          <div>
-            <h3>Registro MAPA</h3>
-            <p>Primeiro laboratório homeopático veterinário registrado no Ministério da Agricultura.</p>
-          </div>
-        </div>
+        <ul class="suporte__canais">
+          <li><a class="suporte__canal" href="https://wa.me/5533999709559" target="_blank" rel="noopener"><span class="suporte__tipo">WhatsApp</span><span class="suporte__valor">(33) 99970-9559</span><span class="visually-hidden"> (abre em nova aba)</span></a></li>
+          <li><a class="suporte__canal" href="tel:+553335211928"><span class="suporte__tipo">Telefone</span><span class="suporte__valor">(33) 3521-1928</span></a></li>
+          <li><a class="suporte__canal" href="mailto:contato@hagil.com.br"><span class="suporte__tipo">E-mail</span><span class="suporte__valor">contato@hagil.com.br</span></a></li>
+        </ul>
       </div>
     </div>
+
   </section>
 
   <!-- ============================================================
-       09 · ENCERRAMENTO — painel moldurado + dupla ação + prateleira
+       08 · CHAMADA FINAL — seja um distribuidor
+       Folha lima lisa. A paisagem que sobe no pé dela pertence ao
+       rodapé (colinas e pastos só ali).
        ============================================================ -->
-  <section class="secao cta-final grao">
-    <div class="container" data-reveal>
-      <div class="cta-final__painel">
-        <p class="eyebrow"><span class="gota" aria-hidden="true"></span>Catálogo completo</p>
-        <h2>Uma solução para cada fase<br>do ciclo produtivo.</h2>
-        <p>Da reprodução à imunidade, da digestão ao equilíbrio metabólico, para aves, bovinos, bubalinos, caprinos, equinos, ovinos, peixes, pets e suínos.</p>
-        <ul class="cta-final__garantias" aria-label="Garantias da linha Hágil">
-          <li><span class="gota" aria-hidden="true"></span>38 produtos únicos</li>
-          <li><span class="gota" aria-hidden="true"></span>9 espécies</li>
-          <li><span class="gota" aria-hidden="true"></span>Carência zero</li>
-          <li><span class="gota" aria-hidden="true"></span>Assistência técnica em campo</li>
-        </ul>
-        <div class="cta-final__acoes">
-          <a class="btn btn--primario" href="produtos.html">Visualizar catálogo completo
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-          </a>
-          <button class="btn btn--fantasma" type="button" data-abrir-distribuidores>Encontrar distribuidor na minha UF</button>
-        </div>
+  <section class="chamada folha" aria-labelledby="chamada-titulo">
+    <div class="container chamada__inner">
+      <h2 class="chamada__titulo" id="chamada-titulo" data-mov="palavras">
+        <span class="chamada__t1">Leve a Hágil</span>
+        <span class="chamada__t2">para a sua região.</span>
+      </h2>
+      <p class="chamada__apoio">Para distribuir os produtos Hágil, fale com o laboratório pelo WhatsApp ou por e-mail.</p>
+      <div class="chamada__acoes">
+        <a class="btn btn--primario" href="https://wa.me/5533999709559?text=Ol%C3%A1!%20Tenho%20interesse%20em%20ser%20distribuidor%20da%20H%C3%A1gil%20Terap%C3%AAutica." target="_blank" rel="noopener">Seja um distribuidor<span class="visually-hidden"> (abre o WhatsApp em nova aba)</span></a>
+        <a class="link-texto" href="mailto:contato@hagil.com.br?subject=Quero%20ser%20distribuidor%20H%C3%A1gil">Enviar e-mail</a>
       </div>
     </div>
 
-    <div class="cta-final__prateleira" aria-hidden="true">
-      <img src="assets/images/produtos/otimizados/Hagil_Bovinos_Bovinos de Leite_Hepathor H1000.webp" alt="" width="829" height="1100" loading="lazy" decoding="async">
-      <img src="assets/images/produtos/otimizados/Hagil_Aves_Aves de Corte_Curae HC1000.webp" alt="" width="828" height="1100" loading="lazy" decoding="async">
-      <img src="assets/images/produtos/otimizados/Hagil_Bovinos_Bovinos de Corte_Dynamis MH1000.webp" alt="" width="828" height="1100" loading="lazy" decoding="async">
-      <img src="assets/images/produtos/otimizados/Hagil_Bovinos_Bovinos 1ª Fase_Máximo Baby H1000.webp" alt="" width="845" height="1100" loading="lazy" decoding="async">
-      <img src="assets/images/produtos/otimizados/Hagil_Bovinos_Bovinos 1ª Fase_Endecthon HP1000.webp" alt="" width="843" height="1100" loading="lazy" decoding="async">
-    </div>
   </section>
 
 </main>
@@ -916,46 +802,72 @@
   </div>
 </dialog>
 
-<footer class="footer" id="contato">
-  <div class="container">
-    <div class="footer__grid">
-      <div class="footer__marca">
-        <img src="assets/images/marca/logo-hagil-branco-oficial.webp" alt="Hágil Terapêutica" width="116" height="80" loading="lazy">
-        <p>Laboratório especializado em medicamentos homeopáticos de uso veterinário. Teófilo Otoni · Minas Gerais.</p>
-      </div>
-      <div>
-        <h3>Contato</h3>
-        <ul>
-          <li><a href="tel:+553335211928">(33) 3521-1928</a></li>
-          <li><a href="https://wa.me/5533999709559" target="_blank" rel="noopener">(33) 99970-9559 · WhatsApp</a></li>
-          <li><a href="mailto:contato@hagil.com.br">contato@hagil.com.br</a></li>
-          <li>Rua Alzira Lopes de Souza, 98<br>Ipiranga · Teófilo Otoni/MG</li>
-        </ul>
-      </div>
-      <div>
-        <h3>Atendimento</h3>
-        <ul>
-          <li>Segunda a quinta<br>07h30 às 18h30</li>
-          <li>Sexta-feira<br>07h30 às 17h30</li>
-          <li>Almoço: 12h às 14h</li>
-        </ul>
-      </div>
-      <div>
-        <h3>Navegação</h3>
-        <ul>
-          <li><a href="index.html">Home</a></li>
-          <li><a href="produtos.html">Produtos</a></li>
-          <li><a href="#empresa">Empresa</a></li>
-          <li><a href="#distribuidores">Distribuidores</a></li>
-          <li><a href="https://www.instagram.com/hagilterapeutica/" target="_blank" rel="noopener">Instagram</a></li>
-          <li><a href="https://www.youtube.com/user/hagilterapeutica" target="_blank" rel="noopener">YouTube</a></li>
-        </ul>
-      </div>
+<!-- Rodapé da home: abre com a paisagem de papel em quatro planos, de trás
+     para frente: colina lima → cavalo → colina média → prateleira e galinha →
+     colina floresta → suíno → colina profundo. Cada plano cobre o contato do
+     anterior com o chão; ela sobe sobre o pé da chamada final. -->
+<footer class="rodape rodape--paisagem" id="contato">
+  <div class="paisagem" aria-hidden="true" data-mov="abrir">
+    <div class="colinas paisagem__plano paisagem__plano--1">
+      <svg class="colinas__camada" viewBox="0 0 1440 400" preserveAspectRatio="none" data-mov="parallax" data-v="-.3"><use href="assets/svg/colinas.svg#h4"/></svg>
     </div>
-    <div class="footer__base">
-      <span>© Hágil Terapêutica. Todos os direitos reservados</span>
-      <span class="conceito">Projeto conceitual de redesign · estudo de UI/UX</span>
+    <img class="paisagem__animal paisagem__animal--cavalo" src="assets/images/hero/animais/otimizados/cavalo-marrom.webp" alt="" width="420" height="330" loading="lazy" decoding="async">
+    <div class="colinas paisagem__plano paisagem__plano--2">
+      <svg class="colinas__camada" viewBox="0 0 1440 400" preserveAspectRatio="none"><use href="assets/svg/colinas.svg#h2"/></svg>
     </div>
+    <div class="paisagem__prateleira">
+      <img class="paisagem__animal paisagem__animal--galinha" src="assets/images/hero/animais/otimizados/galinha-branca.webp" alt="" width="180" height="152" loading="lazy" decoding="async">
+      <img class="paisagem__embalagem" src="assets/images/produtos/otimizados/Hagil_Bovinos_Bovinos 1ª Fase_Hepathor H1000-card.webp" alt="" width="347" height="460" loading="lazy" decoding="async" style="--i:0">
+      <img class="paisagem__embalagem" src="assets/images/produtos/otimizados/Hagil_Bovinos_Bovinos 1ª Fase_Curae HC1000-card.webp" alt="" width="346" height="460" loading="lazy" decoding="async" style="--i:1">
+      <img class="paisagem__embalagem" src="assets/images/produtos/otimizados/Hagil_Bovinos_Bovinos de Corte_Dynamis MH1000-card.webp" alt="" width="346" height="460" loading="lazy" decoding="async" style="--i:2">
+      <img class="paisagem__embalagem" src="assets/images/produtos/otimizados/Hagil_Bovinos_Bovinos 1ª Fase_Máximo Baby H1000-card.webp" alt="" width="353" height="460" loading="lazy" decoding="async" style="--i:3">
+      <img class="paisagem__embalagem" src="assets/images/produtos/otimizados/Hagil_Bovinos_Bovinos 1ª Fase_Endecthon HP1000-card.webp" alt="" width="352" height="460" loading="lazy" decoding="async" style="--i:4">
+    </div>
+    <div class="colinas paisagem__plano paisagem__plano--3">
+      <svg class="colinas__camada" viewBox="0 0 1440 400" preserveAspectRatio="none"><use href="assets/svg/colinas.svg#h3"/></svg>
+    </div>
+    <img class="paisagem__animal paisagem__animal--suino" src="assets/images/hero/animais/otimizados/suino-rosa.webp" alt="" width="400" height="208" loading="lazy" decoding="async">
+    <div class="colinas paisagem__plano paisagem__plano--4">
+      <svg class="colinas__camada" viewBox="0 0 1440 400" preserveAspectRatio="none"><use href="assets/svg/colinas.svg#h6"/></svg>
+    </div>
+  </div>
+  <div class="container rodape__grade">
+    <div class="rodape__marca">
+      <img src="assets/images/marca/logo-hagil-branco-oficial.webp" alt="Hágil Terapêutica" width="116" height="80" loading="lazy">
+      <p>Laboratório de medicamentos homeopáticos de uso veterinário em Teófilo Otoni, Minas Gerais.</p>
+    </div>
+    <div class="rodape__coluna">
+      <h2 class="rodape__titulo">Contato</h2>
+      <ul>
+        <li><a href="tel:+553335211928">(33) 3521-1928</a></li>
+        <li><a href="https://wa.me/5533999709559" target="_blank" rel="noopener">WhatsApp (33) 99970-9559<span class="visually-hidden"> (abre em nova aba)</span></a></li>
+        <li><a href="mailto:contato@hagil.com.br">contato@hagil.com.br</a></li>
+        <li>Rua Alzira Lopes de Souza, 98, Ipiranga<br>Teófilo Otoni, MG</li>
+      </ul>
+    </div>
+    <div class="rodape__coluna">
+      <h2 class="rodape__titulo">Atendimento</h2>
+      <ul>
+        <li>Segunda a quinta<br>7h30 às 18h30</li>
+        <li>Sexta-feira<br>7h30 às 17h30</li>
+        <li>Almoço das 12h às 14h</li>
+      </ul>
+    </div>
+    <nav class="rodape__coluna" aria-labelledby="rodape-nav">
+      <h2 class="rodape__titulo" id="rodape-nav">Navegação</h2>
+      <ul>
+        <li><a href="index.html">Início</a></li>
+        <li><a href="produtos.html">Produtos</a></li>
+        <li><a href="#empresa">Empresa</a></li>
+        <li><a href="#distribuidores">Distribuidores</a></li>
+        <li><a href="https://www.instagram.com/hagilterapeutica/" target="_blank" rel="noopener">Instagram<span class="visually-hidden"> (abre em nova aba)</span></a></li>
+        <li><a href="https://www.youtube.com/user/hagilterapeutica" target="_blank" rel="noopener">YouTube<span class="visually-hidden"> (abre em nova aba)</span></a></li>
+      </ul>
+    </nav>
+  </div>
+  <div class="container rodape__base">
+    <span>© Hágil Terapêutica. Todos os direitos reservados.</span>
+    <span>Projeto conceitual de redesign, estudo de UI/UX</span>
   </div>
 </footer>
 
@@ -963,6 +875,7 @@
 <script src="js/distribuidores.js"></script>
 <script src="js/editorial.js"></script>
 <script src="js/banners-3d.js"></script>
+<script src="js/movimento.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

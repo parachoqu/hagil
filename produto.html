@@ -8,28 +8,32 @@
 <link rel="icon" type="image/png" href="img/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css">
+<link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@100..150,700..900&family=Bricolage+Grotesque:opsz,wdth,wght@96,75..100,500..800&family=Chakra+Petch:wght@400;700&family=Figtree:wght@400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/nucleo.css">
+<link rel="stylesheet" href="css/produto.css">
+<!-- Marca a página antes da primeira pintura: entradas e colinas só começam
+     "fechadas" quando há JavaScript para abri-las. -->
+<script>document.documentElement.classList.add("js");</script>
 </head>
 <body>
 
 <a class="pular" href="#produto-conteudo">Pular para o conteúdo</a>
 
-<header class="site-header site-header--sobre-escuro">
+<header class="site-header">
   <div class="container site-header__inner">
     <a class="site-header__logo" href="index.html" aria-label="Hágil Terapêutica, página inicial">
-      <img class="site-header__logo-img site-header__logo-img--clara" src="img/LOGOS EM PNG E JPG/MARCA HÁGIL - Transparente - Branca e verde.png" alt="Hágil Terapêutica" width="93" height="64">
-      <img class="site-header__logo-img site-header__logo-img--padrao" src="img/logo.webp" alt="Hágil Terapêutica" width="93" height="64">
+      <img class="site-header__logo-img site-header__logo-img--clara" src="img/LOGOS EM PNG E JPG/MARCA HÁGIL - Transparente - Branca e verde.png" alt="" width="93" height="64">
+      <img class="site-header__logo-img site-header__logo-img--padrao" src="img/logo.webp" alt="" width="93" height="64">
     </a>
-    <button class="menu-toggle" aria-expanded="false" aria-controls="menu-principal">Menu</button>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="menu-principal"><span class="menu-toggle__abrir">Menu</span><span class="menu-toggle__fechar">Fechar</span></button>
     <nav class="site-nav" id="menu-principal" aria-label="Navegação principal">
+      <a href="produtos.html" class="ativo">Produtos</a>
       <a href="index.html#especies">Espécies</a>
       <a href="index.html#campanhas">Campanhas</a>
       <a href="index.html#empresa">Empresa</a>
-      <a href="index.html#ciencia">Ciência</a>
       <a href="index.html#conteudo">Conteúdo</a>
       <a href="index.html#distribuidores" data-abrir-distribuidores>Distribuidores</a>
-      <a class="btn btn--luz" href="produtos.html">Produtos</a>
+      <a class="btn btn--luz" href="https://wa.me/5533999709559?text=Ol%C3%A1!%20Tenho%20interesse%20em%20ser%20distribuidor%20da%20H%C3%A1gil%20Terap%C3%AAutica." target="_blank" rel="noopener">Seja um distribuidor<span class="visually-hidden"> (abre o WhatsApp em nova aba)</span></a>
     </nav>
   </div>
 </header>
@@ -38,52 +42,56 @@
   <div id="produto-raiz"></div>
 </main>
 
-<footer class="footer" id="contato">
-  <div class="container">
-    <div class="footer__grid">
-      <div class="footer__marca">
-        <img src="assets/images/marca/logo-hagil-branco-oficial.webp" alt="Hágil Terapêutica" width="116" height="80" loading="lazy">
-        <p>Laboratório especializado em medicamentos homeopáticos de uso veterinário. Teófilo Otoni · Minas Gerais.</p>
-      </div>
-      <div>
-        <h3>Contato</h3>
-        <ul>
-          <li><a href="tel:+553335211928">(33) 3521-1928</a></li>
-          <li><a href="https://wa.me/5533999709559" target="_blank" rel="noopener">(33) 99970-9559 · WhatsApp</a></li>
-          <li><a href="mailto:contato@hagil.com.br">contato@hagil.com.br</a></li>
-          <li>Rua Alzira Lopes de Souza, 98<br>Ipiranga · Teófilo Otoni/MG</li>
-        </ul>
-      </div>
-      <div>
-        <h3>Atendimento</h3>
-        <ul>
-          <li>Segunda a quinta<br>07h30 às 18h30</li>
-          <li>Sexta-feira<br>07h30 às 17h30</li>
-          <li>Almoço: 12h às 14h</li>
-        </ul>
-      </div>
-      <div>
-        <h3>Navegação</h3>
-        <ul>
-          <li><a href="index.html">Home</a></li>
-          <li><a href="produtos.html">Produtos</a></li>
-          <li><a href="index.html#empresa">Empresa</a></li>
-          <li><a href="index.html#distribuidores" data-abrir-distribuidores>Distribuidores</a></li>
-          <li><a href="https://www.instagram.com/hagilterapeutica/" target="_blank" rel="noopener">Instagram</a></li>
-          <li><a href="https://www.youtube.com/user/hagilterapeutica" target="_blank" rel="noopener">YouTube</a></li>
-        </ul>
-      </div>
+<footer class="rodape rodape--colinas" id="contato">
+  <div class="colinas colinas--rodape" aria-hidden="true">
+    <svg class="colinas__camada" viewBox="0 0 1440 400" preserveAspectRatio="none"><use href="assets/svg/colinas.svg#h5"/></svg>
+    <svg class="colinas__camada" viewBox="0 0 1440 400" preserveAspectRatio="none"><use href="assets/svg/colinas.svg#h6"/></svg>
+  </div>
+  <div class="container rodape__grade">
+    <div class="rodape__marca">
+      <img src="assets/images/marca/logo-hagil-branco-oficial.webp" alt="Hágil Terapêutica" width="116" height="80" loading="lazy">
+      <p>Laboratório de medicamentos homeopáticos de uso veterinário em Teófilo Otoni, Minas Gerais.</p>
     </div>
-    <div class="footer__base">
-      <span>© Hágil Terapêutica. Todos os direitos reservados</span>
-      <span class="conceito">Projeto conceitual de redesign · estudo de UI/UX</span>
+    <div class="rodape__coluna">
+      <h2 class="rodape__titulo">Contato</h2>
+      <ul>
+        <li><a href="tel:+553335211928">(33) 3521-1928</a></li>
+        <li><a href="https://wa.me/5533999709559" target="_blank" rel="noopener">WhatsApp (33) 99970-9559<span class="visually-hidden"> (abre em nova aba)</span></a></li>
+        <li><a href="mailto:contato@hagil.com.br">contato@hagil.com.br</a></li>
+        <li>Rua Alzira Lopes de Souza, 98, Ipiranga<br>Teófilo Otoni, MG</li>
+      </ul>
     </div>
+    <div class="rodape__coluna">
+      <h2 class="rodape__titulo">Atendimento</h2>
+      <ul>
+        <li>Segunda a quinta<br>7h30 às 18h30</li>
+        <li>Sexta-feira<br>7h30 às 17h30</li>
+        <li>Almoço das 12h às 14h</li>
+      </ul>
+    </div>
+    <nav class="rodape__coluna" aria-labelledby="rodape-nav">
+      <h2 class="rodape__titulo" id="rodape-nav">Navegação</h2>
+      <ul>
+        <li><a href="index.html">Início</a></li>
+        <li><a href="produtos.html">Produtos</a></li>
+        <li><a href="index.html#empresa">Empresa</a></li>
+        <li><a href="index.html#distribuidores" data-abrir-distribuidores>Distribuidores</a></li>
+        <li><a href="https://www.instagram.com/hagilterapeutica/" target="_blank" rel="noopener">Instagram<span class="visually-hidden"> (abre em nova aba)</span></a></li>
+        <li><a href="https://www.youtube.com/user/hagilterapeutica" target="_blank" rel="noopener">YouTube<span class="visually-hidden"> (abre em nova aba)</span></a></li>
+      </ul>
+    </nav>
+  </div>
+  <div class="container rodape__base">
+    <span>© Hágil Terapêutica. Todos os direitos reservados.</span>
+    <span>Projeto conceitual de redesign, estudo de UI/UX</span>
   </div>
 </footer>
 
 <script src="js/distribuidores.js"></script>
 <script src="js/catalogo.js"></script>
+<script src="js/catalogo-visual.js"></script>
 <script src="js/produto.js"></script>
+<script src="js/movimento.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>
