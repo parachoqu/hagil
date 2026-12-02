@@ -3028,9 +3028,13 @@
     --colinas-h: clamp(120px, 18vh, 210px);
   }
 
+  /* A chamada não isola camadas (o texto, em z-index 6, fica acima da
+     paisagem do rodapé): o fundo composto dela fica em z-index 0, acima
+     da cor e abaixo do texto. */
   .chamada {
     --foco: var(--profundo);
     position: relative;
+    isolation: auto;
     overflow: clip;
     background: var(--lima);
     color: var(--profundo);
@@ -3041,6 +3045,10 @@
   .chamada__inner {
     position: relative;
     z-index: 6;
+  }
+
+  .chamada > .fundo-campo {
+    z-index: 0;
   }
 
   .chamada__titulo {

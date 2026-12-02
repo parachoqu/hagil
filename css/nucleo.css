@@ -154,6 +154,18 @@
     --colina-desfoque: 14px;
     --colinas-h: clamp(110px, 17vh, 200px);
 
+    /* Fundos compostos (js/fundos.js): grafismo do campo e luz de fim de
+       tarde por cima da cor de cada seção. Alfas lidos pelo módulo; a
+       deriva multiplica a velocidade (0 para o relevo). */
+    --fundo-linha-escuro: .045;
+    --fundo-linha-claro: .045;
+    --fundo-linha-mestra: .08;
+    --fundo-luz: .09;
+    --fundo-luz-claro: .12;
+    --fundo-base: .06;
+    --fundo-base-claro: .035;
+    --fundo-deriva: 1;
+
     /* Folhas: cada seção se apoia sobre a anterior. O raio também é o
        quanto ela sobe; a sombra dura dupla cai para cima, sobre a de trás. */
     --folha-raio: 40px;
@@ -909,6 +921,27 @@
     box-shadow:
       0 calc(var(--papel-passo) * -1) 0 var(--folha-s1),
       0 calc(var(--papel-passo) * -2) 0 var(--folha-s2);
+  }
+
+  /* ---------- Fundo composto (js/fundos.js) ----------
+     O módulo põe um canvas transparente como primeiro filho de cada seção:
+     curvas de nível (escuras) ou linhas de plantio (claras) e a luz de fim
+     de tarde, sobre a cor da seção e abaixo de todo o conteúdo, recortado
+     pelos cantos da folha. Sem o módulo, fica a cor chapada. */
+  .tem-fundo-campo {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .fundo-campo {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+    pointer-events: none;
   }
 
   /* ---------- Folhas sobrepostas: o palco das embalagens ----------

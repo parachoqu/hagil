@@ -148,6 +148,17 @@ class CDP:
                 ok(true);
             })
         """, aguarda=True)
+        # Fundos compostos (js/fundos.js): o módulo roda antes do load, então
+        # se HAGIL_FUNDOS não existe aqui a página está sem JavaScript (ou não
+        # tem o módulo) e não há o que esperar. Se existe, espera o primeiro
+        # desenho, com limite de 3s.
+        if await self.js("Boolean(window.HAGIL_FUNDOS)"):
+            await self.js("""
+                new Promise((ok) => {
+                  setTimeout(() => ok(true), 3000);
+                  window.HAGIL_FUNDOS.pronto.then(() => ok(true));
+                })
+            """, aguarda=True)
         await asyncio.sleep(0.4)
 
     async def js(self, expr, aguarda=False):
@@ -303,7 +314,10 @@ class Ambiente:
         # rodada anterior deixa um SingletonLock e o novo processo sai na hora.
         self.perfil = tempfile.mkdtemp(prefix="cdp-hagil-")
         self.chrome = subprocess.Popen([
+            # SwiftShader dá WebGL por software ao headless sem GPU: os fundos
+            # compostos (js/fundos.js, three.js) precisam dele para desenhar.
             "/usr/bin/chromium", "--headless=new", "--no-sandbox", "--disable-gpu",
+            "--enable-unsafe-swiftshader",
             f"--remote-debugging-port={porta_dbg}",
             f"--user-data-dir={self.perfil}", "about:blank",
         ], stderr=subprocess.PIPE, text=True)

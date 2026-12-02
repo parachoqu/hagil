@@ -7,7 +7,7 @@ Estado em 02/12/2026, ao fim da Fase 5. O plano original aprovado está em [PLAN
 - **Fases 0, 1 e 2:** feitas na sessão original.
 - **Fases 3 e 4:** feitas por outro agente a partir do relatório de passagem e verificadas aqui.
 - **Fase 5, ajuste do paper cut e header adaptativo:** feitos na sessão original. Estão no commit `472ab93` ("save" do cliente).
-- **Colinas do rodapé em papel 3D e títulos numa família só:** pedidos seguintes ao commit; estão no working tree sobre `472ab93`.
+- **Colinas do rodapé em papel 3D, títulos numa família só e fundos compostos em three.js:** pedidos seguintes ao commit; estão no working tree sobre `472ab93`.
 - Nenhum commit foi feito por mim. Os "save" são do cliente.
 
 ## Ajuste do paper cut (pedido de 02/12)
@@ -39,6 +39,30 @@ Cada camada de colina é um `<svg preserveAspectRatio="none">` com três `<use>`
 - **Profundidade:** duas sombras para cima, sobre a camada de trás. Um filete nítido de 1px (o corte do papel) e uma oclusão suave (`--colina-oclusao` e `--colina-desfoque`, metade no celular). O `clip-path: inset(-60% 0 0 0)` corta o que o desfoque espalharia abaixo da base.
 
 `assets/svg/colinas.svg` saiu. As formas vivem no HTML de cada rodapé porque `fill: url(#gradiente)` herdado por um `<use>` que aponta para um arquivo externo não é confiável entre navegadores.
+
+## Fundos compostos em three.js (pedido de 02/12, depois do commit)
+
+Escolhas do cliente, em duas rodadas:
+- **Composição:** luz de fim de tarde mais o grafismo do campo, em todas as seções. Os heros com foto e as cenas das campanhas ficam como estão.
+- **Grafismo:** curvas de nível nas folhas escuras, linhas de plantio nas claras.
+- **Intensidade:** sutil.
+- **Movimento:** deriva lenta, em three.js.
+- **Biblioteca:** cópia local do three.js.
+- **Celular:** mesmo efeito, mais leve.
+
+**Como funciona (`js/fundos.js`, módulo carregado nas 3 páginas):**
+- **Carga:** depois do `load`, no tempo ocioso, o módulo importa `js/vendor/three.module.min.js`. São os arquivos oficiais da 0.185.0, a versão mais nova com build minificado oficial: `three.module.min.js` e `three.core.min.js`, 751 KB ou 187 KB em gzip, com os hashes conferidos e a licença MIT em `LICENSE-three.txt`.
+- **Quando não liga:** com economia de dados ou sem WebGL, o módulo não carrega nada, e ficam as cores chapadas, que continuam sendo o fundo-base em CSS.
+- **Desenho:** cada seção-alvo recebe um `canvas.fundo-campo` transparente como primeiro filho, abaixo do conteúdo e recortado pelos cantos da folha (`.tem-fundo-campo` isola as camadas). Um único contexto WebGL desenha cada seção visível no seu canto do buffer, e o pedaço é copiado para o canvas da seção.
+- **Tema:** sai da cor de fundo computada, com a mesma regra de contraste do header. Escura: curvas brancas, com linha-mestra a cada cinco. Clara: fileiras em profundo, a cerca de 26px e inclinadas em -14°. Luz quente no verde, fria no marinho, dourada clara nas claras, sempre no canto superior direito, o mesmo sol das fotos. A base fica um pouco mais escura.
+- **Orçamento:** só desenha as seções visíveis, com escala de resolução 0,75 no desktop (0,5 no celular), a 30 quadros por segundo (20 no celular). Seções muito altas têm teto de pixels, e a aba escondida pausa tudo. Com movimento reduzido, cada seção fica num quadro parado.
+- **Tokens em `css/nucleo.css`:** `--fundo-linha-escuro` (4,5%), `--fundo-linha-claro` (4,5%), `--fundo-linha-mestra` (8%), `--fundo-luz` (9% nas escuras), `--fundo-luz-claro` (12% nas claras), `--fundo-base` (6%), `--fundo-base-claro` (3,5%) e `--fundo-deriva` (1; 0 para o relevo).
+- **Exceção da chamada final:** ela não isola camadas, para o texto ficar acima da paisagem do rodapé. O canvas dela fica em `z-index: 0`.
+- **Verificação:** o Chromium dos scripts sobe com `--enable-unsafe-swiftshader`, que dá WebGL por software ao headless sem GPU. `ir()` espera `HAGIL_FUNDOS.pronto`, e o `validar_sistema` confere em cada seção, nas 3 páginas, em 1440 e 390px:
+  - o canvas existe, tem pixels e fica abaixo do conteúdo;
+  - a deriva anda;
+  - a escala é a esperada;
+  - com movimento reduzido, o quadro fica parado.
 
 ## Títulos numa família só (pedido de 02/12, depois do commit)
 
@@ -157,6 +181,7 @@ Comparativos em `prints/refino_v4/comparativos/`:
 - **Colinas:**
   - A paisagem da home é absoluta sobre a borda de cima do rodapé.
   - A chamada final reserva a altura dela e não pode isolar camadas (`isolation`), senão o texto fica abaixo da paisagem.
+- **Fundos compostos:** o shader entrega alfa pré-multiplicado, então o material usa `NoBlending`. Com a mistura normal do three.js, a cor sai multiplicada pelo alfa duas vezes: a luz vira uma névoa escura e as linhas brancas somem. No headless, o Chromium precisa de `--enable-unsafe-swiftshader` para ter WebGL. Por ser software, a página fica mais lenta ali, e checks com transição precisam de tolerância.
 - **Ouro do Dynamis na campanha:** a medição tem uma flutuação rara (2,97:1 numa rodada, 3,95:1 nas outras). Rodar de novo antes de mexer.
 
 ## Pendências de conteúdo

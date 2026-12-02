@@ -18,6 +18,9 @@
  10. Arquivos: toda regra dentro de @layer, !important só na camada reset,
      nenhuma página carregando o legado e nenhuma Spline Sans Mono.
  11. Colinas em papel grosso iluminado: forma, volume e borda em cada camada.
+ 12. Fundos compostos (js/fundos.js): canvas desenhado em cada seção-alvo,
+     abaixo do conteúdo, deriva andando, escala leve no celular e quadro
+     parado com movimento reduzido.
 
 SECOES_NOVAS cresce a cada fase, conforme as seções são reconstruídas.
 """
@@ -512,16 +515,81 @@ async def header_adaptativo(cdp, amb):
                            clara: op('.site-header__logo-img--clara'), azul: op('.site-header__logo-img--padrao') };
                 })()
             """)
-            logo_ok = (r["clara"] == "1" and r["azul"] == "0") if esperado == "escuro" else (r["clara"] == "0" and r["azul"] == "1")
+            # Tolera o fim da transição de opacidade (a página fica mais lenta no
+            # headless com WebGL por software).
+            clara, azul = float(r["clara"]), float(r["azul"])
+            logo_ok = (clara > .95 and azul < .05) if esperado == "escuro" else (clara < .05 and azul > .95)
             checa(f"{pagina} {rotulo}: tema {esperado}, logo {'branca' if esperado == 'escuro' else 'azul'}, sem borda",
                   r["tema"] == esperado and logo_ok and r["sombra"] == "none" and r["borda"] in ("0px", "0"),
                   f"tema={r['tema']} branca={r['clara']} azul={r['azul']} sombra={r['sombra']}")
+
+
+FUNDOS_ALVOS = (".especies, .campanhas, .destaques, .prova, .conteudo, .rede, .chamada, .rodape, "
+                ".catalogo-recortes, .catalogo-vitrine, .catalogo, .produto-hero, .produto-corpo")
+
+
+async def fundos(cdp, amb):
+    print("\n--- fundos compostos (three.js): luz e grafismo do campo ---")
+    for pagina in ("index.html", "produtos.html", "produto.html?id=dynamis-mh1000"):
+        for larg, alt, mobile in [(1440, 900, False), (390, 844, True)]:
+            await cdp.movimento_reduzido(False)
+            await cdp.viewport(larg, alt, dsf=1, mobile=mobile, sem_barras=True)
+            await cdp.ir(amb.url(pagina))
+            r = await cdp.js("""
+                (async (sel) => {
+                  const f = window.HAGIL_FUNDOS;
+                  if (!f) return { erro: 'sem HAGIL_FUNDOS' };
+                  const nome = (el) => el.className.split(' ')[0];
+                  const sem = [], vazio = [], acima = [];
+                  for (const el of document.querySelectorAll(sel)) {
+                    if (el.hidden || el.closest('[hidden]')) continue;
+                    const c = el.querySelector(':scope > canvas.fundo-campo');
+                    if (!c) { sem.push(nome(el)); continue; }
+                    el.scrollIntoView({ block: 'center', behavior: 'instant' });
+                    await new Promise(r => setTimeout(r, 350));
+                    const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+                    let m = 0;
+                    for (let i = 3; i < d.length; i += 64) if (d[i] > m) m = d[i];
+                    if (m === 0) vazio.push(nome(el));
+                    const z = getComputedStyle(c).zIndex;
+                    if (!(z === '-1' || (el.classList.contains('chamada') && z === '0'))) acima.push(nome(el) + ' z=' + z);
+                  }
+                  const q0 = f.quadros;
+                  await new Promise(r => setTimeout(r, 1200));
+                  return { modo: f.modo, escala: f.escala, sem, vazio, acima, avancou: f.quadros > q0 };
+                })(%s)
+            """ % json.dumps(FUNDOS_ALVOS), aguarda=True)
+            rot = f"{pagina} {larg}px"
+            if "erro" in r:
+                checa(f"{rot}: fundos compostos", False, r["erro"])
+                continue
+            checa(f"{rot}: fundo composto desenhado em cada seção, abaixo do conteúdo",
+                  r["modo"] == "animado" and not r["sem"] and not r["vazio"] and not r["acima"],
+                  "; ".join(r["sem"] + r["vazio"] + r["acima"]) or f"modo {r['modo']}")
+            checa(f"{rot}: deriva lenta anda e a escala é {'0,5' if mobile else '0,75'}",
+                  r["avancou"] and abs(r["escala"] - (0.5 if mobile else 0.75)) < 1e-6,
+                  f"escala {r['escala']}, quadros {'andaram' if r['avancou'] else 'parados'}")
+    await cdp.movimento_reduzido(True)
+    await cdp.viewport(1440, 900, dsf=1, sem_barras=True)
+    await cdp.ir(amb.url("index.html"))
+    r = await cdp.js("""
+        (async () => {
+          const f = window.HAGIL_FUNDOS;
+          const q0 = f.quadros;
+          await new Promise(r => setTimeout(r, 1200));
+          return { modo: f.modo, parado: f.quadros === q0, quadros: f.quadros };
+        })()
+    """, aguarda=True)
+    checa("movimento reduzido: fundos em quadro parado", r["modo"] == "estatico" and r["parado"],
+          f"modo {r['modo']}, quadros {r['quadros']}")
+    await cdp.movimento_reduzido(False)
 
 
 async def main():
     async with Ambiente() as amb:
         cdp = amb.cdp
         camadas_e_fontes()
+        await fundos(cdp, amb)
         await colinas_no_rodape(cdp, amb)
         await header_adaptativo(cdp, amb)
         await familias(cdp, amb)
