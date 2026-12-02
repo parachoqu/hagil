@@ -141,19 +141,19 @@
   }
 
   .catalogo-hero__t2 {
-    margin-top: .22em;
-    font-family: var(--f-larga);
-    font-weight: 800;
-    font-stretch: 136%;
-    font-size: .46em;
+    margin-top: .18em;
+    font-family: var(--f-display);
+    font-weight: 700;
+    font-stretch: 100%;
+    font-size: .58em;
     line-height: 1.04;
-    letter-spacing: -.01em;
+    letter-spacing: -.012em;
     color: var(--lima);
     transition: font-stretch 1100ms var(--ease-saida) 240ms;
   }
 
   .js .catalogo-hero__titulo:not(.aberta) .catalogo-hero__t2 {
-    font-stretch: 100%;
+    font-stretch: 80%;
   }
 
   .catalogo-hero__apoio {
@@ -1028,10 +1028,14 @@
     }
 
     .card-prod__corpo {
-      padding: .95rem .95rem 1.1rem;
+      padding: .85rem .8rem 1.05rem;
     }
 
     .card-prod .nome-produto {
+      font-size: clamp(.97rem, 4.35vw, 1.1875rem);
+    }
+
+    .card-prod--premium .nome-produto--premium {
       font-size: 1.1875rem; /* 19px em peso 700: mantém o limiar de texto grande */
     }
 

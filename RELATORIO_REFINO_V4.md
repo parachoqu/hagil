@@ -1,219 +1,168 @@
-# Refino v4 "Campo em camadas": relatório de passagem
+# Refino v4 "Campo em camadas": relatório de fechamento
 
-Estado em 01/12/2026, ao fim da Fase 2. O plano aprovado está em [PLANO_REFINO_V4.md](PLANO_REFINO_V4.md).
+Estado em 02/12/2026, ao fim da Fase 5. O plano original aprovado está em [PLANO_REFINO_V4.md](PLANO_REFINO_V4.md).
 
-## Para quem continua
+## Resumo
 
-- **Fases concluídas:** 0, 1 e 2, todas validadas. A Fase 1 passou por checkpoint e foi aprovada.
-- **Próximo passo:** o cliente pediu para seguir com as Fases 3, 4 e 5.
-- **Idioma:** responder em português do Brasil.
-- **Commits:** não commitar sem pedido. Tudo está no working tree, sobre o commit `207c9c6`.
-- **Ao fim de cada fase:** mostrar prints antes/depois.
-- **Conteúdo:**
-  - Nunca inventar claim técnico de produto (os 38 produtos têm `conteudoPendente`).
-  - O chip "Reg. MAPA" só aparece com `registroMapa` preenchido.
-  - Caixa alta só em nome e subtítulo de produto.
-  - Ouro só em nomes premium, selos e filetes.
-- **Depois:** o cliente vai pedir uma verificação geral na sessão original.
+- **Fases 0, 1 e 2:** feitas na sessão original.
+- **Fases 3 e 4:** feitas por outro agente a partir do relatório de passagem e verificadas aqui.
+- **Fase 5, ajuste do paper cut e header adaptativo:** feitos na sessão original. Estão no commit `472ab93` ("save" do cliente).
+- **Colinas do rodapé em papel 3D e títulos numa família só:** pedidos seguintes ao commit; estão no working tree sobre `472ab93`.
+- Nenhum commit foi feito por mim. Os "save" são do cliente.
 
-## O que existe hoje
+## Ajuste do paper cut (pedido de 02/12)
 
-Arquivos:
+Colinas e pastos ficam **só no rodapé**. O cliente escolheu, numa rodada de perguntas:
 
-- **CSS:**
-  - `css/nucleo.css`: camadas, tokens, componentes, header, menu, dock e rodapé.
-  - `css/home.css`: todas as seções da home.
-  - `css/legado.css`: o CSS antigo dentro de `@layer legado`. Foi podado de 8.379 para 4.507 linhas e sai na Fase 5.
-  - `css/style.css` foi apagado (virou o legado).
-- **JS e assets:**
-  - Novos: `js/movimento.js`, `js/catalogo-visual.js` (gerado por `scripts/gerar_visual.py`) e `assets/svg/colinas.svg` (formas `h1` a `h6`, 1440×400).
-  - Alterados: `index.html`, `produtos.html`, `produto.html`, `js/main.js` e `js/banners-3d.js`.
-- **Scripts:**
-  - Novos: `capturar_refino_v4.py`, `gerar_visual.py`, `podar_css.py`, `validar_sistema.py`.
-  - Alterados: `_cdp_comum.py`, `validar_contraste.py`, `validar_interacoes.py`.
-- **Capturas:** `prints/refino_v4/`, com comparativos em `prints/refino_v4/comparativos/`.
+| Onde | Antes | Agora |
+| --- | --- | --- |
+| Juntas das seções | 2 a 4 colinas por junta | **Folhas empilhadas**: cada seção é uma folha com cantos de 40px (24px no celular) apoiada sobre a anterior, com sombra dura dupla para cima |
+| Zebu e bovinos (hero e campanha do Dynamis) | entre colinas | **Cortados pela borda** da folha seguinte. No celular, uma folha profunda sobe sobre o pé da cena |
+| Embalagens (destaques, cards, vitrine, modal rápido, hero do produto e do catálogo) | entre duas colinas | **Duas folhas sobrepostas** na tinta da embalagem, com sombra dura, sem chão |
+| Rodapé | paisagem dentro da chamada final | Home: a **paisagem** (colinas, cavalo, galinha, porco e prateleira) é o topo do rodapé. Catálogo e produto: rodapé com 2 colinas simples |
 
-Carregamento: cada página carrega `nucleo.css` + `legado.css`, e a home carrega também `home.css`. A primeira linha do núcleo fixa a ordem `@layer legado, tokens, base, componentes, secoes;`. Uma regra nova nunca precisa de `!important`, e hoje não há nenhum no CSS novo.
+Componentes em `css/nucleo.css`:
+- `.folha`: folha de seção.
+- `.folhas` com `.folhas__folha--tras` e `.folhas__folha--frente`: palco das embalagens. A geometria vem de `--folhas-tras-pos` e `--folhas-frente-pos`.
 
-### Tokens e componentes (`css/nucleo.css`)
+## Colinas do rodapé em papel 3D (pedido de 02/12, depois do commit)
 
-- **Famílias:** `--f-display` (Bricolage, voz condensada, `font-stretch: 80%`), `--f-larga` (Anybody, voz larga, `font-stretch` 128 a 140%), `--f-produto` (Chakra Petch) e `--f-texto` (Figtree).
-- **Ouro:**
-  - `--ouro-1..4` e `--ouro-gradiente` (sobre escuro, pior trecho 3,95:1).
-  - `--ouro-gradiente-claro`, ativado pela classe `.ouro-claro` no contêiner (sobre claro, 3,27:1).
-- **Outros tokens:** `--areia-suave`, `--sombra-marinho-1/2`, `--raio-controle/card/painel/midia/pilula` (8, 16, 24, 40 e 999px), `--papel-*`, `--colina-*`, `--colinas-h`, `--dur-1..5`, `--ease-saida` e `--z-*`.
-- **Primitivos de cor no legado:** `--profundo`, `--floresta`, `--marinho`, `--lima`, `--creme`, `--areia`, `--ocre`, `--terra`, `--ceu`, `--ink`, `--musgo`, `--hairline`, `--margem`, `--container`, `--ease` e `--header-h` ainda vivem no `:root` de `legado.css`.
-- **Componentes:**
-  - `.btn`: R8 com sombra dura de 3px; variantes `--primario`, `--luz`, `--fantasma`, `--fantasma-luz`.
-  - `.link-texto` (+ `--luz`): funciona também em `<button>`.
-  - `.papel`: folha com duas sombras duras, nas variantes `--painel` e `--escuro`. As cores de sombra vêm de `--papel-s1/s2`, derivadas de uma `--tinta`. Com `data-mov="inclinar"`, ela inclina.
-  - `.colinas` com `.colinas__camada`:
-    - Marcação: `<svg viewBox="0 0 1440 400" preserveAspectRatio="none"><use href="assets/svg/colinas.svg#hN"/>`.
-    - Cores e alturas por camada: `--c1..c4` e `--a1..a4`.
-    - Ficam no pé da seção e fecham na cor da seção seguinte (`--c4`).
-  - `.nome-produto` e `.subtitulo-produto` (caixa alta), `.nome-produto--premium` (gradiente dourado).
-  - `.cabecalho-secao`, `.titulo-secao` (`--titulo-cor`) e `.apoio-secao` (`--apoio-cor`).
-  - `.pilulas` e `.pilula` (+ `.pilula__n`, `.pilulas--luz`): a única pílula do sistema, só para filtros, com estado em `aria-pressed`. O nome não é `.filtro` porque `.filtros` e `.filtro` ainda pertencem ao catálogo no legado.
-  - `.campo`: o `<select>`.
-  - `.rodape`: o rodapé novo nas três páginas.
-    - Nas páginas internas usa `.rodape--colinas` com `.colinas--rodape`, que desenha duas colinas acima da borda.
-    - Os links têm 44px de altura, sem margem negativa.
-  - Header e menu: o menu vira folha cheia até 1080px, com Esc e foco preso. O botão "Seja um distribuidor" leva ao WhatsApp com mensagem pronta.
-  - Dock de atendimento: botão de 48px que aparece depois do hero e some a partir de `.rede` (ou `.chamada`, ou do rodapé).
+Escolhas do cliente:
+- **Papel grosso iluminado**, parado.
+- Animais e prateleira como estão.
+- O mesmo relevo nas três páginas.
 
-### Seções da home (`css/home.css`)
+Cada camada de colina é um `<svg preserveAspectRatio="none">` com três `<use>` das formas que o próprio rodapé define (`.colinas-defs`, no começo de cada `<footer>`):
+- **Forma** (`.colinas__forma`): a cor da camada (`--c1…--c4`).
+- **Volume** (`.colinas__volume`, `#colina-volume`): luminância por cima da cor, com branco a 16% no topo e preto até 28% na base. Funciona sobre qualquer cor. O plano que emenda no fundo do rodapé (`.colinas__camada--fecho`) usa `#colina-volume-fecho`, só com a luz do topo, para não criar degrau.
+- **Borda da crista** (`.colinas__borda`): traço claro (`--colina-luz`, 2,5px; 1,75px no celular). Fica no path `colina-hN-crista`, sem o fechamento, com `vector-effect="non-scaling-stroke"`.
+- **Profundidade:** duas sombras para cima, sobre a camada de trás. Um filete nítido de 1px (o corte do papel) e uma oclusão suave (`--colina-oclusao` e `--colina-desfoque`, metade no celular). O `clip-path: inset(-60% 0 0 0)` corta o que o desfoque espalharia abaixo da base.
 
-O ritmo da página é hero (profundo), espécies (creme), campanhas (profundo), destaques (areia suave), prova (marinho), conteúdo (creme), rede (profundo), chamada (lima) e rodapé (profundo).
+`assets/svg/colinas.svg` saiu. As formas vivem no HTML de cada rodapé porque `fill: url(#gradiente)` herdado por um `<use>` que aponta para um arquivo externo não é confiável entre navegadores.
 
-Seções com divisória usam:
+## Títulos numa família só (pedido de 02/12, depois do commit)
 
-- `--colinas-reserva: 1.65` e `padding-bottom: calc(var(--colinas-h) * var(--colinas-reserva) + 1.5rem)`.
-- No celular, `--colinas-h` fica mais baixa.
+Os títulos usam só a Bricolage Grotesque. A Anybody saiu da URL de fontes, do CSS e do token `--f-larga`.
 
-### Motor de movimento (`js/movimento.js`)
+- **Títulos de duas linhas** (hero, hero do catálogo, chamada final): a linha 1 segue condensada (80%, 800). A linha 2 vai para a largura normal da Bricolage (100%, 700), um pouco maior que antes para manter a presença, e continua em lima no hero e no catálogo.
+- **Abertura de largura:** a linha 2 abre de 80% para 100% ao entrar na tela. Com movimento reduzido, já entra no estado final.
+- **Credenciais da prova:** "2009" e "MAPA" ficam em Bricolage 800.
+- **Nomes de produto:** continuam em Chakra Petch, por decisão do cliente. Não são títulos de seção.
+- **Comparativos:** `prints/refino_v4/comparativos/tipografia_*_antes_depois.png`.
 
-- Valores de `data-mov`:
-  - `abrir`: adiciona `.aberta` uma vez, quando o elemento entra na tela.
-  - `palavras`: título palavra por palavra, com `aria-label` no título.
-  - `parallax`: usa `data-v` e aplica `--dy` às camadas.
-  - `contar`: usa `data-contar`. Fora da tela, o valor real fica num `.visually-hidden` e só o desenho conta a partir de 0.
-  - `inclinar`: inclinação por ponteiro fino.
-- Movimento reduzido: `prefers-reduced-motion` liga `html.mov-reduzido` e manda tudo direto ao estado final.
-- Conteúdo inserido depois: chamar `HAGIL_MOV.varrer(elemento)` (por exemplo, nos cards do catálogo).
-- A primeira varredura roda no `DOMContentLoaded`, depois de `main.js`.
+## Header (pedido de 02/12)
 
-### `js/main.js` (o que mudou)
+Funciona como antes do refino: transparente no topo, translúcido com blur ao rolar. Agora ele não tem borda e acompanha o tom de cada seção.
 
-- `data-reveal` saiu. `confereNumero()` confere os números do HTML contra os dados: 38 produtos, 9 espécies, 72, 55 e 17 distribuidores.
-- **Acervo editorial:**
-  - Filtros com `aria-pressed`, datas em `<time datetime>` e rótulos como "Informativo nº 82".
-  - A lista não repete o item da capa, e um anúncio `aria-live` informa o resultado.
-- **Rede:**
-  - O seletor de UF (`[data-rede-uf]`, `#rede-uf`) monta os 27 estados por região, com a contagem.
-  - Estado sem sede abre a lista da região.
-  - Os estados do mapa entram de norte a sul (`--i`).
-- `HAGIL_ABRIR_DISTRIBUIDORES({ segmento, uf, busca, id, origem })` não mudou.
-- `scrollIntoView` respeita movimento reduzido.
+`main.js` lê a cor da seção sob o header e grava `data-tema` e `--header-fundo`. O tema é "claro" ou "escuro", conforme o texto que tiver mais contraste.
 
-### Dados visuais
+| Seção sob o header | Logo | Links e botão |
+| --- | --- | --- |
+| Clara | azul (`img/logo.webp`) | links marinho, botão floresta |
+| Escura | branca | links claros |
 
-`js/catalogo-visual.js` expõe `window.HAGIL_VISUAL = { premium: [ids], tintas: { id: "#hex" } }`. Premium: `dynamis-mh1000`, `maximo-baby-h1000`, `maximo-l-h1000` e `maximo-c-h1000`. Por enquanto só a home usa as tintas, e escritas à mão no HTML. Catálogo e produto precisam carregar o arquivo na Fase 3.
+Com o menu em folha cheia aberto, vale sempre o tema escuro.
 
-## Decisões e desvios já tomados (o cliente foi avisado)
+## Verificação das Fases 3 e 4 (outro agente)
 
-- **Ouro:** a amostra da embalagem reprovava em 3:1 sobre o verde. Sobre escuro entra só a faixa clara; sobre claro, a variante escurecida.
-- **Seletor de UF:** fica em Rede e suporte, ao lado do mapa, e não na chamada final.
-- **Botão de atendimento:** some a partir da Rede, porque a seção já tem os mesmos canais.
-- **Texto da chamada final:** "Leve a Hágil / para a sua região." é proposta, pendente de confirmação.
-- **Mapa:** os números dos marcadores ficam escondidos abaixo de 640px (sairiam com 7px). Ficam os pontos, e o seletor traz as contagens.
-- **Animais nas colinas:** cavalo, galinha e suíno aparecem só na paisagem da chamada final. Zebu e bovinos ficam no hero e nas campanhas.
-- **Sem largura por rolagem:** a tipografia cinética faz só a entrada palavra a palavra e a abertura de largura (hero e chamada).
-
-## Fase 3: catálogo e modal rápido (próxima)
-
-Itens do plano:
-
-- **Barra de filtros:** uma linha fixa de até 64px, com busca, segmento e contagem. A busca vai num `<form role="search">`. As espécies rolam com a página, e acaba a duplicação "Todos"/"Pet".
-- **Chips:**
-  - Os chips de espécie e de fase migram para `.pilula`.
-  - Depois, podar do legado `.filtros`, `.filtro`, `.filtro--fino`, `.filtro[data-tema]` e `.filtro-macro`.
-- **Cards:**
-  - Cada card é uma folha `.papel` com a tinta da embalagem (de `HAGIL_VISUAL`) e o nome em Chakra Petch.
-  - Premium leva ouro e filete dourado.
-  - Mostram até 2 espécies + "+N", e o card inteiro é o link, sem "Ver ficha técnica →".
-- **Modal rápido:**
-  - Um `<dialog>` injetado por JS a partir de `HAGIL_CATALOGO` + `HAGIL_VISUAL`, aberto com `showModal()`; Esc e retorno de foco.
-  - O clique simples abre o modal e grava `?produto=` na URL. Ctrl/Cmd+clique e a navegação sem JS seguem para `produto.html?id=`.
-  - Ações: "Encontrar distribuidor" (primária), WhatsApp e "Ver página completa".
-- **Comportamento:**
-  - Vitrine dos 5 destaques, estado vazio útil e skip link para os filtros.
-  - O foco fica no controle ao filtrar.
-  - `HAGIL_MOV.varrer()` roda nos cards renderizados.
-- **Limpeza:** remover `data-entrada` (4 usos em `produtos.html`) e `.grao`.
-- **Rodapé:** conferir as colinas de `.rodape--colinas` sobre o fim da última seção.
-- **Modais globais (sugestão):** reestilizar o de distribuidores e o do acervo junto com o modal rápido, num componente de modal único. Hoje ainda estão no legado: `.dist-modal*`, `.dist-card`, `.dist-regiao`, `.dist-uf-chip`, `.editorial-modal*` e `.editorial-prod-chip`.
-- **Validadores que olham o catálogo** (atualizar se a marcação mudar):
-  - `validar_interacoes.py`:
-    - Seletores: `.card-prod`, `#filtros-especies button[data-especie]`, `#filtros-segmentos`, `#catalogo-vitrine` e `.vitrine-card`.
-    - A checagem "variação de superfície ativa na grade" espera exatamente 2 fundos alternados e deve ser trocada se os cards passarem a usar tinta.
-  - `validar_contraste.py`: `.card-prod__cats` e `.catalogo__nota`.
-  - `capturar_refino_v4.py`: `section.catalogo-vitrine` e `section.catalogo`.
-  - `validar_sistema.py`: acrescentar as seções novas em `SECOES_NOVAS`.
-
-## Fase 4: página de produto
-
-- **Hero:**
-  - Na tinta da linha, com colinas no lugar do véu verde. Nome e subtítulo em Chakra Petch e uma frase.
-  - CTA "Encontrar distribuidor" e WhatsApp.
-- **Ficha:** linhas rótulo/valor, e cada bloco só aparece se o dado existir.
-- **"Orientação de uso":** texto honesto (a bula acompanha a embalagem, e há o WhatsApp do laboratório). Chip "Reg. MAPA" só com dado.
-- **Distribuidores:** embutidos, com seletor de UF. Breadcrumb em `<nav aria-label>`.
-- **Classes e ganchos de `js/produto.js`** que ainda dependem do legado (reestilizar antes de podar): `.secao`, `.eyebrow`, `.eyebrow--luz`, `.gota`, `.cert__placa`, `.cert__placa--mini`, `.lead`, `prod-dist__*`, `.prod-uf-chip`, `.ficha-card*` e `.produto__*`. O validador olha `.ficha-card__lead`, `.produto__fases` e `.prod-uf-chip.ativo`.
+- **Ao receber:** contraste e viewports verdes, interações 94/94. O `validar_sistema` tinha 1 falha: no celular, o botão de atendimento cobria "Falar com o laboratório no WhatsApp" na página de produto.
+- **Correção:** o botão de atendimento se recolhe sempre que o lugar dele cairia sobre um botão, link de ação, canal ou campo visível (`cobririaAcao` em `main.js`).
+- **Modal rápido (código revisado):**
+  - grava `?produto=` na URL (`pushState` e `popstate`);
+  - Ctrl, Cmd, Shift ou clique do meio seguem para a página completa;
+  - Esc fecha e o foco volta.
+- **Página de produto (código revisado):** só mostra os blocos técnicos com dado preenchido. O chip "Reg. MAPA" só aparece com `registroMapa`, e não há texto de bula inventado.
 
 ## Fase 5: fechamento
 
-- **Antes de apagar `legado.css`**, levar para `nucleo.css`:
-  - Os primitivos de cor e os tokens do `:root` (lista acima).
-  - `body` e base tipográfica, `.container`, `.visually-hidden`, `.pular` e a regra global `:focus-visible` (`outline` em `var(--foco)`).
-  - `html { scroll-behavior: smooth }` com o desligamento em movimento reduzido.
-  - Os `!important` legítimos (`[hidden]` e reduced-motion).
-- **Limpeza:**
-  - Tirar Spline Sans Mono da URL do Google Fonts nas 3 páginas, junto com `--f-mono`.
-  - Contrato único de breakpoints (1180, 920 e 640, mais 1080 do menu).
-  - Nenhuma regra fora de camada.
-- **Revisão:** passada de copy só em texto de sistema, varredura de teclado e de movimento reduzido, prints finais e resumo antes/depois.
-- **AnimatedWebs:** se o servidor reconectar e o cliente pedir, aplicar um style sobrescrevendo `--f-*`, `--raio-*` e `--acao*`.
+### Legado apagado por medição
+
+1. **Medição por regra:** cada regra de `css/legado.css` foi apagada do CSSOM, e o estilo computado dos elementos atingidos foi comparado com o de antes.
+   - Foram 38 contextos: 3 páginas; larguras de 1440 a 390, com retrato; movimento reduzido; modais e menu abertos; filtros e linha Pet; produto largo e inexistente; um estado "sem JS".
+   - As transições ficaram desligadas, para a medição não ler o valor inicial de uma transição.
+2. **Medição por declaração:** nas regras vivas, o mesmo teste, declaração a declaração. Um atalho (`background`, `padding`) fica inteiro se qualquer longhand dele estiver viva.
+3. **Porte:** sobraram 186 regras, que foram para camadas novas, abaixo de `componentes` e `secoes`, como o legado ficava:
+   - `reset`: `[hidden]` e o bloco de movimento reduzido, os únicos `!important`.
+   - `tokens`: os primitivos do `:root` antigo que alguma regra usa.
+   - `base`: elementos e utilitários.
+   - `estrutura`: o diretório de distribuidores no núcleo; o carrossel de campanhas e o leitor do acervo na home.
+4. **Comparação antes × depois:** uma cópia congelada do site antes do porte foi comparada com a versão nova, elemento a elemento (estilo computado inteiro, com `::before` e `::after`), nos mesmos 38 contextos.
+   - Pares de regras que davam o mesmo valor pareciam mortos quando medidos um de cada vez. Exemplos: `--campaign-bg` em `.campanha` e em `.campanha--dynamis`; `display: grid` em duas regras da trilha do carrossel.
+   - Cada diferença apontou a regra do legado que fornecia o valor, e a regra voltou ao porte. Foram 58 declarações.
+   - No fim, sobraram só as diferenças intencionais: a troca da fonte mono por Figtree nos modais.
+
+### Outros itens
+
+- **Breakpoints:** contrato único 1180 / 920 / 640, mais o 1080 do menu.
+  - 1279 virou 1180.
+  - "767 ou retrato até 1023" virou 920.
+  - Os 767 da home (hero e espécies) viraram 920.
+  - A foto 4:5 do hero vale até 640.
+- **Carrossel no layout vertical (até 920px):** a troca de capítulo é um cruzamento de opacidade (`banners-3d.js`), sem câmera nem voo de embalagem. Por isso os `transform: none !important` herdados saíram.
+- **Fontes:** a Spline Sans Mono saiu da URL do Google Fonts nas três páginas e do CSS. Os rótulos dos modais (diretório e acervo) agora são em Figtree, em frase, com 12px ou mais.
+- **Copy de sistema:**
+  - Na página de produto, cada ação tem um nome só: "Encontrar distribuidor" para a lista da página e "Ver todos os distribuidores" para o diretório.
+  - Os links externos do diretório perderam a seta "↗" e avisam a nova aba para leitor de tela.
+- **Limpeza:** saíram `scripts/podar_css.py`, que só servia ao legado, e os tokens `--oliva` e `--t-eyebrow`, que ficaram sem uso.
+
+### Números
+
+| | Antes (`style.css`, `207c9c6`) | Agora |
+| --- | --- | --- |
+| Linhas de CSS | 8.379, num arquivo só | 6.912: `nucleo` 1.751, `home` 3.287, `catalogo` 1.073, `produto` 801 |
+| CSS baixado por página (gzip) | 46,7 KB em todas | home 25,7 KB · catálogo 16,5 KB · produto 15,0 KB |
+| `!important` | 15 | 4, todos na camada `reset` |
+| Famílias de fonte | 5 (com Spline Sans Mono e Anybody) | 3 (Bricolage nos títulos, Chakra Petch nos nomes de produto, Figtree no texto) |
+
+### Camadas e arquivos
+
+`@layer reset, tokens, base, estrutura, componentes, secoes;` (primeira linha de `css/nucleo.css`)
+
+| Arquivo | Conteúdo |
+| --- | --- |
+| `css/nucleo.css` | reset, tokens, base, estrutura do diretório, componentes (botão, link, papel, folhas, colinas, produto, header, menu, dock, rodapé) |
+| `css/home.css` | estrutura do carrossel e do acervo; seções da home e paisagem do rodapé |
+| `css/catalogo.css` | catálogo e modal rápido |
+| `css/produto.css` | página de produto |
+| `js/movimento.js` | motor de movimento (`data-mov`) |
+| `js/main.js` | header adaptativo, menu, botão de atendimento, acervo, rede, diretório |
+| `js/catalogo-visual.js` | tinta por embalagem e lista premium (gerado por `scripts/gerar_visual.py`) |
 
 ## Verificação
 
 Cada script sobe o próprio servidor e o Chromium headless. Rodar da raiz:
 
 ```
-python3 -B scripts/validar_contraste.py     # 60/60 pares no AA
-python3 -B scripts/validar_interacoes.py    # 71/71
-python3 -B scripts/validar_viewports.py     # 48 combinações, sem overflow/console/imagem quebrada/alvo < 44px
-python3 -B scripts/validar_sistema.py       # 24/24 (fontes, H1, 12px, caixa alta, ouro, reduced-motion, botão, CLS 0,0047)
-python3 -B scripts/capturar_refino_v4.py home|desktop|mobile|sweep|movimento|tudo
+python3 -B scripts/validar_sistema.py      # fontes, H1, 12px e caixa alta (seções e modais), ouro, CLS, reduced-motion,
+                                           # botão de atendimento, colinas só no rodapé e com relevo, header, camadas e !important
+python3 -B scripts/validar_interacoes.py   # 94 verificações
+python3 -B scripts/validar_contraste.py    # 84 pares no AA
+python3 -B scripts/validar_viewports.py    # 48 combinações
+python3 -B scripts/capturar_refino_v4.py tudo
 ```
 
-Para podar o legado:
-
-```
-python3 -B scripts/podar_css.py css/legado.css --sel 'REGEX' [--dry]
-```
-
-Antes de podar, confirmar com `grep` que nenhuma página e nenhum JS usa o seletor. Guardar uma cópia do arquivo antes.
-
-**Não rodar:** `gerar_catalogo.py`, `gerar_mapa_ufs.py`, `generate_product_catalog.py`, `verificar_acervo.py` e `capture_sections.py`. Eles sobrescrevem `js/` e `assets/`, ou a baseline.
+Comparativos em `prints/refino_v4/comparativos/`:
+- `fase5_*_antes_depois.png`: colinas × folhas, por seção.
+- `fase5_rodape3d_*_antes_depois.png`: rodapé chapado × papel 3D.
 
 ## Armadilhas conhecidas
 
-- **`captureBeyondViewport: true`:** redimensiona a janela por um instante e a media query de 1080px dispara. O header sai como folha cheia no print, mas o site está certo. Recortes que cabem na tela devem ser capturados sem ele (`_cdp_comum.recorta` já faz isso).
-- **Rolagem suave no legado:** o legado tem `html { scroll-behavior: smooth }`. Antes de capturar, usar `scrollIntoView({ behavior: 'instant' })`; senão o recorte pega área não pintada e sai tudo creme. O `clip` é em coordenadas da página.
-- **Cor de `color-mix`:** chega como `color(srgb r g b)` no `getComputedStyle`. `validar_contraste.compoe()` já trata isso.
-- **XML das colinas:** `--` dentro de comentário invalida `colinas.svg` inteiro, e as colinas somem sem erro.
-- **Divisórias:** a crista mais alta chega a ~1,63× `--colinas-h`. Seção nova com divisória precisa da reserva de 1,65.
-- **Ordem das regras:** numa mesma media query, uma regra de classe base escrita depois da regra do modificador vence (aconteceu com `.destaque` e `.destaque--amplo`). Usar `.a.a--mod` quando a ordem não ajudar.
-- **Texto em SVG:** o `font-size` está em unidades do viewBox. O validador multiplica pela escala real (`getScreenCTM().a`).
+- **`captureBeyondViewport: true`:** redimensiona a janela por um instante e dispara a media query de 1080px. Recortes que cabem na tela devem ser capturados sem ele (`_cdp_comum.recorta` já faz isso).
+- **Rolagem suave:** `html { scroll-behavior: smooth }` está na base. Antes de capturar, usar `scrollIntoView({ behavior: 'instant' })`.
+- **Cor de `color-mix`:** chega como `color(srgb r g b)` no `getComputedStyle`.
+- **Medir estilo computado:**
+  - Logo depois de mudar uma propriedade com `transition`, a leitura devolve o valor inicial. Desligar as transições antes de medir.
+  - O hash precisa ordenar as chaves, porque a ordem das variáveis CSS muda.
+- **Folhas:** cada seção sobe o tamanho de `--folha-raio` sobre a anterior. A seção de trás reserva esse espaço no `padding` de baixo.
+- **Colinas:**
+  - A paisagem da home é absoluta sobre a borda de cima do rodapé.
+  - A chamada final reserva a altura dela e não pode isolar camadas (`isolation`), senão o texto fica abaixo da paisagem.
+- **Ouro do Dynamis na campanha:** a medição tem uma flutuação rara (2,97:1 numa rodada, 3,95:1 nas outras). Rodar de novo antes de mexer.
 
 ## Pendências de conteúdo
 
-- Confirmar o texto da chamada final.
-- Informativos Nº 68, 74, 80 e 82 com a mesma data (06/02/2026) e vídeos apontando para o canal: só sinalizados, dados intactos.
-- "Descarte zero" e "Carência zero" mantidos.
+- Confirmar o texto da chamada final ("Leve a Hágil / para a sua região.").
+- Informativos Nº 68, 74, 80 e 82 têm a mesma data (06/02/2026), e os vídeos apontam para o canal. Só sinalizados; dados intactos.
+- "Descarte zero" e "Carência zero" foram mantidos.
 - Rodapé "Projeto conceitual de redesign, estudo de UI/UX" mantido.
-
-## Checklist da verificação geral (sessão original)
-
-1. Os 4 validadores verdes e as capturas `tudo` com console limpo.
-2. Comparar `prints/refino_v3` com `prints/refino_v4` em todas as seções e larguras (1920, 1280, 1024, 768, 390 e 360).
-3. `css/legado.css` apagado. Nenhuma regra fora de camada e nenhum `!important` fora de `[hidden]`/reduced-motion. Spline Sans Mono fora.
-4. Teclado nas 3 páginas: menu (Esc e foco), filtros, modal rápido (Esc e retorno de foco), modais globais, seletor de UF e `<details>`.
-5. Movimento reduzido: tudo no estado final, sem transform residual.
-6. Modal rápido: `?produto=` compartilhável, Ctrl+clique abre a página completa e sem JS o card é link.
-7. Produto: blocos vazios escondidos, "Reg. MAPA" só com dado e nenhum claim inventado.
-8. Pesos: fontes ≤ 180 KB e o CSS de cada página em gzip.
-
-## Prompt sugerido para o outro chat
-
-> Leia `PLANO_REFINO_V4.md` e `RELATORIO_REFINO_V4.md` na raiz do projeto. As Fases 0 a 2 estão prontas e validadas. Siga para a Fase 3 (catálogo e modal rápido) e depois as Fases 4 e 5, respeitando as decisões e armadilhas do relatório. Ao fim de cada fase, rode os 4 validadores, gere os prints e me mostre o antes/depois. Não faça commit sem eu pedir.
+- "Dados oficiais capturados em 24/08/2026", no diretório, é data fixa no texto.

@@ -90,9 +90,9 @@
     --luz-x: 78%;
     --luz-y: 30%;
 
-    /* Quatro famílias, cada uma com um papel só. */
-    --f-display: "Bricolage Grotesque", "Figtree", system-ui, sans-serif; /* títulos, voz condensada */
-    --f-larga: "Anybody", "Bricolage Grotesque", "Figtree", system-ui, sans-serif; /* títulos, voz extralarga */
+    /* Três famílias, cada uma com um papel só. Os títulos usam só a
+       Bricolage: a linha principal condensada, a segunda na largura normal. */
+    --f-display: "Bricolage Grotesque", "Figtree", system-ui, sans-serif; /* títulos */
     --f-produto: "Chakra Petch", "Figtree", system-ui, sans-serif; /* nomes e subtítulos de produto */
     --f-texto: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
 
@@ -140,11 +140,18 @@
     --sombra-marinho-2: rgba(4, 14, 26, .26);
 
     /* Colinas: só no rodapé (a paisagem da home e as duas colinas das
-       páginas internas). */
+       páginas internas), em papel grosso iluminado: o filete nítido é o
+       corte do papel, a sombra suave é a oclusão sobre a camada de trás e
+       a luz da crista vem de cima. */
     --colina-1: color-mix(in srgb, var(--lima) 55%, var(--floresta));
     --colina-2: var(--floresta);
     --colina-3: var(--profundo);
-    --colina-sombra: rgba(6, 18, 12, .34);
+    --colina-sombra: rgba(6, 18, 12, .3);
+    --colina-sombra-suave: rgba(6, 18, 12, .28);
+    --colina-luz: rgba(255, 255, 255, .34);
+    --colina-borda: 2.5px;
+    --colina-oclusao: -9px;
+    --colina-desfoque: 14px;
     --colinas-h: clamp(110px, 17vh, 200px);
 
     /* Folhas: cada seção se apoia sobre a anterior. O raio também é o
@@ -171,6 +178,9 @@
   @media (max-width: 640px) {
     :root {
       --folha-raio: 24px;
+      --colina-oclusao: -5px;
+      --colina-desfoque: 7px;
+      --colina-borda: 1.75px;
       --header-h: 76px;
     }
   }
@@ -358,6 +368,7 @@
 
   .dist-modal__painel {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto auto minmax(0px, 1fr);
     height: 100%;
   }
@@ -367,9 +378,14 @@
     align-items: center;
     justify-content: space-between;
     gap: 2rem;
+    min-width: 0;
     padding: 1.5rem clamp(1.25rem, 4vw, 2.5rem);
     border-bottom: 1px solid var(--hairline);
     background: rgba(255, 255, 255, 0.96);
+  }
+
+  .dist-modal__cabecalho > div {
+    min-width: 0;
   }
 
   .dist-modal__cabecalho h2 {
@@ -414,6 +430,7 @@
   }
 
   .dist-modal__busca-wrap {
+    min-width: 0;
     padding: 0.9rem clamp(1.25rem, 4vw, 2.5rem);
     background: var(--nevoa);
     border-bottom: 1px solid var(--hairline);
@@ -442,6 +459,7 @@
     padding: 0px 2.8rem 0px 3rem;
     border-radius: 999px;
     border: 1px solid var(--hairline);
+    background: var(--branco);
     color: var(--ink);
     font-family: var(--f-texto);
     font-size: 0.92rem;
@@ -470,6 +488,7 @@
   .dist-modal__busca-limpar {
     position: absolute;
     right: 0.65rem;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
     width: 30px;
@@ -484,10 +503,12 @@
     transition: background var(--dur) var(--ease), color var(--dur) var(--ease), transform var(--dur) var(--ease);
   }
 
-  .dist-modal__busca-limpar:hover {
-    background: var(--floresta);
-    color: rgb(255, 255, 255);
-    transform: scale(1.05);
+  @media (hover: hover) {
+    .dist-modal__busca-limpar:hover {
+      background: var(--floresta);
+      color: rgb(255, 255, 255);
+      transform: scale(1.05);
+    }
   }
 
   .dist-modal__busca-limpar svg {
@@ -496,6 +517,7 @@
   }
 
   .dist-modal__corpo {
+    min-width: 0;
     min-height: 0px;
     padding: 1.25rem clamp(1.25rem, 4vw, 2.5rem) 2.5rem;
     overflow-y: auto;
@@ -514,6 +536,10 @@
     margin-top: 1.5rem;
   }
 
+  .dist-regiao {
+    min-width: 0;
+  }
+
   .dist-regiao h4 {
     margin: 0px 0px 1rem;
     color: var(--floresta);
@@ -522,17 +548,23 @@
 
   .dist-regiao__grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 0.8rem;
   }
 
   .dist-card {
+    min-width: 0;
     scroll-margin-top: 1rem;
     padding: 0.85rem 1rem;
     border: 1px solid var(--hairline);
     border-radius: 14px;
     background: var(--branco);
     transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease), transform var(--dur) var(--ease);
+  }
+
+  .dist-card.selecionado {
+    border-color: var(--lima);
+    box-shadow: 0 0 0 3px rgba(169, 200, 79, .24);
   }
 
   .dist-card__segmento {
@@ -563,6 +595,7 @@
     padding: 0.1rem 0px;
     display: inline-flex;
     align-items: center;
+    color: var(--floresta);
     font-size: 0.78rem;
     font-weight: 600;
     text-decoration: none;
@@ -653,9 +686,42 @@
   }
 
   .dist-card__contatos a.dist-card__wa {
+    align-self: flex-start;
+    padding: .28rem .72rem;
     border-radius: 999px;
     background: rgb(233, 246, 238);
     color: rgb(18, 76, 45);
+  }
+
+  @media (max-width: 920px) {
+    .dist-regiao__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 640px) {
+    .dist-modal {
+      width: calc(100% - 1rem);
+      height: min(90svh, 820px);
+    }
+
+    .dist-modal__cabecalho {
+      align-items: flex-start;
+      gap: 1rem;
+      padding: 1.15rem 1.1rem;
+    }
+
+    .dist-modal__busca-wrap {
+      padding: .8rem 1.1rem;
+    }
+
+    .dist-modal__corpo {
+      padding: 1rem 1.1rem 2rem;
+    }
+
+    .dist-regiao__grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 
   @keyframes dist-modal-entrada { 
@@ -884,9 +950,19 @@
     --folhas-sombra: rgba(0, 0, 0, .3);
   }
 
-  /* ---------- Colinas: só no rodapé ----------
-     A paisagem da home e as duas colinas das páginas internas. As camadas
-     são <svg><use> com preserveAspectRatio="none". */
+  /* ---------- Colinas: só no rodapé, em papel grosso iluminado ----------
+     A paisagem da home e as duas colinas das páginas internas. Cada camada
+     é um <svg preserveAspectRatio="none"> com três <use> das formas que o
+     próprio rodapé define (.colinas-defs): a forma na cor da camada, o
+     volume (luz no topo, base mais escura, #colina-volume) e a borda clara
+     da crista, que não deforma com a escala (vector-effect no path). */
+  .colinas-defs {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+  }
+
   .colinas {
     position: absolute;
     inset: auto 0 -1px 0;
@@ -901,8 +977,14 @@
     width: 100%;
     height: calc(var(--colinas-h) * var(--alt, 1));
     fill: var(--cor);
-    /* Sombra dura para cima: a camada de trás recebe a sombra da da frente. */
-    filter: drop-shadow(0 calc(var(--papel-passo) * -1) 0 var(--colina-sombra));
+    /* Para cima, sobre a camada de trás: o filete nítido do corte e a
+       oclusão suave entre os papéis. */
+    filter:
+      drop-shadow(0 -1px 0 var(--colina-sombra))
+      drop-shadow(0 var(--colina-oclusao) var(--colina-desfoque) var(--colina-sombra-suave));
+    /* A sombra só sobe: o recorte aberto para cima corta o que o desfoque
+       espalharia abaixo da base, sobre o topo do rodapé. */
+    clip-path: inset(-60% 0 0 0);
     translate: 0 var(--entra, 0%);
     /* --dy: parallax por rolagem (movimento.js). --px: ponteiro no hero
        (banners-3d.js), escalado por --vx em cada camada. */
@@ -932,6 +1014,22 @@
     --cor: var(--c4, var(--creme));
     --alt: var(--a4, .8);
     --i: 3;
+  }
+
+  .colinas__volume {
+    fill: url(#colina-volume);
+  }
+
+  /* O plano que emenda no fundo do rodapé não escurece a base. */
+  .colinas__camada--fecho .colinas__volume {
+    fill: url(#colina-volume-fecho);
+  }
+
+  .colinas__borda {
+    fill: none;
+    stroke: var(--colina-luz);
+    stroke-width: var(--colina-borda);
+    stroke-linecap: round;
   }
 
   /* Com JavaScript as camadas sobem ao entrar na seção; sem ele ficam no lugar. */
@@ -1411,8 +1509,9 @@
     transition: opacity var(--dur-3) var(--ease), transform var(--dur-3) var(--ease);
   }
 
-  /* Só aparece depois do hero e some quando o rodapé entra na tela. */
-  .atendimento-dock:not(.visivel):not(.aberto) {
+  /* Só aparece depois do hero e some quando o rodapé entra na tela ou o menu abre. */
+  .atendimento-dock:not(.visivel):not(.aberto),
+  body.menu-aberto .atendimento-dock {
     opacity: 0;
     transform: translateY(14px);
     visibility: hidden;

@@ -2,7 +2,7 @@
 
     python3 -B scripts/validar_sistema.py
 
-  1. As quatro famílias carregam (Bricolage, Anybody, Chakra Petch, Figtree).
+  1. As três famílias carregam (Bricolage, Chakra Petch, Figtree); a Anybody saiu.
   2. Cada linha do título do hero cabe numa linha em 1920/1280/1024/768/390.
   3. Nas seções já reconstruídas: nada abaixo de 12px e caixa alta só em
      nome e subtítulo de produto.
@@ -17,6 +17,7 @@
      sobre clara.
  10. Arquivos: toda regra dentro de @layer, !important só na camada reset,
      nenhuma página carregando o legado e nenhuma Spline Sans Mono.
+ 11. Colinas em papel grosso iluminado: forma, volume e borda em cada camada.
 
 SECOES_NOVAS cresce a cada fase, conforme as seções são reconstruídas.
 """
@@ -36,7 +37,7 @@ SECOES_NOVAS = [".site-header", ".hero", ".especies", ".campanhas",
 SECOES_CATALOGO = [".site-header", ".catalogo-hero", ".catalogo-barra", ".catalogo-recortes",
                    ".catalogo-vitrine", ".catalogo", ".produto-modal", ".rodape"]
 SECOES_PRODUTO = [".site-header", ".produto-hero", ".produto-corpo", ".rodape"]
-FAMILIAS = ["Bricolage Grotesque", "Anybody", "Chakra Petch", "Figtree"]
+FAMILIAS = ["Bricolage Grotesque", "Chakra Petch", "Figtree"]
 LARGURAS = [(1920, 1080), (1280, 800), (1024, 768), (768, 1024), (390, 844)]
 
 falhas = []
@@ -74,7 +75,7 @@ async def titulo(cdp, amb):
               return [linhas(document.querySelector('.hero__t1')), linhas(document.querySelector('.hero__t2'))];
             })()
         """)
-        checa(f"{larg}px: linha condensada e linha extralarga", n == [1, 1], str(n))
+        checa(f"{larg}px: linha condensada e segunda linha, uma linha cada", n == [1, 1], str(n))
 
 
 async def tipografia(cdp, amb):
@@ -442,6 +443,8 @@ def camadas_e_fontes():
     checa("nenhuma página carrega o legado", not any("legado.css" in p for p in paginas))
     checa("Spline Sans Mono fora das páginas e do CSS",
           not any("Spline" in p for p in paginas) and not any("Spline" in c.read_text(encoding="utf-8") or "--f-mono" in c.read_text(encoding="utf-8") for c in (raiz / "css").glob("*.css")))
+    checa("títulos numa família só: Anybody fora das páginas e do CSS",
+          not any("Anybody" in p for p in paginas) and not any("Anybody" in c.read_text(encoding="utf-8") or "--f-larga" in c.read_text(encoding="utf-8") for c in (raiz / "css").glob("*.css")))
 
 
 async def colinas_no_rodape(cdp, amb):
@@ -451,7 +454,7 @@ async def colinas_no_rodape(cdp, amb):
         await cdp.ir(amb.url(pagina))
         r = await cdp.js("""
             (() => {
-              const todas = [...document.querySelectorAll('.colinas, .colinas__camada, [class*="colina"], use[href*="colinas.svg"]')];
+              const todas = [...document.querySelectorAll('.colinas, .colinas__camada, [class*="colina"], use[href^="#colina"]')];
               const fora = todas.filter(el => !el.closest('footer'))
                 .map(el => (el.getAttribute('class') || el.getAttribute('href') || el.tagName).slice(0, 40));
               return { total: todas.length, fora: [...new Set(fora)] };
@@ -459,6 +462,28 @@ async def colinas_no_rodape(cdp, amb):
         """)
         checa(f"{pagina}: colinas só no rodapé", not r["fora"] and r["total"] > 0,
               ("; ".join(r["fora"][:5]) or f"{r['total']} peças, todas no rodapé"))
+        # Papel grosso iluminado: cada camada tem forma, volume e borda da crista,
+        # o volume aponta para um gradiente da página e a borda não deforma.
+        rel = await cdp.js("""
+            (() => {
+              const camadas = [...document.querySelectorAll('.colinas__camada')];
+              const ruins = [];
+              camadas.forEach((c, i) => {
+                const forma = c.querySelector('.colinas__forma'), vol = c.querySelector('.colinas__volume'),
+                      borda = c.querySelector('.colinas__borda');
+                if (!forma || !vol || !borda) { ruins.push(i + ': falta peça'); return; }
+                const fill = getComputedStyle(vol).fill;
+                const id = (fill.match(/#([\\w-]+)/) || [])[1];
+                if (!id || !document.getElementById(id)) ruins.push(i + ': volume sem gradiente (' + fill + ')');
+                const crista = document.querySelector(borda.getAttribute('href'));
+                if (!crista || crista.getAttribute('vector-effect') !== 'non-scaling-stroke') ruins.push(i + ': borda deforma');
+                if (getComputedStyle(borda).stroke === 'none') ruins.push(i + ': borda sem traço');
+              });
+              return { n: camadas.length, ruins };
+            })()
+        """)
+        checa(f"{pagina}: colinas com relevo (forma, volume e borda)", rel["n"] > 0 and not rel["ruins"],
+              "; ".join(rel["ruins"][:4]) or f"{rel['n']} camadas")
 
 
 async def header_adaptativo(cdp, amb):

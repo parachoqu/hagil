@@ -121,6 +121,14 @@
       toggle.setAttribute("aria-expanded", String(abrir));
       document.body.classList.toggle("menu-aberto", abrir);
       if (abrir) {
+        const dockMenu = document.getElementById("atendimento-dock-menu");
+        const dockBtn = document.getElementById("atendimento-dock-btn");
+        const dockEl = document.getElementById("atendimento-dock");
+        if (dockMenu && !dockMenu.hidden) {
+          dockMenu.hidden = true;
+          if (dockBtn) dockBtn.setAttribute("aria-expanded", "false");
+          if (dockEl) dockEl.classList.remove("aberto");
+        }
         const primeiro = focaveis()[0];
         if (primeiro) primeiro.focus({ preventScroll: true });
       }
@@ -430,9 +438,24 @@
      ============================================================ */
   const dadosDist = window.HAGIL_DISTRIBUIDORES;
 
+  const dataSnapshotDist = (() => {
+    const raw = dadosDist?.snapshot?.data;
+    if (typeof raw !== "string") return "";
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(raw.trim());
+    return m ? `${m[3]}/${m[2]}/${m[1]}` : raw;
+  })();
+
+  const notaSnapshotDist = dataSnapshotDist
+    ? `Dados oficiais capturados em ${dataSnapshotDist}. Confirme disponibilidade e área de atendimento antes da compra.`
+    : "Confirme disponibilidade e área de atendimento antes da compra.";
+
   function garanteModalDistribuidores() {
     let modal = document.getElementById("modal-distribuidores");
-    if (modal) return modal;
+    if (modal) {
+      const nota = modal.querySelector("#dist-modal-nota");
+      if (nota) nota.textContent = notaSnapshotDist;
+      return modal;
+    }
 
     const tpl = document.createElement("div");
     tpl.innerHTML = `<dialog class="dist-modal" id="modal-distribuidores" aria-labelledby="dist-modal-titulo" aria-describedby="dist-modal-nota">
@@ -469,7 +492,7 @@
           <div class="dist-modal__ufs" id="dist-modal-ufs" role="group" aria-label="Filtrar por estado (UF)"></div>
         </div>
         <div class="dist-modal__corpo">
-          <p class="dist-modal__nota" id="dist-modal-nota">Dados oficiais capturados em 24/08/2026. Confirme disponibilidade e área de atendimento antes da compra.</p>
+          <p class="dist-modal__nota" id="dist-modal-nota">${escapa(notaSnapshotDist)}</p>
           <div class="dist__lista" id="dist-lista"></div>
           <p class="dist__vazio" id="dist-vazio" hidden>Nenhum distribuidor encontrado para este filtro.</p>
         </div>
@@ -626,7 +649,7 @@
             .map((item) => {
               const cobertura =
                 item.segmento === "grandes" && item.cobertura > 1
-                  ? ` • cobertura cadastrada em ${item.cobertura} municípios${
+                  ? `, cobertura cadastrada em ${item.cobertura} municípios${
                       item.ufs?.length ? ` (${item.ufs.join(", ")})` : ""
                     }`
                   : "";
@@ -639,7 +662,7 @@
             })
             .join("");
           return `<section class="dist-regiao" aria-labelledby="regiao-${regiao.toLowerCase().replace(/[^a-z]/g, "-")}">
-            <h4 id="regiao-${regiao.toLowerCase().replace(/[^a-z]/g, "-")}">${regiao} • ${regionais.length}</h4>
+            <h4 id="regiao-${regiao.toLowerCase().replace(/[^a-z]/g, "-")}">${regiao} (${regionais.length})</h4>
             <div class="dist-regiao__grid">${fichas}</div>
           </section>`;
         })
@@ -657,7 +680,7 @@
       const detalhes = [];
       if (ufAtiva) detalhes.push(`UF: ${ufAtiva}`);
       if (termoBusca) detalhes.push(`busca "${termoBusca}"`);
-      const sufixo = detalhes.length ? ` (${detalhes.join(" · ")})` : "";
+      const sufixo = detalhes.length ? ` (${detalhes.join(", ")})` : "";
       contagemDist.textContent = `${itens.length} ${
         itens.length === 1 ? "distribuidor encontrado" : "distribuidores encontrados"
       }${sufixo}`;
@@ -1010,6 +1033,11 @@
       };
     };
 
+    const totalPontos = Array.isArray(dadosDist?.items) ? dadosDist.items.length : 72;
+    const totalRegioes = Array.isArray(dadosDist?.items)
+      ? new Set(dadosDist.items.map((i) => i.regiao).filter(Boolean)).size || 5
+      : 5;
+
     const dock = document.createElement("div");
     dock.className = "atendimento-dock";
     dock.id = "atendimento-dock";
@@ -1025,7 +1053,7 @@
           </span>
           <span>
             <strong>Falar no WhatsApp</strong>
-            <small>(33) 99970-9559 · Matriz</small>
+            <small>(33) 99970-9559, Matriz</small>
           </span>
         </a>
         <button class="atendimento-dock__acao" type="button" id="atendimento-dock-dist">
@@ -1034,7 +1062,7 @@
           </span>
           <span>
             <strong>Encontrar distribuidor</strong>
-            <small>72 pontos nas 5 regiões</small>
+            <small>${totalPontos} pontos nas ${totalRegioes} regiões</small>
           </span>
         </button>
       </div>

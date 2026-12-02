@@ -87,7 +87,7 @@
         color-mix(in srgb, var(--cena-luz) 8%, transparent) 44%,
         transparent 72%),
       linear-gradient(94deg,
-        color-mix(in srgb, var(--campaign-bg) 82%, transparent) 0 22%,
+        color-mix(in srgb, var(--veu-cor, var(--campaign-bg)) var(--veu-forca, 82%), transparent) 0 22%,
         color-mix(in srgb, var(--campaign-bg) 58%, transparent) 44%,
         color-mix(in srgb, var(--campaign-bg) 26%, transparent) 62%,
         color-mix(in srgb, var(--campaign-bg) 8%, transparent) 80%,
@@ -166,6 +166,8 @@
 
   .campanha--dynamis {
     --campaign-bg: #174A34;
+    --veu-cor: color-mix(in srgb, var(--profundo) 58%, var(--floresta));
+    --veu-forca: 88%;
     --campaign-accent: #C38B32;
     --cena-luz: var(--ocre);
     --chao-tinta: #14301D;
@@ -597,6 +599,7 @@
 
   .editorial-modal__painel {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto minmax(0px, 1fr);
     max-height: min(86vh, 840px);
   }
@@ -1004,7 +1007,8 @@
     max-width: 40rem;
   }
 
-  /* Duas vozes: uma linha condensada e alta, outra extralarga e baixa. */
+  /* Uma família, duas larguras: a linha 1 condensada e alta, a linha 2 na
+     largura normal da Bricolage, mais baixa e em lima. */
   .hero__titulo {
     margin: 0;
     font-size: clamp(2.75rem, .9rem + 5.1vw, 5.25rem);
@@ -1027,13 +1031,13 @@
   }
 
   .hero__t2 {
-    margin-top: .24em;
-    font-family: var(--f-larga);
-    font-weight: 800;
-    font-stretch: 138%;
-    font-size: .5em;
+    margin-top: .2em;
+    font-family: var(--f-display);
+    font-weight: 700;
+    font-stretch: 100%;
+    font-size: .64em;
     line-height: 1;
-    letter-spacing: -.01em;
+    letter-spacing: -.012em;
     color: var(--lima);
   }
 
@@ -1044,7 +1048,7 @@
   }
 
   .js .hero__titulo:not(.aberta) .hero__t2 {
-    font-stretch: 100%;
+    font-stretch: 80%;
   }
 
   .hero__titulo.aberta .hero__t1,
@@ -1226,6 +1230,25 @@
 
     .hero__claims {
       font-size: .9rem;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .hero__conteudo {
+      width: 100%;
+      min-width: 0;
+    }
+
+    .hero__titulo {
+      font-size: clamp(2.15rem, .4rem + 9.6vw, 2.95rem);
+    }
+
+    .hero__claims {
+      font-size: .85rem;
+    }
+
+    .hero__claims li+li::before {
+      margin-inline: .5rem;
     }
   }
 
@@ -2173,9 +2196,9 @@
   }
 
   .credencial__marca--ano {
-    font-family: var(--f-larga);
-    font-size: 2.6rem;
-    font-stretch: 140%;
+    font-family: var(--f-display);
+    font-size: 2.9rem;
+    font-stretch: 100%;
     font-weight: 800;
     line-height: 1;
     letter-spacing: -.01em;
@@ -2184,9 +2207,9 @@
 
   .credencial__marca--mapa {
     gap: .55rem;
-    font-family: var(--f-larga);
-    font-size: 1.55rem;
-    font-stretch: 130%;
+    font-family: var(--f-display);
+    font-size: 1.7rem;
+    font-stretch: 100%;
     font-weight: 800;
     color: var(--marinho);
   }
@@ -2993,7 +3016,8 @@
      A chamada é uma folha lisa. A paisagem pertence ao rodapé da home
      (.rodape--paisagem): fica por cima da borda dele e sobe sobre o pé
      da chamada, que reserva a altura no padding de baixo. Tem quatro
-     planos de colina; entre eles ficam o cavalo, a prateleira de
+     planos de colina em papel grosso iluminado (relevo no núcleo, em
+     .colinas__camada); entre eles ficam o cavalo, a prateleira de
      embalagens com a galinha e o suíno, e cada plano cobre o contato do
      anterior com o chão. O último plano é profundo e emenda no rodapé.
      A chamada não isola as camadas: o texto dela (z-index 6) fica acima
@@ -3039,22 +3063,22 @@
   }
 
   .chamada__t2 {
-    margin-top: .12em;
-    font-family: var(--f-larga);
-    font-size: clamp(1.45rem, .75rem + 2.4vw, 2.85rem);
-    font-stretch: 138%;
-    font-weight: 800;
+    margin-top: .1em;
+    font-family: var(--f-display);
+    font-size: clamp(1.75rem, .95rem + 2.9vw, 3.4rem);
+    font-stretch: 100%;
+    font-weight: 700;
     line-height: 1.04;
-    letter-spacing: -.01em;
+    letter-spacing: -.012em;
   }
 
-  /* A mesma abertura de largura do hero: a voz larga chega condensada. */
+  /* A mesma abertura de largura do hero: a segunda linha chega condensada. */
   .chamada__t2 {
     transition: font-stretch 1100ms var(--ease-saida) 260ms;
   }
 
   .js .chamada__titulo:not(.aberta) .chamada__t2 {
-    font-stretch: 100%;
+    font-stretch: 80%;
   }
 
   .chamada__apoio {
@@ -3210,8 +3234,7 @@
     }
 
     .chamada__t2 {
-      font-size: clamp(1.1rem, .35rem + 4.6vw, 1.45rem);
-      font-stretch: 128%;
+      font-size: clamp(1.35rem, .5rem + 5.4vw, 1.75rem);
     }
 
     .paisagem {

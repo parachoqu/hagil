@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" href="img/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@100..150,700..900&family=Bricolage+Grotesque:opsz,wdth,wght@96,75..100,500..800&family=Chakra+Petch:wght@400;700&family=Figtree:wght@400..700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@96,75..100,500..800&family=Chakra+Petch:wght@400;700&family=Figtree:wght@400..700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/nucleo.css">
 <link rel="stylesheet" href="css/produto.css">
 <!-- Marca a página antes da primeira pintura: entradas e colinas só começam
@@ -43,9 +43,31 @@
 </main>
 
 <footer class="rodape rodape--colinas" id="contato">
+  <svg class="colinas-defs" width="0" height="0" aria-hidden="true" focusable="false">
+    <defs>
+      <!-- Papel grosso iluminado: volume por luminância (luz de cima, base
+           mais escura), igual sobre qualquer cor de colina. -->
+      <linearGradient id="colina-volume" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#fff" stop-opacity=".16"/>
+        <stop offset=".22" stop-color="#fff" stop-opacity="0"/>
+        <stop offset=".55" stop-color="#000" stop-opacity="0"/>
+        <stop offset="1" stop-color="#000" stop-opacity=".28"/>
+      </linearGradient>
+      <!-- O plano que emenda no fundo do rodapé só recebe a luz do topo:
+           a base fica na cor exata do rodapé, sem degrau. -->
+      <linearGradient id="colina-volume-fecho" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#fff" stop-opacity=".16"/>
+        <stop offset=".22" stop-color="#fff" stop-opacity="0"/>
+      </linearGradient>
+      <path id="colina-h5" d="M0,160 C180,120 330,130 480,190 C620,245 820,250 960,190 C1100,130 1280,115 1440,150 L1440,400 L0,400 Z"/>
+      <path id="colina-h5-crista" d="M0,160 C180,120 330,130 480,190 C620,245 820,250 960,190 C1100,130 1280,115 1440,150" vector-effect="non-scaling-stroke"/>
+      <path id="colina-h6" d="M0,300 C120,280 240,285 360,300 C520,320 640,320 800,300 C960,280 1100,282 1240,300 C1330,310 1390,308 1440,302 L1440,400 L0,400 Z"/>
+      <path id="colina-h6-crista" d="M0,300 C120,280 240,285 360,300 C520,320 640,320 800,300 C960,280 1100,282 1240,300 C1330,310 1390,308 1440,302" vector-effect="non-scaling-stroke"/>
+    </defs>
+  </svg>
   <div class="colinas colinas--rodape" aria-hidden="true">
-    <svg class="colinas__camada" viewBox="0 0 1440 400" preserveAspectRatio="none"><use href="assets/svg/colinas.svg#h5"/></svg>
-    <svg class="colinas__camada" viewBox="0 0 1440 400" preserveAspectRatio="none"><use href="assets/svg/colinas.svg#h6"/></svg>
+    <svg class="colinas__camada" viewBox="0 0 1440 400" preserveAspectRatio="none"><use class="colinas__forma" href="#colina-h5"/><use class="colinas__volume" href="#colina-h5"/><use class="colinas__borda" href="#colina-h5-crista"/></svg>
+    <svg class="colinas__camada colinas__camada--fecho" viewBox="0 0 1440 400" preserveAspectRatio="none"><use class="colinas__forma" href="#colina-h6"/><use class="colinas__volume" href="#colina-h6"/><use class="colinas__borda" href="#colina-h6-crista"/></svg>
   </div>
   <div class="container rodape__grade">
     <div class="rodape__marca">
