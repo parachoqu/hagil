@@ -187,6 +187,13 @@
     --z-modal: 100;
   }
 
+  @media (min-width: 1280px) and (hover: hover) and (pointer: fine) {
+    :root {
+      --container: 1560px;
+      --margem: 48px;
+    }
+  }
+
   @media (max-width: 640px) {
     :root {
       --folha-raio: 24px;

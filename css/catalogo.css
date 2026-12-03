@@ -2,7 +2,7 @@
    Catálogo e modal rápido de produto — sistema "Campo em camadas"
    Camada `secoes`. Depende de css/nucleo.css (tokens, .btn,
    .link-texto, .pilula, .papel, .folha, .folhas, .nome-produto).
-   Contrato de breakpoints: 1180px, 920px e 640px.
+   Breakpoints: 1180px, 920px e 640px; desktop amplo em 1280px e 1600px.
    ============================================================ */
 @layer secoes {
 
@@ -174,6 +174,7 @@
      sobre o pé do hero. overflow: clip recorta os cantos da barra em
      repouso sem quebrar o sticky (clip não cria área de rolagem). */
   .catalogo-folha {
+    --catalogo-barra-h: 60px;
     overflow: clip;
     background: var(--creme);
   }
@@ -188,7 +189,7 @@
     position: sticky;
     top: var(--header-h);
     z-index: 40;
-    height: 60px;
+    height: var(--catalogo-barra-h);
     background: color-mix(in srgb, var(--creme) 94%, #fff);
     -webkit-backdrop-filter: blur(14px);
     backdrop-filter: blur(14px);
@@ -372,6 +373,10 @@
     list-style: none;
   }
 
+  .catalogo-vitrine__atalho {
+    display: none;
+  }
+
   .vitrine-card {
     --tinta: var(--floresta);
     grid-column: span 3;
@@ -434,6 +439,32 @@
     margin: 0;
     padding: 0 12px 12px 0;
     list-style: none;
+  }
+
+  @media (min-width: 1280px) and (hover: hover) and (pointer: fine) {
+    .catalogo-vitrine__atalho {
+      display: inline-flex;
+    }
+
+    .catalogo__grade-head h2 {
+      scroll-margin-block-start: calc(var(--header-h) + var(--catalogo-barra-h) + 1rem);
+    }
+
+    .catalogo-vitrine__grid,
+    .catalogo__grid {
+      padding-inline-end: 24px;
+    }
+
+    .catalogo__grid .card-prod__palco {
+      width: 100%;
+      max-height: 15.5rem;
+    }
+  }
+
+  @media (min-width: 1600px) and (hover: hover) and (pointer: fine) {
+    .catalogo__grid {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
   }
 
   .card-prod {
@@ -980,7 +1011,7 @@
       display: flex;
       align-items: center;
       gap: .75rem;
-      height: 60px;
+      height: var(--catalogo-barra-h);
       padding-inline: var(--margem);
       background: color-mix(in srgb, var(--creme) 94%, #fff);
       -webkit-backdrop-filter: blur(14px);

@@ -2,7 +2,7 @@
    Página de produto — sistema "Campo em camadas"
    Camada `secoes`. Depende de css/nucleo.css (tokens, .btn,
    .link-texto, .pilula, .papel, .folha, .folhas, .nome-produto).
-   Contrato de breakpoints: 1180px, 920px e 640px.
+   Layout compacto: 1180px, 920px e 640px. Desktop amplo: 1280px e 1440px.
    ============================================================ */
 @layer secoes {
 
@@ -728,8 +728,63 @@
   }
 
   /* ----------------------------------------------------------
-     04 · RESPONSIVIDADE (contrato único: 1180 / 920 / 640)
+     04 · RESPONSIVIDADE
      ---------------------------------------------------------- */
+  @media (min-width: 1280px) and (hover: hover) and (pointer: fine) {
+    .produto-hero__inner {
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr);
+    }
+
+    .produto-hero__palco {
+      width: min(100%, 36rem);
+      justify-self: center;
+    }
+
+    .produto-hero--largo .produto-hero__palco {
+      align-self: center;
+    }
+
+    .produto__packshot--largo {
+      width: min(100%, 32rem);
+      max-width: 100%;
+    }
+
+    .produto-corpo__grid {
+      grid-template-columns: minmax(0, 1fr) clamp(21rem, 28vw, 26rem);
+      row-gap: 2rem;
+    }
+
+    .produto-lateral {
+      position: static;
+    }
+
+    .ficha-linhas__texto-tecnico {
+      max-width: 65ch;
+    }
+
+    .produto-corpo__grid > .ficha-painel--dist,
+    .produto-corpo__grid > .produto__aviso {
+      grid-column: 1 / -1;
+    }
+
+    .produto-corpo__grid > .ficha-painel--dist {
+      margin-inline-end: 12px;
+    }
+
+    .prod-dist__controles {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+      align-items: start;
+      gap: 1.5rem;
+    }
+  }
+
+  @media (min-width: 1440px) and (hover: hover) and (pointer: fine) {
+    .prod-dist__grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
   @media (max-width: 1180px) {
     .produto-corpo__grid {
       grid-template-columns: minmax(0, 1.35fr) minmax(16.5rem, .85fr);

@@ -962,6 +962,16 @@
 
   leUrl();
   aplica(true);
+  const atalhoGrade = document.getElementById("catalogo-ver-todos");
+  if (atalhoGrade && gradeTitulo) {
+    atalhoGrade.hidden = false;
+    atalhoGrade.addEventListener("click", (e) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      gradeTitulo.focus({ preventScroll: true });
+      gradeTitulo.scrollIntoView({ block: "start" });
+    });
+  }
   if (estado.produto) {
     const card = document.querySelector('a[data-produto-id="' + estado.produto + '"]');
     abreModalProduto(estado.produto, card, true);

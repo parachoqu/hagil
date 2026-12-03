@@ -270,6 +270,20 @@
         (100% - var(--container)) / 2 + var(--banner-area-segura));
   }
 
+  @media (min-width: 1280px) and (hover: hover) and (pointer: fine) {
+    .campanha {
+      --recuo-editorial: calc(max(var(--margem), (100% - var(--container)) / 2) + var(--banner-area-segura));
+    }
+
+    .campanha:not(.campanha--espelhada) .campanha__editorial {
+      margin-left: var(--recuo-editorial);
+    }
+
+    .campanha--espelhada .campanha__editorial {
+      margin-right: var(--recuo-editorial);
+    }
+  }
+
   .campanha--espelhada .campanha__palco {
     inset: 0px 54% 0px 0px;
   }

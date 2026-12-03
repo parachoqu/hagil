@@ -245,7 +245,7 @@
       ([rotulo, valor]) =>
         '<div class="ficha-linhas__item"><dt>' +
         esc(rotulo) +
-        "</dt><dd>" +
+        '</dt><dd class="ficha-linhas__texto-tecnico">' +
         esc(valor) +
         "</dd></div>"
     )
@@ -457,6 +457,31 @@
     "</div>" +
     "</aside>" +
     "</div></section>";
+
+  // A faixa muda de posição no DOM para a navegação por Tab seguir a leitura.
+  const desktopAmplo = window.matchMedia("(min-width: 1280px) and (hover: hover) and (pointer: fine)");
+  const colunas = raiz.querySelector(".produto-corpo__grid");
+  const ficha = colunas.querySelector(".ficha");
+  const distribuidores = ficha.querySelector("#produto-distribuidores");
+  const aviso = ficha.querySelector(".produto__aviso");
+
+  function posicionaDistribuidores() {
+    const destino = desktopAmplo.matches ? colunas : ficha;
+    if (distribuidores.parentNode === destino) return;
+
+    const foco = distribuidores.contains(document.activeElement) ? document.activeElement : null;
+    const selecao = foco && foco.id === "prod-dist-busca"
+      ? [foco.selectionStart, foco.selectionEnd, foco.selectionDirection]
+      : null;
+    destino.append(distribuidores, aviso);
+    if (foco) {
+      foco.focus({ preventScroll: true });
+      if (selecao) foco.setSelectionRange(...selecao);
+    }
+  }
+
+  posicionaDistribuidores();
+  desktopAmplo.addEventListener("change", posicionaDistribuidores);
 
   if (window.HAGIL_MOV && typeof window.HAGIL_MOV.varrer === "function") {
     window.HAGIL_MOV.varrer(raiz);
