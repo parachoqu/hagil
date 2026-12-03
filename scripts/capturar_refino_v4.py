@@ -1,6 +1,8 @@
 """Capturas do refino v4 (Campo em camadas) → prints/refino_v4/
 
-Modos: home | desktop | mobile | sweep | movimento | tudo (padrão).
+Modos: home | desktop | mobile | sweep | movimento | modais | tudo (padrão).
+`modais` refaz só os prints dos três modais (15, 17 e 18), no desktop e no
+celular.
 
 As capturas estáticas usam prefers-reduced-motion para fotografar o estado
 final de projeto (sem depender de tempo). O modo `movimento` roda sem
@@ -76,6 +78,10 @@ async def catalogo(cdp, amb, pre):
     await cdp.assentar(neutralizar=True)
     await recorta_primeiro(cdp, ["section.catalogo-vitrine"], SAIDA / f"{pre}_11_catalogo_vitrine.png")
     await recorta_primeiro(cdp, ["section.catalogo"], SAIDA / f"{pre}_12_catalogo_grade.png")
+    await modal_produto(cdp, amb, pre)
+
+
+async def modal_produto(cdp, amb, pre):
     await cdp.ir(amb.url("produtos.html?produto=dynamis-mh1000"))
     await cdp.assentar(neutralizar=False)
     await asyncio.sleep(0.3)
@@ -95,14 +101,32 @@ async def produto(cdp, amb, pre):
     await recorta_primeiro(cdp, ["section.produto-hero"], SAIDA / f"{pre}_13c_produto_hero_entherikos.png")
 
 
-async def modais_e_menu(cdp, amb, pre, mobile):
+# Abre um artigo do acervo pelo id, trocando de aba se ele não estiver na
+# aba visível.
+ABRE_LEITOR = """(async (id) => {
+  let b = document.querySelector(`[data-editorial-id="${id}"]`);
+  if (!b) for (const aba of document.querySelectorAll('[data-editorial-tipo]')) {
+    aba.click(); await new Promise(r => setTimeout(r, 80));
+    b = document.querySelector(`[data-editorial-id="${id}"]`); if (b) break; }
+  if (!b) return false; b.click(); return true; })"""
+
+
+async def modais_e_menu(cdp, amb, pre, mobile, com_menu=True):
     await cdp.ir(amb.url("index.html"))
     await cdp.assentar(neutralizar=False)
     await cdp.js("document.querySelector('[data-abrir-distribuidores]')?.click()")
     await asyncio.sleep(0.6)
     await cdp.tela(SAIDA / f"{pre}_15_modal_distribuidores.png")
     await cdp.js("document.querySelector('dialog[open]')?.close()")
-    if mobile:
+    # Leitor do acervo com o artigo mais longo: no desktop aparecem a coluna
+    # de leitura e a lateral com produtos e botões.
+    if await cdp.js(f"({ABRE_LEITOR})('artigo-glandula-mamaria')", aguarda=True):
+        await asyncio.sleep(0.6)
+        await cdp.tela(SAIDA / f"{pre}_18_modal_acervo.png")
+    else:
+        print("  [!] artigo da glândula mamária não encontrado no acervo")
+    await cdp.js("document.querySelectorAll('dialog[open]').forEach(d => d.close())")
+    if mobile and com_menu:
         await cdp.js("document.querySelector('.menu-toggle')?.click()")
         await asyncio.sleep(0.5)
         await cdp.tela(SAIDA / f"{pre}_16_menu_aberto.png")
@@ -208,6 +232,14 @@ async def main(modo):
             await catalogo(cdp, amb, "desktop")
             await cdp.viewport(390, 844, dsf=2, mobile=True, sem_barras=True)
             await catalogo(cdp, amb, "mobile")
+        if modo == "modais":
+            await cdp.movimento_reduzido(True)
+            await cdp.viewport(1440, 900, dsf=1, sem_barras=True)
+            await modais_e_menu(cdp, amb, "desktop", mobile=False)
+            await modal_produto(cdp, amb, "desktop")
+            await cdp.viewport(390, 844, dsf=2, mobile=True, sem_barras=True)
+            await modais_e_menu(cdp, amb, "mobile", mobile=True, com_menu=False)
+            await modal_produto(cdp, amb, "mobile")
         if modo == "home":
             await cdp.movimento_reduzido(True)
             await cdp.viewport(1440, 900, dsf=1, sem_barras=True)

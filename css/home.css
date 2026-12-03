@@ -191,11 +191,11 @@
     --foto-espelho: -1;
     --foto-pos: 50% 58%;
     --foto-pos-cena: 30% 60%;
-    --packshot-x: 56%;
+    --packshot-x: 68%;
     --banner-packshot: clamp(11rem, 18vw, 17rem);
-    --chao-x: 53%;
+    --chao-x: 65%;
     --chao-larg: 40%;
-    --contato-x: 61%;
+    --contato-x: 73%;
     --contato-larg: 25%;
     --contato-alt: 1.5%;
     color: var(--marinho);
@@ -1394,6 +1394,18 @@
     height: 100%;
     object-fit: cover;
     transition: transform 600ms var(--ease);
+  }
+
+  .especie[data-especie="pet"] img {
+    object-position: 50% 24%;
+  }
+
+  .especie[data-especie="bubalinos"] img {
+    object-position: 50% 26%;
+  }
+
+  .especie[data-especie="ovinos"] img {
+    object-position: 50% 22%;
   }
 
   .especie a::after {

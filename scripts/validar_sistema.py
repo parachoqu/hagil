@@ -21,6 +21,10 @@
  12. Fundos compostos (js/fundos.js): canvas desenhado em cada seção-alvo,
      abaixo do conteúdo, deriva andando, escala leve no celular e quadro
      parado com movimento reduzido.
+ 13. Modais no desktop (a partir de 921px): diretório com filtros na
+     lateral, UFs à vista e lista em 3 colunas; leitor com 60–75 letras por
+     linha e coluna lateral parada ao rolar; resumo do produto mais largo e
+     sem rolagem. No celular os três continuam como antes.
 
 SECOES_NOVAS cresce a cada fase, conforme as seções são reconstruídas.
 """
@@ -658,6 +662,107 @@ async def fundos(cdp, amb):
     await cdp.movimento_reduzido(False)
 
 
+MODAIS_DIRETORIO = """(() => {
+  const m = document.getElementById('modal-distribuidores'); const q = s => m.querySelector(s);
+  const filtros = q('.dist-modal__busca-wrap').getBoundingClientRect();
+  const corpo = q('.dist-modal__corpo'); const lista = corpo.getBoundingClientRect();
+  const ufs = q('.dist-modal__ufs'); const busca = q('.dist-modal__busca-input'); const cs = getComputedStyle(busca);
+  const ctx = document.createElement('canvas').getContext('2d'); ctx.font = cs.font;
+  const livre = busca.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  return { largura: Math.round(m.getBoundingClientRect().width),
+           lateral: filtros.right <= lista.left + 1 && filtros.bottom > lista.top + 1,
+           ufsAVista: ufs.scrollWidth <= ufs.clientWidth + 1,
+           colunas: getComputedStyle(q('.dist-regiao__grid')).gridTemplateColumns.split(' ').length,
+           ajudaCabe: ctx.measureText(busca.placeholder).width <= livre,
+           telas: +(corpo.scrollHeight / corpo.clientHeight).toFixed(1) };
+})()"""
+
+MODAIS_ABRE_LEITOR = """(async (id) => {
+  let b = document.querySelector(`[data-editorial-id="${id}"]`);
+  if (!b) for (const aba of document.querySelectorAll('[data-editorial-tipo]')) {
+    aba.click(); await new Promise(r => setTimeout(r, 80));
+    b = document.querySelector(`[data-editorial-id="${id}"]`); if (b) break; }
+  if (!b) return false; b.click(); return true; })"""
+
+MODAIS_LEITOR = """(async () => {
+  const m = document.getElementById('modal-editorial'); const q = s => m.querySelector(s);
+  const corpo = q('.editorial-modal__corpo'); const lat = q('.editorial-modal__lateral'); const texto = q('.editorial-modal__texto');
+  const quadro = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+  const linhasDe = (p) => { const rg = document.createRange(); rg.selectNodeContents(p);
+    return new Set([...rg.getClientRects()].map(x => Math.round(x.top))).size; };
+  const ps = [...texto.querySelectorAll('p')];
+  const letras = Math.round(ps.reduce((a, p) => a + p.textContent.length, 0) / Math.max(1, ps.reduce((a, p) => a + linhasDe(p), 0)));
+  const largura = Math.round(m.getBoundingClientRect().width);
+  const duasColunas = getComputedStyle(corpo).display === 'grid';
+  if (!lat) return { largura, letras, alinhada: false, parada: false, duasColunas, posicao: 'sem lateral' };
+  const topo = (el) => Math.round(el.getBoundingClientRect().top - corpo.getBoundingClientRect().top);
+  const inicio = topo(lat); const alinhada = inicio === topo(texto);
+  corpo.scrollTop = 300; await quadro(); const rolado = topo(lat); const rolou = corpo.scrollTop > 0;
+  corpo.scrollTop = 0; await quadro();
+  return { largura, letras, alinhada, parada: rolou && inicio === rolado, duasColunas,
+           posicao: getComputedStyle(lat).position };
+})()"""
+
+MODAIS_PRODUTO = """(() => {
+  const m = document.getElementById('modal-produto'); if (!m || !m.open) return null;
+  const painel = m.querySelector('.produto-modal__painel');
+  return { largura: Math.round(m.getBoundingClientRect().width), rola: painel.scrollHeight > painel.clientHeight + 1,
+           colunas: getComputedStyle(painel).gridTemplateColumns.split(' ').length };
+})()"""
+
+
+async def modais(cdp, amb):
+    print("\n--- modais: largura e layout por modal ---")
+    await cdp.movimento_reduzido(True)
+    for larg, alt, movel in ((1440, 900, False), (390, 844, True)):
+        rot = "celular" if movel else "desktop"
+        await cdp.viewport(larg, alt, dsf=1, mobile=movel, sem_barras=True)
+        await cdp.ir(amb.url("index.html"))
+        await cdp.assentar()
+
+        await cdp.js("window.HAGIL_ABRIR_DISTRIBUIDORES({segmento: 'todos'})")
+        await asyncio.sleep(0.5)
+        d = await cdp.js(MODAIS_DIRETORIO)
+        if movel:
+            checa("diretório no celular como antes: faixa de UFs que rola de lado e uma coluna",
+                  not d["lateral"] and not d["ufsAVista"] and d["colunas"] == 1,
+                  f"{d['largura']} px, {d['colunas']} coluna(s)")
+        else:
+            checa("diretório no desktop: filtros na lateral, UFs à vista, 3 colunas e ajuda da busca inteira",
+                  d["largura"] > 1100 and d["lateral"] and d["ufsAVista"] and d["colunas"] == 3 and d["ajudaCabe"],
+                  f"{d['largura']} px, {d['colunas']} colunas, lista com {d['telas']} telas")
+        await cdp.js("document.querySelectorAll('dialog[open]').forEach(d => d.close())")
+        await asyncio.sleep(0.3)
+
+        aberto = await cdp.js(f"({MODAIS_ABRE_LEITOR})('artigo-glandula-mamaria')", aguarda=True)
+        await asyncio.sleep(0.5)
+        e = await cdp.js(MODAIS_LEITOR, aguarda=True) if aberto else None
+        if not e:
+            checa(f"leitor do acervo abre ({rot})", False, "artigo da glândula mamária não encontrado")
+        elif movel:
+            checa("leitor no celular como antes: uma coluna, nada parado",
+                  not e["duasColunas"] and e["posicao"] != "sticky", f"{e['largura']} px")
+        else:
+            checa("leitor no desktop: 60–75 letras por linha e lateral parada, alinhada ao texto",
+                  e["largura"] > 1000 and 60 <= e["letras"] <= 75 and e["parada"] and e["alinhada"],
+                  f"{e['largura']} px, {e['letras']} letras por linha, parada {e['parada']}, alinhada {e['alinhada']}")
+        await cdp.js("document.querySelectorAll('dialog[open]').forEach(d => d.close())")
+
+        await cdp.ir(amb.url("produtos.html?produto=dynamis-mh1000"))
+        await cdp.assentar()
+        await asyncio.sleep(0.4)
+        p = await cdp.js(MODAIS_PRODUTO)
+        if not p:
+            checa(f"resumo do produto abre ({rot})", False, "modal fechado")
+        elif movel:
+            checa("resumo do produto no celular como antes: uma coluna, sem rolagem",
+                  p["colunas"] == 1 and not p["rola"], f"{p['largura']} px")
+        else:
+            checa("resumo do produto no desktop: folha dupla maior, sem rolagem",
+                  p["largura"] > 900 and p["colunas"] == 2 and not p["rola"], f"{p['largura']} px")
+    await cdp.movimento_reduzido(False)
+
+
 async def main():
     async with Ambiente() as amb:
         cdp = amb.cdp
@@ -671,6 +776,7 @@ async def main():
         await premium(cdp, amb)
         await reduzido(cdp, amb)
         await atendimento(cdp, amb)
+        await modais(cdp, amb)
         await rolagem(cdp, amb)
         if cdp.problemas:
             print("\n[!] console reportou:")

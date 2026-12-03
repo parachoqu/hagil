@@ -1,6 +1,6 @@
 # Refino v4 "Campo em camadas": relatório de fechamento
 
-Estado em 02/12/2026, ao fim da Fase 5. O plano original aprovado está em [PLANO_REFINO_V4.md](PLANO_REFINO_V4.md).
+Começou no fim da Fase 5 (02/12/2026) e segue com os pedidos seguintes; última atualização em 03/12/2026. O plano original aprovado está em [PLANO_REFINO_V4.md](PLANO_REFINO_V4.md).
 
 ## Resumo
 
@@ -8,7 +8,8 @@ Estado em 02/12/2026, ao fim da Fase 5. O plano original aprovado está em [PLAN
 - **Fases 3 e 4:** feitas por outro agente a partir do relatório de passagem e verificadas aqui.
 - **Fase 5, ajuste do paper cut e header adaptativo:** feitos na sessão original. Estão no commit `472ab93` ("save" do cliente).
 - **Colinas do rodapé em papel 3D, títulos numa família só e fundos compostos em three.js:** pedidos seguintes ao `472ab93`. Entraram na `main` no commit `4a2651d`, feito por mim a pedido do cliente.
-- **Colinas sem borda clara e fundos em pasto ao vento:** pedidos seguintes ao `4a2651d`; estão no working tree.
+- **Colinas sem borda clara e fundos em pasto ao vento:** pedidos seguintes ao `4a2651d`. Entraram na `main` no `c6d82a0`, feito por mim a pedido do cliente.
+- **Modais mais largos (pedido de 03/12):** o CSS, o JS e os comparativos entraram no "save" `21f0312` do cliente, junto com imagens novas dele. A checagem no `validar_sistema`, o modo de captura `modais` e esta seção vieram depois.
 - Os "save" são do cliente. Eu só faço commit quando ele pede, direto na `main`.
 
 ## Ajuste do paper cut (pedido de 02/12)
@@ -146,6 +147,65 @@ Escolhas do cliente:
 - comparativos em `prints/refino_v4/comparativos/`: `fundos_capim_home_desktop_antes_depois.png`, `fundos_capim_home_celular_antes_depois.png`, `fundos_capim_catalogo_produto_desktop_antes_depois.png`, `fundos_capim_catalogo_produto_celular_antes_depois.png` e `fundos_capim_rajada_0s_5s_10s.png`;
 - vídeo `prints/refino_v4/fundos_capim_rajada.mp4` (20 s: rede, depois espécies) e GIF `prints/refino_v4/fundos_capim_rajada_rede.gif` (8 s). Foram montados a partir de quadros congelados a cada 1/20 s, com `ffmpeg`.
 
+## Modais mais largos (pedido de 03/12)
+
+Pedido: "aumente a largura dos modals, para que o conteúdo tenha mais espaço lateral e menos scroll, ajuste o layout conforme o modal". Escolhas do cliente, numa rodada de perguntas:
+
+| Modal | Escolha |
+| --- | --- |
+| Diretório de distribuidores | Filtros na lateral, **só no desktop**; no celular, como está |
+| Leitor do acervo | Sem preferência; ficou a recomendação: texto à esquerda e coluna lateral parada |
+| Resumo do produto | Folha dupla maior (~960 px) |
+| Celular | Sem preferência; com o "mobile manter como está", os três ficam iguais no celular e no tablet |
+
+**Regra:** tudo entra em `@media (min-width: 921px)`, na camada onde cada modal já vivia. Abaixo disso nada muda. As cascas (sombra, raio, backdrop e entrada) ficam como estavam.
+
+**Medido antes e depois** (movimento reduzido, filtro "Todos" com 72 fichas, artigo da glândula mamária, Dynamis MH1000):
+
+| Tela | Diretório: largura e rolagem da lista | Leitor: letras por linha e rolagem | Produto: largura e embalagem |
+| --- | --- | --- | --- |
+| 1920×1080 | 960 → 1240 px; 12,6 → 7,1 telas | 78 → 66; 1,71 → 1,43 telas | 752 → 960 px; 265×370 → 299×397 |
+| 1440×900 | 960 → 1240 px; 14,2 → 8,0 telas | 78 → 66; 1,89 → 1,62 telas | 752 → 960 px; 265×370 → 299×397 |
+| 1280×800 | 960 → 1216 px; 17,8 → 9,3 telas | 78 → 66; 2,19 → 1,87 telas | 752 → 960 px |
+| 1024×768 | 960 px; 19,0 → 13,8 telas (3 → 2 colunas) | 78 → 59; 2,29 → 2,16 telas | 752 → 960 px |
+| 768×1024 e 390×844 | igual | igual | igual |
+
+Em 1440×900 o cabeçalho do diretório baixou de 151 para 102 px, e a janela da lista subiu de 424 para 708 px. O resumo do produto continua sem rolagem em todas as telas.
+
+**Como ficou:**
+- **Diretório (`css/nucleo.css`, `@layer estrutura`):**
+  - modal com `min(1240px, 100% - 4rem)` × `min(90vh, 900px)`;
+  - grade de duas colunas: cabeçalho em cima, filtros numa coluna de 22rem à esquerda (fundo névoa, rola sozinha em telas baixas) e lista à direita;
+  - cabeçalho com título e contagem na mesma linha;
+  - UFs numa grade com todas à vista (saiu a faixa que rolava de lado), "Todas as UFs" na linha inteira;
+  - lista em `repeat(auto-fill, minmax(15rem, 1fr))`: 3 colunas em 1240 e 2 em 1024;
+  - contatos das fichas em linha (telefone e WhatsApp juntos; ficha e e-mail descem quando não cabem).
+- **Texto de ajuda da busca:** no desktop, `js/main.js` troca o texto por "Nome, cidade, UF ou telefone" (as mesmas quatro chaves), porque o original (373 px) aparecia cortado na coluna. No celular e no tablet fica o de sempre. O HTML de `index.html` e o template de `garanteModalDistribuidores()` não mudaram.
+- **Leitor (`js/main.js` e `css/home.css`, `@layer estrutura`):**
+  - `abreEditorial()` agrupa o texto e a nota do acervo em `.editorial-modal__leitura`, e os produtos e botões em `.editorial-modal__lateral`. Sem estilo abaixo de 921 px, os dois blocos só empilham como antes;
+  - modal com `min(1040px, 100% - 4rem)`; corpo em grade `minmax(0, 1fr) 20rem`;
+  - a lateral é `sticky` com `top: 0`: fica parada enquanto o texto rola, alinhada à primeira linha;
+  - botões da lateral empilhados, com largura cheia.
+- **Produto (`css/catalogo.css`, seção 06):** modal com `min(60rem, calc(100% - 2rem))`, palco com pelo menos 31rem de altura, embalagem a 80% da altura (as largas seguem a regra `--largo`) e mais respiro na ficha. A estrutura é a mesma: embalagem à esquerda, ficha à direita, filete dourado no premium.
+
+**Diferenças em relação ao plano:**
+- A coluna de filtros ficou com 22rem, e não 20, para o texto de ajuda curto caber com folga (196 px em 208).
+- A nota do acervo ficou embaixo do texto, e não na lateral: ela comenta o próprio artigo, e assim a lateral cabe inteira na tela enquanto fica parada.
+- A meta era ~7 telas de rolagem no diretório em 1440×900; ficou em 8,0 (7,1 em 1920×1080). Telefone, WhatsApp e "Ficha oficial" não cabem numa linha só em fichas de ~260 px.
+
+**Verificação:**
+- **Celular e tablet iguais:** os três modais em 390×844 e 768×1024 (diretório, leitor, produto e produto de embalagem larga), antes × depois, pixel a pixel. Dentro da caixa do modal não há diferença. Os poucos pixels diferentes ficam nos cantos arredondados de cima, onde aparece a página por trás.
+- **Validadores, um de cada vez:**
+  - `validar_sistema`: 97/97 (os 91 de antes e 6 novos dos modais);
+  - `validar_interacoes`: 94/94;
+  - `validar_contraste`: os 84 pares no AA;
+  - `validar_viewports`: as 48 combinações, com o console limpo.
+- **Check novo no `validar_sistema` (item 13):** em 1440 confere o diretório com filtros na lateral, UFs à vista, 3 colunas e ajuda da busca inteira; o leitor com 60–75 letras por linha e a lateral parada e alinhada; o produto com duas colunas e sem rolagem. Em 390 confere que os três continuam como antes. Rodado contra uma cópia do `c6d82a0`, os três checks de desktop falham e os três de celular passam, como esperado.
+
+**Arquivos:**
+- comparativos em `prints/refino_v4/comparativos/`: `modais_distribuidores_antes_depois.png`, `modais_acervo_antes_depois.png` e `modais_produto_antes_depois.png` (1440×900);
+- prints `desktop_15_modal_distribuidores`, `desktop_17_modal_produto` e o novo `desktop_18_modal_acervo` (e os de celular), refeitos com `capturar_refino_v4.py modais`, com o console limpo. Os de celular 15 e 17 mudaram só nos cantos arredondados, onde aparece a página por trás com as fotos novas do cliente; dentro da caixa do modal, nenhum pixel mudou.
+
 ## Títulos numa família só (pedido de 02/12, depois do commit)
 
 Os títulos usam só a Bricolage Grotesque. A Anybody saiu da URL de fontes, do CSS e do token `--f-larga`.
@@ -241,17 +301,22 @@ Cada script sobe o próprio servidor e o Chromium headless. Rodar da raiz:
 ```
 python3 -B scripts/validar_sistema.py      # fontes, H1, 12px e caixa alta (seções e modais), ouro, CLS, reduced-motion,
                                            # botão de atendimento, colinas só no rodapé e com relevo, header, camadas e !important,
-                                           # fundos em pasto ao vento (escala, vento, parallax, quadro parado)
+                                           # fundos em pasto ao vento (escala, vento, parallax, quadro parado),
+                                           # layout dos modais no desktop e no celular
 python3 -B scripts/validar_interacoes.py   # 94 verificações
 python3 -B scripts/validar_contraste.py    # 84 pares no AA
 python3 -B scripts/validar_viewports.py    # 48 combinações
 python3 -B scripts/capturar_refino_v4.py tudo
+python3 -B scripts/capturar_refino_v4.py modais   # só os prints dos três modais
 ```
+
+Rodar os validadores um de cada vez: em paralelo, a carga do SwiftShader atrasa checks que dependem de tempo.
 
 Comparativos em `prints/refino_v4/comparativos/`:
 - `fase5_*_antes_depois.png`: colinas × folhas, por seção.
 - `fase5_rodape3d_*_antes_depois.png`: rodapé chapado × papel 3D.
 - `fundos_capim_*`: curvas e plantio × pasto ao vento, e uma rajada atravessando a rede.
+- `modais_*_antes_depois.png`: os três modais antes e depois de alargar, em 1440×900.
 
 ## Armadilhas conhecidas
 
@@ -271,6 +336,7 @@ Comparativos em `prints/refino_v4/comparativos/`:
   - No headless, o Chromium precisa de `--enable-unsafe-swiftshader` para ter WebGL. Por ser software, a página fica mais lenta ali, e checks com transição precisam de tolerância.
   - O desenho parado de uma seção alta pode passar da pausa de 0,3s das capturas. `recorta` e `tela` esperam `HAGIL_FUNDOS.pendentes` zerar.
   - Para quadros do vento que não dependam da velocidade do SwiftShader, usar `HAGIL_FUNDOS.congela(t)`.
+- **`position: sticky` dentro de uma área de rolagem com padding:** o `top` conta a partir do padding, e não da borda. Na lateral do leitor, `top: 0` cola alinhado ao texto; `top` igual ao padding fazia a lateral nascer deslocada.
 - **Ouro do Dynamis na campanha:** a medição tem uma flutuação rara (2,97:1 numa rodada, 3,95:1 nas outras). Rodar de novo antes de mexer.
 
 ## Pendências de conteúdo
