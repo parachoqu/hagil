@@ -193,7 +193,7 @@
     background: color-mix(in srgb, var(--creme) 94%, #fff);
     -webkit-backdrop-filter: blur(14px);
     backdrop-filter: blur(14px);
-    border-bottom: 1px solid rgba(20, 37, 26, .14);
+    border-bottom: 1px solid var(--hairline);
   }
 
   .catalogo-barra__inner {
@@ -336,7 +336,7 @@
     gap: .45rem;
     margin-top: .75rem;
     padding-top: .75rem;
-    border-top: 1px solid rgba(20, 37, 26, .1);
+    border-top: 1px solid var(--hairline);
   }
 
   .catalogo-recortes__rotulo {
@@ -350,6 +350,111 @@
     --pilula-borda: color-mix(in srgb, var(--floresta) 24%, transparent);
     padding: .45rem .9rem;
     font-size: .875rem;
+  }
+
+  /* Filtros no computador (>= 921px): o segmento (Todos, Grandes animais,
+     Pet) vira um controle único, no mesmo trilho do campo de busca;
+     espécies e fases viram chips leves. O desenho de cada posição vive num
+     ::before, e o botão segue com 44px de alvo. Até 920px, pílulas. */
+  @media (min-width: 921px) {
+    .catalogo-barra__linhas {
+      gap: 0;
+      border-radius: var(--raio-controle);
+      background: #fff;
+      box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ink) 24%, transparent);
+    }
+
+    .catalogo-barra__linhas .pilula {
+      position: relative;
+      isolation: isolate;
+      padding: 0 1.05rem;
+      border: 0;
+      border-radius: var(--raio-controle);
+      background: transparent;
+    }
+
+    .catalogo-barra__linhas .pilula::before {
+      content: "";
+      position: absolute;
+      inset: 4px;
+      z-index: -1;
+      border-radius: calc(var(--raio-controle) - 3px);
+      transition: background-color var(--dur-2) var(--ease);
+    }
+
+    .catalogo-barra__linhas .pilula:hover::before {
+      background: var(--creme);
+    }
+
+    .catalogo-barra__linhas .pilula[aria-pressed="true"]::before {
+      background: var(--floresta);
+    }
+
+    /* Fio entre vizinhas soltas; some ao lado da posição ativa. */
+    .catalogo-barra__linhas .pilula + .pilula::after {
+      content: "";
+      position: absolute;
+      inset: 13px auto 13px 0;
+      width: 1px;
+      background: var(--hairline);
+    }
+
+    .catalogo-barra__linhas .pilula[aria-pressed="true"]::after,
+    .catalogo-barra__linhas .pilula[aria-pressed="true"] + .pilula::after {
+      content: none;
+    }
+
+    .catalogo-barra__linhas .pilula:focus-visible {
+      outline-offset: -2px;
+    }
+
+    .catalogo-recortes .pilula {
+      position: relative;
+      isolation: isolate;
+      gap: .45rem;
+      padding: 0 .85rem;
+      border: 0;
+      background: transparent;
+      font-size: .875rem;
+    }
+
+    .catalogo-recortes .pilula::before {
+      content: "";
+      position: absolute;
+      inset: 5px 0;
+      z-index: -1;
+      border: 1px solid color-mix(in srgb, var(--floresta) 22%, transparent);
+      border-radius: var(--raio-pilula);
+      background: color-mix(in srgb, #fff 55%, transparent);
+      transition: border-color var(--dur-2) var(--ease), background-color var(--dur-2) var(--ease);
+    }
+
+    .catalogo-recortes .pilula:hover::before {
+      border-color: var(--floresta);
+    }
+
+    .catalogo-recortes .pilula[aria-pressed="true"]::before {
+      border-color: var(--floresta);
+      background: var(--floresta);
+    }
+
+    /* O anel de foco abraça o chip desenhado (a cor transparente no botão
+       mantém o contorno do sistema no modo de alto contraste). */
+    .catalogo-recortes .pilula:focus-visible {
+      outline-color: transparent;
+    }
+
+    .catalogo-recortes .pilula:focus-visible::before {
+      outline: 2px solid var(--foco);
+      outline-offset: 2px;
+    }
+
+    /* .8 mantém a contagem em AA sobre o creme. */
+    .catalogo-barra__linhas .pilula__n,
+    .catalogo-recortes .pilula__n {
+      font-weight: 500;
+      opacity: .8;
+    }
   }
 
   /* ----------------------------------------------------------
@@ -398,6 +503,7 @@
      05 · GRADE COMPLETA E PAINÉIS DE PRODUTO (.card-prod / .vitrine-card)
      Cada card é uma folha de papel com palco na tinta da embalagem
      (duas folhas sobrepostas atrás dela) e o nome em Chakra Petch.
+     A sombra da folha é neutra e curta: a cor fica no palco.
      Premium leva filete dourado.
      ---------------------------------------------------------- */
   .catalogo {
@@ -474,23 +580,14 @@
   .card-prod a,
   .vitrine-card a {
     --foco: var(--floresta);
-    --papel-s1: color-mix(in srgb, var(--tinta) 78%, var(--profundo));
-    --papel-s2: color-mix(in srgb, var(--tinta) 34%, var(--creme));
+    --pdx: var(--papel-passo-curto);
+    --pdy: var(--papel-passo-curto);
     display: flex;
     flex-direction: column;
     height: 100%;
     overflow: hidden;
     color: var(--ink);
     text-decoration: none;
-  }
-
-  /* Alternância sutil em passo ímpar (3n+2) para quebrar a chapa única. */
-  .card-prod:nth-child(3n+2) a {
-    --papel-fundo: #FAF7EE;
-  }
-
-  .vitrine-card a {
-    --papel-s2: color-mix(in srgb, var(--tinta) 36%, var(--areia-suave));
   }
 
   .vitrine-card--lider a {
@@ -560,10 +657,16 @@
     max-height: 48%;
   }
 
+  /* A folha fica parada: no foco e no hover só a embalagem sobe. */
+  .card-prod a:focus-visible .card-prod__embalagem,
+  .vitrine-card a:focus-visible .card-prod__embalagem {
+    --sobe: var(--embalagem-sobe);
+  }
+
   @media (hover: hover) {
     .card-prod a:hover .card-prod__embalagem,
     .vitrine-card a:hover .card-prod__embalagem {
-      --sobe: -8px;
+      --sobe: var(--embalagem-sobe);
     }
   }
 
@@ -626,7 +729,7 @@
     display: inline-flex;
     align-items: center;
     padding: .22rem .58rem;
-    border-radius: 6px;
+    border-radius: var(--raio-etiqueta);
     background: var(--creme);
     color: var(--ink);
     font-family: var(--f-texto);
@@ -675,7 +778,7 @@
     margin: 0;
     font-size: 1rem;
     line-height: 1.5;
-    color: #3E4F3B;
+    color: var(--texto-suave);
   }
 
   .catalogo__vazio-acoes {
@@ -696,7 +799,7 @@
     max-width: 70ch;
     margin: clamp(2.5rem, 5vw, 3.5rem) 0 0;
     padding-top: 1.25rem;
-    border-top: 1px solid rgba(20, 37, 26, .12);
+    border-top: 1px solid var(--hairline);
     font-size: .875rem;
     line-height: 1.55;
     color: var(--musgo);
@@ -858,7 +961,7 @@
     margin: 0;
     font-size: .95rem;
     line-height: 1.5;
-    color: #3E4F3B;
+    color: var(--texto-suave);
   }
 
   .produto-modal__grupo {
@@ -884,7 +987,7 @@
 
   .produto-modal__lista li {
     padding: .24rem .62rem;
-    border-radius: 6px;
+    border-radius: var(--raio-etiqueta);
     background: var(--creme);
     color: var(--ink);
     font-size: .8125rem;
@@ -904,7 +1007,7 @@
     gap: .6rem;
     margin-top: auto;
     padding-top: .75rem;
-    border-top: 1px solid rgba(20, 37, 26, .1);
+    border-top: 1px solid var(--hairline);
   }
 
   .produto-modal__acoes > .btn {
@@ -1016,7 +1119,7 @@
       background: color-mix(in srgb, var(--creme) 94%, #fff);
       -webkit-backdrop-filter: blur(14px);
       backdrop-filter: blur(14px);
-      border-bottom: 1px solid rgba(20, 37, 26, .14);
+      border-bottom: 1px solid var(--hairline);
     }
 
     .busca {

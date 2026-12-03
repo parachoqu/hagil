@@ -72,6 +72,19 @@
       }
       return null;
     };
+    /* Barra presa logo abaixo do header (data-header-junto): os dois formam
+       uma faixa só, no tom dela. Só vale quando os cantos arredondados da
+       folha que a contém já passaram sob o header. */
+    const junta = document.querySelector("[data-header-junto]");
+    const barraPresa = () => {
+      if (!junta) return false;
+      const r = junta.getBoundingClientRect();
+      if (!r.height) return false; // até 920px a barra é display: contents
+      const topo = parseFloat(getComputedStyle(junta).top) || 0;
+      const folha = junta.parentElement;
+      const raio = parseFloat(getComputedStyle(folha).borderTopLeftRadius) || 0;
+      return Math.abs(r.top - topo) < 1 && folha.getBoundingClientRect().top <= topo - raio;
+    };
     let pedido = false;
     const atualiza = () => {
       pedido = false;
@@ -82,6 +95,9 @@
         const r = el.getBoundingClientRect();
         if (r.height > 0 && r.top <= y && r.bottom > y) alvo = el;
       });
+      const junto = barraPresa();
+      header.classList.toggle("junto", junto);
+      if (junto) alvo = junta;
       if (!alvo) return;
       const fixo = alvo.closest("[data-header-tema]");
       const rgb = corDa(alvo);

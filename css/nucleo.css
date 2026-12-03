@@ -120,18 +120,28 @@
     --acao-sobre-claro: var(--floresta);
     --acao-sobre-claro-texto: #fff;
 
-    /* Raios: R8 controles, R16 cards, R24 campanhas, R40 mídia editorial. */
+    /* Raios: R6 etiquetas, R8 controles, R16 cards, R24 campanhas, R40
+       mídia editorial. */
+    --raio-etiqueta: 6px;
     --raio-controle: 8px;
     --raio-card: 16px;
     --raio-painel: 24px;
     --raio-midia: 40px;
     --raio-pilula: 999px;
 
-    /* Papel gráfico: sombras duras empilhadas, sem desfoque. */
+    /* Texto de apoio mais forte que --musgo, para frases longas. */
+    --texto-suave: #3E4F3B;
+
+    /* Papel gráfico: sombras duras empilhadas, sem desfoque. O passo curto
+       é o dos cards do catálogo. */
     --papel-passo: 6px;
+    --papel-passo-curto: 3px;
     --papel-fundo: #fff;
     --papel-s1: color-mix(in srgb, var(--profundo) 22%, transparent);
     --papel-s2: color-mix(in srgb, var(--profundo) 10%, transparent);
+
+    /* Reação dos cards no hover e no foco: só a embalagem se move. */
+    --embalagem-sobe: -6px;
 
     /* Superfícies novas: areia clara (destaques) e a sombra dura das folhas
        sobre o marinho. */
@@ -951,23 +961,19 @@
   }
 
   /* ---------- Papel: folha de cor chapada, sombras duras empilhadas ----------
-     As duas sombras são duas folhas deslocadas por baixo da primeira. Em
-     hover (só com ponteiro fino) a folha sobe e as de baixo se afastam. */
+     As duas sombras são duas folhas deslocadas por baixo da primeira. A
+     folha fica parada: no hover e no foco quem reage é o conteúdo (a
+     embalagem sobe --embalagem-sobe; a foto das espécies aproxima). */
   .papel {
     --pdx: var(--papel-passo);
     --pdy: var(--papel-passo);
-    --tx: 0px;
-    --ty: 0px;
-    --rx: 0deg;
-    --ry: 0deg;
     position: relative;
+    isolation: isolate;
     background: var(--papel-fundo);
-    transform: translate(var(--tx), var(--ty));
     border-radius: var(--raio-card);
     box-shadow:
       var(--pdx) var(--pdy) 0 var(--papel-s1),
       calc(var(--pdx) * 2) calc(var(--pdy) * 2) 0 var(--papel-s2);
-    transition: transform var(--dur-3) var(--ease-saida), box-shadow var(--dur-3) var(--ease-saida);
   }
 
   .papel--painel {
@@ -978,26 +984,6 @@
     --papel-fundo: var(--profundo);
     --papel-s1: rgba(0, 0, 0, .38);
     --papel-s2: rgba(0, 0, 0, .18);
-  }
-
-  @media (hover: hover) {
-
-    a.papel:hover,
-    .papel--reage:hover {
-      --pdx: calc(var(--papel-passo) + 3px);
-      --pdy: calc(var(--papel-passo) + 3px);
-      --tx: -3px;
-      --ty: -3px;
-    }
-  }
-
-  /* Inclinação por ponteiro fino (movimento.js liga .inclinando): a folha
-     gira e a sombra dura acompanha. Segue o ponteiro de perto; ao soltar,
-     volta com a transição normal. */
-  .papel[data-mov~="inclinar"].inclinando {
-    transform: translate(var(--tx), var(--ty)) perspective(900px) rotateX(var(--rx)) rotateY(var(--ry));
-    transition-duration: 90ms;
-    transition-timing-function: linear;
   }
 
   /* ---------- Folha de seção: a seção se apoia sobre a anterior ----------
@@ -1512,6 +1498,12 @@
     opacity: 1;
   }
 
+  /* Com uma barra presa logo abaixo (main.js, data-header-junto), header e
+     barra viram uma faixa só: o fundo fica opaco, na cor dela. */
+  .site-header.junto::before {
+    background: var(--header-fundo);
+  }
+
   .site-header__inner {
     display: flex;
     align-items: center;
@@ -1864,8 +1856,7 @@
 
   /* ---------- Movimento reduzido: estados finais, sem transição ---------- */
   html.mov-reduzido .palavra__i,
-  html.mov-reduzido .colinas__camada,
-  html.mov-reduzido .papel {
+  html.mov-reduzido .colinas__camada {
     transition: none;
   }
 }

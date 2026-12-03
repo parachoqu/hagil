@@ -220,7 +220,7 @@ async def catalogo(cdp, amb):
     checa("faixa de fase aparece para bovinos", e["fases"] is True)
     checa("grade é filtrada", 0 < e["cards"] < total, f"{e['cards']} de {total}")
 
-    # A alternância de superfície precisa continuar cobrindo a grade filtrada.
+    # Desde o refino de 03/12 o corpo dos cards é uma superfície só.
     fundos = await cdp.js("""
         (() => {
             const s = new Set([...document.querySelectorAll('.card-prod a')]
@@ -228,7 +228,7 @@ async def catalogo(cdp, amb):
             return [...s];
         })()
     """)
-    checa("variação de superfície ativa na grade", len(fundos) == 2, str(fundos))
+    checa("corpo branco em todos os cards da grade", fundos == ["rgb(255, 255, 255)"], str(fundos))
 
     await cdp.cmd("Page.navigate", {"url": amb.url("produtos.html?especie=pet")})
     await asyncio.sleep(1.0)

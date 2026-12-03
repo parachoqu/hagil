@@ -206,6 +206,37 @@ Em 1440×900 o cabeçalho do diretório baixou de 151 para 102 px, e a janela da
 - comparativos em `prints/refino_v4/comparativos/`: `modais_distribuidores_antes_depois.png`, `modais_acervo_antes_depois.png` e `modais_produto_antes_depois.png` (1440×900);
 - prints `desktop_15_modal_distribuidores`, `desktop_17_modal_produto` e o novo `desktop_18_modal_acervo` (e os de celular), refeitos com `capturar_refino_v4.py modais`, com o console limpo. Os de celular 15 e 17 mudaram só nos cantos arredondados, onde aparece a página por trás com as fotos novas do cliente; dentro da caixa do modal, nenhum pixel mudou.
 
+## Cards parados, sombra neutra e filtros com hierarquia (pedido de 03/12)
+
+Pedido: "preservando o layout atual, refine o design do catálogo, e deixe o movimento parallax mais sutil". O "parallax" era o movimento 3D dos cards ao interagir; o parallax de rolagem (foto da abertura, pasto ao vento, colina do rodapé) e o ponteiro no hero e nas campanhas ficaram como estavam. Escolhas do cliente, em duas rodadas de perguntas:
+
+| Tema | Escolha |
+| --- | --- |
+| Movimento 3D dos cards | Só a embalagem: card parado, embalagem sobe 6 px |
+| Sombra dos cards | Dupla neutra e curta |
+| Foco do refino | Cards da grade, busca e filtros |
+| Filtros no computador | Controle segmentado; header e busca presa numa faixa só |
+| Filtros no celular | Como estão |
+
+**Como ficou:**
+- **Card parado (`js/movimento.js`, `css/nucleo.css`):** saíram o `data-mov="inclinar"` (giro de até 5°) e o levantamento da folha no hover. Vale para todos os cards de papel, inclusive espécies e destaques da home. No hover **e no foco por teclado** só a embalagem sobe `--embalagem-sobe` (−6 px; era −8 no catálogo e −10 nos destaques). As fotos das espécies mantêm o zoom leve.
+- **Sombra (`css/catalogo.css`):** os cards do catálogo usam `--papel-passo-curto` (camadas de 3 e 6 px) no verde-escuro translúcido do sistema, no lugar da tinta da embalagem. A cor fica no palco. O card líder segue com sombra preta.
+- **Corpo e etiquetas:** corpo branco em todos (saiu a alternância com creme) e sem etiqueta que só repete o subtítulo ("Linha Pet" + "Pet", "Bovinos, Bubalinos" + as mesmas).
+- **Filtros a partir de 921 px:** "Todos / Grandes animais / Pet" num controle segmentado com o trilho do campo de busca; espécies e fases em chips de 34 px dentro de um alvo de 44 px. Até 920 px, as pílulas de antes.
+- **Faixa única:** com a barra presa, o header assume a cor dela e fica opaco (`.site-header.junto`, ligado em `js/main.js` pelo atributo `data-header-junto`).
+- **Busca:** a grade passa a se chamar "Resultados da busca", com "N produtos para “termo”".
+- **Tokens:** `--raio-etiqueta`, `--texto-suave`, `--papel-passo-curto` e `--embalagem-sobe`; os fios do `catalogo.css` usam `--hairline`.
+
+**Verificação** (linha de base numa cópia do `2ef7951` e depois no código novo):
+- `validar_interacoes`: 94/94. O check "variação de superfície ativa na grade" virou "corpo branco em todos os cards da grade"; era o único que falhava, por cobrar a alternância removida. No `validar_contraste`, o par correspondente só mudou de nome.
+- `validar_viewports`: todas as combinações, sem alvo abaixo de 44 px.
+- `validar_sistema`: sistema verificado, antes e depois.
+- `validar_contraste`: todos os pares no AA (chip de espécie 9,50:1; subtítulo no card 6,04:1).
+- 32 checagens próprias (hover e foco no catálogo e na home, faixa única, segmento, etiquetas, título da busca, 390 px): todas passam. O headless informa `(hover: none)`; para o hover valer, o Chromium subiu declarando um mouse.
+- **Celular:** filtros a 390 px iguais aos de antes (diferença máxima de 3 níveis em 255).
+- **Home parada:** espécies, destaques e acervo sem diferença visível.
+- Não testado: mouse e telas reais; tudo foi medido no Chromium headless.
+
 ## Títulos numa família só (pedido de 02/12, depois do commit)
 
 Os títulos usam só a Bricolage Grotesque. A Anybody saiu da URL de fontes, do CSS e do token `--f-larga`.

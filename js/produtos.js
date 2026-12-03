@@ -314,9 +314,16 @@
     return [];
   }
 
+  // Etiquetas que só repetiriam o subtítulo ("Linha Pet" e "Pet",
+  // "Bovinos, Bubalinos" e as mesmas) não são desenhadas.
+  function repeteSubtitulo(p, lista) {
+    const palavras = new Set(normaliza(subtituloDoProduto(p)).split(/[^a-z0-9]+/));
+    return lista.every((item) => palavras.has(normaliza(item)));
+  }
+
   function chipsDoCard(p) {
     const lista = listaResumidaDoCard(p);
-    if (!lista.length) return "";
+    if (!lista.length || repeteSubtitulo(p, lista)) return "";
     const visiveis = lista.slice(0, 2);
     const resto = lista.length - visiveis.length;
     return (
@@ -370,7 +377,7 @@
           '">' +
           '<a class="' +
           classesLink +
-          '" data-mov="inclinar" data-produto-id="' +
+          '" data-produto-id="' +
           esc(p.id) +
           '" href="produto.html?id=' +
           encodeURIComponent(p.id) +
@@ -432,7 +439,7 @@
       '" style="--tinta:' +
       esc(tinta) +
       '">' +
-      '<a class="papel ouro-claro" data-mov="inclinar" data-produto-id="' +
+      '<a class="papel ouro-claro" data-produto-id="' +
       esc(p.id) +
       '" href="produto.html?id=' +
       encodeURIComponent(p.id) +
@@ -517,7 +524,9 @@
     }
 
     if (gradeTitulo) {
-      if (estado.especie !== "todos") {
+      if (estado.busca) {
+        gradeTitulo.textContent = "Resultados da busca";
+      } else if (estado.especie !== "todos") {
         gradeTitulo.textContent = "Soluções para " + (ESP_ROTULOS[estado.especie] || estado.especie);
       } else if (estado.linha === "grandes") {
         gradeTitulo.textContent = "Grandes animais";
@@ -530,7 +539,7 @@
 
     if (gradeSub) {
       gradeSub.textContent = estado.busca
-        ? 'Resultados para "' + estado.busca + '"'
+        ? (total === 0 ? "Nada encontrado" : total + rotulo) + " para “" + estado.busca + "”"
         : total + (total === 1 ? " solução única em ordem alfabética" : " soluções únicas em ordem alfabética");
     }
 

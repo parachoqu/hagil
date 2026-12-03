@@ -108,7 +108,7 @@ ALVOS = [
     ("catálogo · pílula de espécie inativa", "produtos.html", '#filtros-especies .pilula[aria-pressed="false"]'),
     ("catálogo · subtítulo no destaque líder escuro", "produtos.html", '.vitrine-card--lider .subtitulo-produto'),
     ("catálogo · fases no destaque líder escuro", "produtos.html", '.vitrine-card--lider .vitrine-card__fases'),
-    ("subtítulo em card de superfície alternada", "produtos.html",
+    ("catálogo · subtítulo no card da grade", "produtos.html",
      '.card-prod:nth-child(3n+2) .subtitulo-produto'),
     ("etiqueta de espécie no card do catálogo", "produtos.html", '.card-prod .card-prod__chips span'),
     ("etiqueta +N no card do catálogo", "produtos.html", '.card-prod .card-prod__chip-mais'),

@@ -2052,9 +2052,13 @@
     height: 66%;
   }
 
+  .destaque a:focus-visible .destaque__embalagem {
+    --sobe: var(--embalagem-sobe);
+  }
+
   @media (hover: hover) {
     .destaque a:hover .destaque__embalagem {
-      --sobe: -10px;
+      --sobe: var(--embalagem-sobe);
     }
   }
 

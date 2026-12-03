@@ -11,7 +11,6 @@
                            página, v<0 fica para trás)
      data-mov="contar"     contador: data-contar="72" (o texto do HTML já é o
                            valor final e vale sem JavaScript)
-     data-mov="inclinar"   inclina por ponteiro fino (cards de papel)
 
    Orçamento: um scroll passivo + rAF; só transform e opacity; observadores
    ligam apenas o que está na tela. Com prefers-reduced-motion tudo vai
@@ -23,7 +22,6 @@
 
   const raiz = document.documentElement;
   const mqReduzido = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const mqPonteiro = window.matchMedia("(hover: hover) and (pointer: fine)");
   const temIO = "IntersectionObserver" in window;
 
   const marcaReduzido = () => raiz.classList.toggle("mov-reduzido", mqReduzido.matches);
@@ -204,35 +202,6 @@
     contadores.observe(el);
   }
 
-  /* ---------- inclinar: ponteiro fino ---------- */
-  function inclinar(el) {
-    let quadroId = 0;
-    let ultimo = null;
-    const aplica = () => {
-      quadroId = 0;
-      if (!ultimo) return;
-      const r = el.getBoundingClientRect();
-      const nx = ((ultimo.clientX - r.left) / r.width) * 2 - 1;
-      const ny = ((ultimo.clientY - r.top) / r.height) * 2 - 1;
-      el.style.setProperty("--rx", (-ny * 4).toFixed(2) + "deg");
-      el.style.setProperty("--ry", (nx * 5).toFixed(2) + "deg");
-      el.style.setProperty("--pdx", "calc(var(--papel-passo) + " + (-nx * 3).toFixed(1) + "px)");
-      el.style.setProperty("--pdy", "calc(var(--papel-passo) + " + (-ny * 3).toFixed(1) + "px)");
-    };
-    const solta = () => {
-      ultimo = null;
-      el.classList.remove("inclinando");
-      ["--rx", "--ry", "--pdx", "--pdy"].forEach((p) => el.style.removeProperty(p));
-    };
-    el.addEventListener("pointermove", (ev) => {
-      if (!mqPonteiro.matches || mqReduzido.matches || ev.pointerType !== "mouse") return;
-      el.classList.add("inclinando");
-      ultimo = ev;
-      if (!quadroId) quadroId = window.requestAnimationFrame(aplica);
-    }, { passive: true });
-    el.addEventListener("pointerleave", solta, { passive: true });
-  }
-
   /* ---------- varredura ---------- */
   function varrer(escopo) {
     const base = escopo || document;
@@ -244,7 +213,6 @@
       if (usa(el, "palavras")) dividePalavras(el);
       if (usa(el, "parallax")) parallax(el);
       if (usa(el, "contar")) contar(el);
-      if (usa(el, "inclinar")) inclinar(el);
       if (usa(el, "abrir") || usa(el, "palavras")) {
         // Espera as fontes: abrir o título com a fonte reserva faria o texto
         // saltar de largura no meio da entrada.
