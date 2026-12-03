@@ -888,6 +888,33 @@
     gap: .25rem 1.25rem;
   }
 
+  /* Resumo no desktop (pedido de 03/12): folha dupla maior, com o palco
+     mais alto para a embalagem crescer e mais respiro na ficha. As
+     embalagens largas seguem com a regra própria (--largo). Abaixo de
+     921px o resumo continua como antes. */
+  @media (min-width: 921px) {
+    .produto-modal {
+      width: min(60rem, calc(100% - 2rem));
+      max-height: min(90svh, 44rem);
+    }
+
+    .produto-modal__painel {
+      max-height: min(90svh, 44rem);
+    }
+
+    .produto-modal__palco {
+      min-height: 31rem;
+    }
+
+    .produto-modal__embalagem {
+      height: 80%;
+    }
+
+    .produto-modal__corpo {
+      padding: 2.25rem 2.5rem;
+    }
+  }
+
   /* ----------------------------------------------------------
      07 · RESPONSIVIDADE (contrato único: 1180 / 920 / 640)
      ---------------------------------------------------------- */

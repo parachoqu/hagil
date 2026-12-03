@@ -348,18 +348,25 @@
         : "";
 
       if (corpoEl) {
+        // Duas colunas no desktop (css/home.css): leitura (texto e nota do
+        // acervo) e lateral parada (produtos e botões). No celular os dois
+        // blocos só empilham, como antes.
         corpoEl.innerHTML =
+          `<div class="editorial-modal__leitura">` +
           `<div class="editorial-modal__texto">` +
           (item.paragrafos || [item.resumo])
             .map((par) => `<p>${escapa(par)}</p>`)
             .join("") +
           `</div>` +
           nota +
+          `</div>` +
+          `<div class="editorial-modal__lateral">` +
           blocoProdutos +
           `<div class="editorial-modal__rodape">
             <button type="button" class="btn btn--primario btn--pequeno" data-editorial-ir-dist>Consultar distribuidor da sua região</button>
             <a class="btn btn--fantasma btn--pequeno" href="produtos.html">Explorar catálogo completo</a>
-          </div>`;
+          </div>` +
+          `</div>`;
 
         const btnDist = corpoEl.querySelector("[data-editorial-ir-dist]");
         if (btnDist) {
@@ -516,6 +523,19 @@
     const abrirModalDist = document.getElementById("abrir-modal-distribuidores");
     const svgMapa = document.getElementById("mapa-brasil");
     const tooltipMapa = document.getElementById("mapa-tooltip");
+
+    // No desktop a busca fica na coluna de filtros (css/nucleo.css), estreita
+    // para o texto de ajuda inteiro: lá ele vai mais curto, com as mesmas
+    // quatro chaves de busca. No celular e no tablet fica o texto de sempre.
+    if (distBuscaInput && window.matchMedia) {
+      const ajudaLonga = distBuscaInput.placeholder;
+      const telaLarga = window.matchMedia("(min-width: 921px)");
+      const ajustaAjuda = () => {
+        distBuscaInput.placeholder = telaLarga.matches ? "Nome, cidade, UF ou telefone" : ajudaLonga;
+      };
+      ajustaAjuda();
+      telaLarga.addEventListener("change", ajustaAjuda);
+    }
 
     const ordemRegioes = ["Norte", "Nordeste", "Centro-Oeste", "Sudeste", "Sul"];
     const estadosPorUf = Object.fromEntries(

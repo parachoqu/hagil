@@ -16,7 +16,7 @@ window.HAGIL_EDITORIAL = Object.freeze({
       autor: "Informativo Técnico Hágil",
       destaque: true,
       imagem: "assets/images/campo/ciencia/manejo-3x2.webp",
-      imagemAlt: "Manejo de bezerro no curral",
+      imagemAlt: "Manejo de rebanho bovino no cocho ao entardecer",
       resumo:
         "Endecthon e Ecthon Pour-On no controle de parasitas externos: a experiência de manejo com o rebanho Senepol da Grama e o efeito do Máximo L no comportamento do rebanho.",
       paragrafos: [

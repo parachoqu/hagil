@@ -715,6 +715,45 @@
     border-top: 1px solid var(--hairline);
   }
 
+  /* Leitor no desktop (pedido de 03/12): mais largo, com o texto numa
+     coluna de leitura (66–72 letras por linha) e os produtos e botões numa
+     coluna lateral que fica parada enquanto o texto rola. O `top: 0` da
+     lateral já conta a partir do padding de cima do corpo (a área de
+     rolagem desconta o padding), então ela cola alinhada à primeira linha
+     do texto. Abaixo de 921px o leitor continua como antes. */
+  @media (min-width: 921px) {
+    .editorial-modal {
+      width: min(1040px, 100% - 4rem);
+      max-height: min(90vh, 900px);
+    }
+
+    .editorial-modal__painel {
+      max-height: min(90vh, 900px);
+    }
+
+    .editorial-modal__corpo {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 20rem;
+      column-gap: 3rem;
+      align-items: start;
+    }
+
+    .editorial-modal__lateral {
+      position: sticky;
+      top: 0;
+    }
+
+    .editorial-modal__lateral > :first-child {
+      margin-top: 0;
+      padding-top: 0;
+      border-top: 0;
+    }
+
+    .editorial-modal__rodape {
+      flex-direction: column;
+    }
+  }
+
   @media (max-width: 1180px) {
     .campanha__animal-fundo {
       display: none;
