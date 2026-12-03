@@ -187,13 +187,14 @@
      ---------------------------------------------------------- */
   .catalogo-barra {
     position: sticky;
-    top: var(--header-h);
+    top: var(--header-h-atual);
     z-index: 40;
     height: var(--catalogo-barra-h);
     background: color-mix(in srgb, var(--creme) 94%, #fff);
     -webkit-backdrop-filter: blur(14px);
     backdrop-filter: blur(14px);
     border-bottom: 1px solid var(--hairline);
+    transition: top var(--dur-3) var(--ease);
   }
 
   .catalogo-barra__inner {
@@ -308,6 +309,242 @@
 
   .catalogo-barra__limpar {
     font-size: .9rem;
+  }
+
+  /* Controles extras de desktop (>= 921px): dropdown de espécies na barra
+     sticky ao rolar, faixa de filtros ativos removíveis e seletor de ordem. */
+  .catalogo-barra__especie,
+  .catalogo__ativos,
+  .catalogo__ordem {
+    display: none;
+  }
+
+  html:not(.js) .catalogo-barra__especie,
+  html:not(.js) .catalogo__ativos,
+  html:not(.js) .catalogo__ordem {
+    display: none;
+  }
+
+  @media (min-width: 921px) {
+    .catalogo-barra__especie {
+      order: 2;
+      position: relative;
+      display: block;
+      flex: none;
+    }
+
+    .catalogo-barra__especie[hidden] {
+      display: none;
+    }
+
+    .catalogo-barra__especie-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: .5rem;
+      height: 44px;
+      min-height: 44px;
+      padding: 0 .9rem;
+      border: 1.5px solid color-mix(in srgb, var(--ink) 24%, transparent);
+      border-radius: var(--raio-controle);
+      background: #fff;
+      color: var(--ink);
+      font-family: var(--f-texto);
+      font-size: .9rem;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: border-color var(--dur-2) var(--ease), background-color var(--dur-2) var(--ease), color var(--dur-2) var(--ease);
+    }
+
+    .catalogo-barra__especie-btn:hover,
+    .catalogo-barra__especie-btn[aria-expanded="true"] {
+      border-color: var(--floresta);
+      color: var(--floresta);
+    }
+
+    .catalogo-barra__especie-btn.tem-filtro {
+      border-color: var(--floresta);
+      background: var(--floresta);
+      color: #fff;
+    }
+
+    .catalogo-barra__especie-btn svg {
+      transition: transform var(--dur-2) var(--ease);
+    }
+
+    .catalogo-barra__especie-btn[aria-expanded="true"] svg {
+      transform: rotate(180deg);
+    }
+
+    .catalogo-barra__especie-menu {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      z-index: 45;
+      width: min(32rem, calc(100vw - 4rem));
+      padding: 1.1rem 1.2rem 1.2rem;
+      border: var(--modal-borda);
+      border-radius: var(--raio-card);
+      background: #fff;
+      color: var(--ink);
+      box-shadow: var(--modal-sombra);
+    }
+
+    .catalogo-barra__especie-menu[hidden] {
+      display: none;
+    }
+
+    .catalogo-pop__grupo + .catalogo-pop__grupo {
+      margin-top: .85rem;
+      padding-top: .85rem;
+      border-top: 1px solid var(--hairline);
+    }
+
+    .catalogo-pop__titulo {
+      margin: 0 0 .45rem;
+      font-size: .8125rem;
+      font-weight: 700;
+      color: var(--musgo);
+    }
+
+    .catalogo-pop__grade {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .35rem;
+    }
+
+    .catalogo-pop__chip {
+      display: inline-flex;
+      align-items: center;
+      gap: .4rem;
+      min-height: 44px;
+      padding: .35rem .8rem;
+      border: 1px solid color-mix(in srgb, var(--floresta) 22%, transparent);
+      border-radius: var(--raio-controle);
+      background: color-mix(in srgb, var(--creme) 55%, #fff);
+      color: var(--ink);
+      font-family: var(--f-texto);
+      font-size: .875rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color var(--dur-2) var(--ease), background-color var(--dur-2) var(--ease), color var(--dur-2) var(--ease);
+    }
+
+    .catalogo-pop__chip:hover {
+      border-color: var(--floresta);
+      background: var(--creme);
+    }
+
+    .catalogo-pop__chip[aria-pressed="true"] {
+      border-color: var(--floresta);
+      background: var(--floresta);
+      color: #fff;
+    }
+
+    .catalogo-pop__chip span {
+      opacity: .76;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .catalogo__ativos {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: .25rem .5rem;
+      margin-bottom: 1.15rem;
+      padding-bottom: .9rem;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .catalogo__ativos[hidden] {
+      display: none;
+    }
+
+    .catalogo__ativos-rotulo {
+      margin-right: .25rem;
+      font-size: .8125rem;
+      font-weight: 700;
+      color: var(--musgo);
+    }
+
+    .catalogo__ativo-chip {
+      position: relative;
+      isolation: isolate;
+      display: inline-flex;
+      align-items: center;
+      gap: .45rem;
+      min-height: 44px;
+      padding: 0 .75rem;
+      border: 0;
+      background: transparent;
+      color: var(--floresta);
+      font-family: var(--f-texto);
+      font-size: .875rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: color var(--dur-2) var(--ease);
+    }
+
+    .catalogo__ativo-chip::before {
+      content: "";
+      position: absolute;
+      inset: 6px 0;
+      z-index: -1;
+      border: 1px solid color-mix(in srgb, var(--floresta) 28%, transparent);
+      border-radius: var(--raio-controle);
+      background: #fff;
+      transition: border-color var(--dur-2) var(--ease), background-color var(--dur-2) var(--ease);
+    }
+
+    .catalogo__ativo-chip:hover {
+      color: #fff;
+    }
+
+    .catalogo__ativo-chip:hover::before {
+      border-color: var(--floresta);
+      background: var(--floresta);
+    }
+
+    .catalogo__ativo-chip:focus-visible {
+      outline-color: transparent;
+    }
+
+    .catalogo__ativo-chip:focus-visible::before {
+      outline: 2px solid var(--floresta);
+      outline-offset: 2px;
+    }
+
+    .catalogo__ordem {
+      display: inline-flex;
+      align-items: center;
+      gap: .55rem;
+      flex: none;
+    }
+
+    .catalogo__ordem-rotulo {
+      font-size: .875rem;
+      font-weight: 600;
+      color: var(--musgo);
+    }
+
+    .catalogo__ordem-select {
+      min-height: 44px;
+      padding: .45rem 2.25rem .45rem .85rem;
+      border: 1.5px solid color-mix(in srgb, var(--ink) 22%, transparent);
+      border-radius: var(--raio-controle);
+      background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2314251A' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right .75rem center / 14px;
+      color: var(--ink);
+      font-family: var(--f-texto);
+      font-size: .9rem;
+      font-weight: 600;
+      cursor: pointer;
+      appearance: none;
+      transition: border-color var(--dur-2) var(--ease);
+    }
+
+    .catalogo__ordem-select:hover {
+      border-color: var(--floresta);
+    }
   }
 
   /* ----------------------------------------------------------
@@ -553,7 +790,7 @@
     }
 
     .catalogo__grade-head h2 {
-      scroll-margin-block-start: calc(var(--header-h) + var(--catalogo-barra-h) + 1rem);
+      scroll-margin-block-start: calc(var(--header-h-atual) + var(--catalogo-barra-h) + 1rem);
     }
 
     .catalogo-vitrine__grid,
@@ -995,6 +1232,15 @@
     line-height: 1.3;
   }
 
+  .produto-modal__lista button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+
   .produto-modal__lista--fases li {
     background: color-mix(in srgb, var(--floresta) 10%, var(--creme));
     color: var(--floresta);
@@ -1022,14 +1268,33 @@
     gap: .25rem 1.25rem;
   }
 
-  /* Resumo no desktop (pedido de 03/12): folha dupla maior, com o palco
-     mais alto para a embalagem crescer e mais respiro na ficha. As
-     embalagens largas seguem com a regra própria (--largo). Abaixo de
-     921px o resumo continua como antes. */
+  /* Resumo no desktop (unificado na casca "Campo em camadas" v5):
+     mesma sombra curta neutra e borda dos 4 modais, folha dupla maior,
+     navegação ←/→ entre produtos da grade atual e chips clicáveis.
+     Abaixo de 921px o resumo continua como antes. */
+  .produto-modal__topo-acoes {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    flex: none;
+  }
+
+  .produto-modal__topo-acoes .modal-nav {
+    display: none;
+  }
+
   @media (min-width: 921px) {
     .produto-modal {
       width: min(60rem, calc(100% - 2rem));
       max-height: min(90svh, 44rem);
+      border: var(--modal-borda);
+      border-radius: var(--raio-painel);
+      box-shadow: var(--modal-sombra);
+    }
+
+    .produto-modal::backdrop {
+      background: var(--modal-backdrop);
+      backdrop-filter: blur(6px);
     }
 
     .produto-modal__painel {
@@ -1045,7 +1310,59 @@
     }
 
     .produto-modal__corpo {
-      padding: 2.25rem 2.5rem;
+      padding: 2rem 2.35rem;
+    }
+
+    .produto-modal__cabecalho .nome-produto {
+      font-size: clamp(1.38rem, 1.12rem + .75vw, 1.8rem);
+    }
+
+    .produto-modal__topo-acoes {
+      gap: .4rem;
+    }
+
+    .produto-modal__topo-acoes .modal-nav {
+      display: inline-flex;
+    }
+
+    .produto-modal__lista li:has(> button) {
+      padding: 0;
+      background: transparent;
+    }
+
+    .produto-modal__lista button {
+      display: inline-flex;
+      align-items: center;
+      min-height: 32px;
+      padding: .24rem .68rem;
+      border: 1px solid color-mix(in srgb, var(--floresta) 18%, transparent);
+      border-radius: var(--raio-etiqueta);
+      background: var(--creme);
+      color: var(--ink);
+      font-family: var(--f-texto);
+      font-size: .8125rem;
+      font-weight: 500;
+      line-height: 1.3;
+      cursor: pointer;
+      transition: border-color var(--dur-2) var(--ease), background-color var(--dur-2) var(--ease), color var(--dur-2) var(--ease);
+    }
+
+    .produto-modal__lista button:hover {
+      border-color: var(--floresta);
+      background: var(--floresta);
+      color: #fff;
+    }
+
+    .produto-modal__lista--fases button {
+      background: color-mix(in srgb, var(--floresta) 10%, var(--creme));
+      color: var(--floresta);
+      font-weight: 600;
+    }
+
+    .produto-modal__lista--fases button:hover {
+      border-color: var(--floresta);
+      background: var(--floresta);
+      color: #fff;
     }
   }
 

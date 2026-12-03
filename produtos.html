@@ -19,7 +19,7 @@
 
 <a class="pular" href="#filtros">Pular para os filtros</a>
 
-<header class="site-header">
+<header class="site-header" id="topo">
   <div class="container site-header__inner">
     <a class="site-header__logo" href="index.html" aria-label="Hágil Terapêutica, página inicial">
       <img class="site-header__logo-img site-header__logo-img--clara" src="img/LOGOS EM PNG E JPG/MARCA HÁGIL - Transparente - Branca e verde.png" alt="" width="93" height="64">
@@ -27,12 +27,22 @@
     </a>
     <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="menu-principal"><span class="menu-toggle__abrir">Menu</span><span class="menu-toggle__fechar">Fechar</span></button>
     <nav class="site-nav" id="menu-principal" aria-label="Navegação principal">
-      <a href="produtos.html" class="ativo" aria-current="page">Produtos</a>
-      <a href="index.html#especies">Espécies</a>
-      <a href="index.html#campanhas">Campanhas</a>
+      <div class="site-nav__mega-wrap" data-mega-wrap>
+        <a href="produtos.html" class="ativo" aria-current="page">Produtos</a>
+        <button class="site-nav__mega-btn" type="button" aria-expanded="false" aria-controls="mega-produtos" aria-label="Explorar produtos por linha e espécie" data-mega-toggle>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="mega-menu" id="mega-produtos" role="region" aria-label="Catálogo rápido de produtos" hidden></div>
+      </div>
+      <a class="site-nav__so-mobile" href="index.html#especies">Espécies</a>
       <a href="index.html#empresa">Empresa</a>
       <a href="index.html#conteudo">Conteúdo</a>
       <a href="index.html#distribuidores" data-abrir-distribuidores>Distribuidores</a>
+      <button class="site-nav__busca" type="button" data-abrir-busca aria-label="Buscar produtos, distribuidores ou conteúdos (atalho Ctrl+K)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <span class="site-nav__busca-rotulo">Buscar</span>
+        <kbd class="tecla-atalho" aria-hidden="true">Ctrl K</kbd>
+      </button>
       <a class="btn btn--luz" href="https://wa.me/5533999709559?text=Ol%C3%A1!%20Tenho%20interesse%20em%20ser%20distribuidor%20da%20H%C3%A1gil%20Terap%C3%AAutica." target="_blank" rel="noopener">Seja um distribuidor<span class="visually-hidden"> (abre o WhatsApp em nova aba)</span></a>
     </nav>
   </div>
@@ -113,6 +123,14 @@
         <button type="button" class="pilula" data-linha="grandes" aria-pressed="false">Grandes animais <span class="pilula__n">20</span></button>
         <button type="button" class="pilula" data-linha="pet" aria-pressed="false">Pet <span class="pilula__n">20</span></button>
       </div>
+
+      <div class="catalogo-barra__especie" id="catalogo-barra-especie" hidden>
+        <button type="button" class="catalogo-barra__especie-btn" id="catalogo-barra-especie-btn" aria-expanded="false" aria-controls="catalogo-barra-especie-menu">
+          <span id="catalogo-barra-especie-rotulo">Espécies</span>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="catalogo-barra__especie-menu" id="catalogo-barra-especie-menu" role="region" aria-label="Filtrar espécie e fase" hidden></div>
+      </div>
     </div>
   </div>
 
@@ -151,9 +169,20 @@
        ============================================================ -->
   <section class="catalogo folha" aria-labelledby="catalogo-grade-titulo">
     <div class="container">
+      <div class="catalogo__ativos" id="catalogo-ativos" aria-label="Filtros ativos" hidden></div>
       <div class="catalogo__grade-head">
-        <h2 id="catalogo-grade-titulo" tabindex="-1">Todos os produtos</h2>
-        <p class="catalogo__grade-sub" id="catalogo-grade-sub">38 soluções únicas em ordem alfabética</p>
+        <div>
+          <h2 id="catalogo-grade-titulo" tabindex="-1">Todos os produtos</h2>
+          <p class="catalogo__grade-sub" id="catalogo-grade-sub">38 soluções únicas em ordem alfabética</p>
+        </div>
+        <div class="catalogo__ordem">
+          <label class="catalogo__ordem-rotulo" for="catalogo-ordem">Ordenar</label>
+          <select class="catalogo__ordem-select" id="catalogo-ordem" aria-label="Ordenar produtos do catálogo">
+            <option value="az">Alfabética (A a Z)</option>
+            <option value="destaques">Destaques primeiro</option>
+            <option value="especies">Mais espécies</option>
+          </select>
+        </div>
       </div>
       <ul class="catalogo__grid" id="catalogo-grid"></ul>
       <div class="catalogo__vazio papel" id="catalogo-vazio" hidden></div>
@@ -234,6 +263,7 @@
 </footer>
 
 <script src="js/distribuidores.js"></script>
+<script src="js/editorial.js"></script>
 <script src="js/catalogo.js"></script>
 <script src="js/catalogo-visual.js"></script>
 <script src="js/produtos.js"></script>

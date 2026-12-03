@@ -19,7 +19,7 @@
 
 <a class="pular" href="#produto-conteudo">Pular para o conteúdo</a>
 
-<header class="site-header">
+<header class="site-header" id="topo">
   <div class="container site-header__inner">
     <a class="site-header__logo" href="index.html" aria-label="Hágil Terapêutica, página inicial">
       <img class="site-header__logo-img site-header__logo-img--clara" src="img/LOGOS EM PNG E JPG/MARCA HÁGIL - Transparente - Branca e verde.png" alt="" width="93" height="64">
@@ -27,12 +27,22 @@
     </a>
     <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="menu-principal"><span class="menu-toggle__abrir">Menu</span><span class="menu-toggle__fechar">Fechar</span></button>
     <nav class="site-nav" id="menu-principal" aria-label="Navegação principal">
-      <a href="produtos.html" class="ativo">Produtos</a>
-      <a href="index.html#especies">Espécies</a>
-      <a href="index.html#campanhas">Campanhas</a>
+      <div class="site-nav__mega-wrap" data-mega-wrap>
+        <a href="produtos.html" class="ativo">Produtos</a>
+        <button class="site-nav__mega-btn" type="button" aria-expanded="false" aria-controls="mega-produtos" aria-label="Explorar produtos por linha e espécie" data-mega-toggle>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="mega-menu" id="mega-produtos" role="region" aria-label="Catálogo rápido de produtos" hidden></div>
+      </div>
+      <a class="site-nav__so-mobile" href="index.html#especies">Espécies</a>
       <a href="index.html#empresa">Empresa</a>
       <a href="index.html#conteudo">Conteúdo</a>
       <a href="index.html#distribuidores" data-abrir-distribuidores>Distribuidores</a>
+      <button class="site-nav__busca" type="button" data-abrir-busca aria-label="Buscar produtos, distribuidores ou conteúdos (atalho Ctrl+K)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <span class="site-nav__busca-rotulo">Buscar</span>
+        <kbd class="tecla-atalho" aria-hidden="true">Ctrl K</kbd>
+      </button>
       <a class="btn btn--luz" href="https://wa.me/5533999709559?text=Ol%C3%A1!%20Tenho%20interesse%20em%20ser%20distribuidor%20da%20H%C3%A1gil%20Terap%C3%AAutica." target="_blank" rel="noopener">Seja um distribuidor<span class="visually-hidden"> (abre o WhatsApp em nova aba)</span></a>
     </nav>
   </div>
@@ -108,6 +118,7 @@
 </footer>
 
 <script src="js/distribuidores.js"></script>
+<script src="js/editorial.js"></script>
 <script src="js/catalogo.js"></script>
 <script src="js/catalogo-visual.js"></script>
 <script src="js/produto.js"></script>

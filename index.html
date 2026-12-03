@@ -27,12 +27,22 @@
     </a>
     <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="menu-principal"><span class="menu-toggle__abrir">Menu</span><span class="menu-toggle__fechar">Fechar</span></button>
     <nav class="site-nav" id="menu-principal" aria-label="Navegação principal">
-      <a href="produtos.html">Produtos</a>
-      <a href="#especies">Espécies</a>
-      <a href="#campanhas">Campanhas</a>
-      <a href="#empresa">Empresa</a>
-      <a href="#conteudo">Conteúdo</a>
-      <a href="#distribuidores">Distribuidores</a>
+      <div class="site-nav__mega-wrap" data-mega-wrap>
+        <a href="produtos.html" data-spy="produtos">Produtos</a>
+        <button class="site-nav__mega-btn" type="button" aria-expanded="false" aria-controls="mega-produtos" aria-label="Explorar produtos por linha e espécie" data-mega-toggle>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="mega-menu" id="mega-produtos" role="region" aria-label="Catálogo rápido de produtos" hidden></div>
+      </div>
+      <a class="site-nav__so-mobile" href="#especies">Espécies</a>
+      <a href="#empresa" data-spy="empresa">Empresa</a>
+      <a href="#conteudo" data-spy="conteudo">Conteúdo</a>
+      <a href="#distribuidores" data-spy="distribuidores">Distribuidores</a>
+      <button class="site-nav__busca" type="button" data-abrir-busca aria-label="Buscar produtos, distribuidores ou conteúdos (atalho Ctrl+K)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <span class="site-nav__busca-rotulo">Buscar</span>
+        <kbd class="tecla-atalho" aria-hidden="true">Ctrl K</kbd>
+      </button>
       <a class="btn btn--luz" href="https://wa.me/5533999709559?text=Ol%C3%A1!%20Tenho%20interesse%20em%20ser%20distribuidor%20da%20H%C3%A1gil%20Terap%C3%AAutica." target="_blank" rel="noopener">Seja um distribuidor<span class="visually-hidden"> (abre o WhatsApp em nova aba)</span></a>
     </nav>
   </div>
@@ -47,7 +57,7 @@
        esconde o contato com o chão, nunca o rótulo.
        O texto fica por cima de tudo, no lado esquerdo.
        ============================================================ -->
-  <section class="hero" aria-labelledby="hero-titulo" data-mov="abrir">
+  <section class="hero" id="inicio" aria-labelledby="hero-titulo" data-mov="abrir">
     <div class="hero__cena">
       <div class="hero__viewport" aria-hidden="true">
         <div class="hero__camera">
@@ -119,16 +129,23 @@
         <li class="especie especie--destaque" data-especie="bovinos" style="--i:0">
           <a class="papel" href="produtos.html?especie=bovinos">
             <img src="assets/images/campo/especies/bovinos-4x5.webp" alt="" width="1080" height="1350" loading="lazy" decoding="async">
+            <span class="especie__seta" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M9 7h8v8"/></svg></span>
             <span class="especie__rotulo">
               <strong>Bovinos</strong>
               <span class="especie__contagem" data-especie-contagem>18 produtos</span>
               <span class="especie__fases">Corte, leite e 1ª fase</span>
             </span>
           </a>
+          <div class="especie__atalhos" aria-label="Filtrar Bovinos por fase">
+            <a href="produtos.html?especie=bovinos&segmento=bovinos-de-corte">Corte</a>
+            <a href="produtos.html?especie=bovinos&segmento=bovinos-de-leite">Leite</a>
+            <a href="produtos.html?especie=bovinos&segmento=bovinos-1a-fase">1ª fase</a>
+          </div>
         </li>
         <li class="especie" data-especie="equinos" style="--i:1">
           <a class="papel" href="produtos.html?especie=equinos">
             <img src="assets/images/campo/especies/equinos-4x5.webp" alt="" width="1080" height="1350" loading="lazy" decoding="async">
+            <span class="especie__seta" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M9 7h8v8"/></svg></span>
             <span class="especie__rotulo">
               <strong>Equinos</strong>
               <span class="especie__contagem" data-especie-contagem>17 produtos</span>
@@ -138,6 +155,7 @@
         <li class="especie" data-especie="suinos" style="--i:2">
           <a class="papel" href="produtos.html?especie=suinos">
             <img src="assets/images/campo/especies/suinos-4x5.webp" alt="" width="1080" height="1350" loading="lazy" decoding="async">
+            <span class="especie__seta" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M9 7h8v8"/></svg></span>
             <span class="especie__rotulo">
               <strong>Suínos</strong>
               <span class="especie__contagem" data-especie-contagem>14 produtos</span>
@@ -147,16 +165,22 @@
         <li class="especie" data-especie="aves" style="--i:3">
           <a class="papel" href="produtos.html?especie=aves">
             <img src="assets/images/campo/especies/aves-4x5.webp" alt="" width="1080" height="1350" loading="lazy" decoding="async">
+            <span class="especie__seta" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M9 7h8v8"/></svg></span>
             <span class="especie__rotulo">
               <strong>Aves</strong>
               <span class="especie__contagem" data-especie-contagem>8 produtos</span>
               <span class="especie__fases">Corte e postura</span>
             </span>
           </a>
+          <div class="especie__atalhos" aria-label="Filtrar Aves por fase">
+            <a href="produtos.html?especie=aves&segmento=aves-de-corte">Corte</a>
+            <a href="produtos.html?especie=aves&segmento=aves-de-postura">Postura</a>
+          </div>
         </li>
         <li class="especie" data-especie="pet" style="--i:4">
           <a class="papel" href="produtos.html?especie=pet">
             <img src="assets/images/campo/especies/pet-4x5.webp" alt="" width="1080" height="1350" loading="lazy" decoding="async">
+            <span class="especie__seta" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M9 7h8v8"/></svg></span>
             <span class="especie__rotulo">
               <strong>Pet</strong>
               <span class="especie__contagem" data-especie-contagem>20 produtos</span>
@@ -166,6 +190,7 @@
         <li class="especie" data-especie="caprinos" style="--i:5">
           <a class="papel" href="produtos.html?especie=caprinos">
             <img src="assets/images/campo/especies/caprinos-4x5.webp" alt="" width="1080" height="1350" loading="lazy" decoding="async">
+            <span class="especie__seta" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M9 7h8v8"/></svg></span>
             <span class="especie__rotulo">
               <strong>Caprinos</strong>
               <span class="especie__contagem" data-especie-contagem>18 produtos</span>
@@ -175,6 +200,7 @@
         <li class="especie" data-especie="ovinos" style="--i:6">
           <a class="papel" href="produtos.html?especie=ovinos">
             <img src="assets/images/campo/especies/ovinos-4x5.webp" alt="" width="1080" height="1350" loading="lazy" decoding="async">
+            <span class="especie__seta" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M9 7h8v8"/></svg></span>
             <span class="especie__rotulo">
               <strong>Ovinos</strong>
               <span class="especie__contagem" data-especie-contagem>16 produtos</span>
@@ -184,6 +210,7 @@
         <li class="especie" data-especie="bubalinos" style="--i:7">
           <a class="papel" href="produtos.html?especie=bubalinos">
             <img src="assets/images/campo/especies/bubalinos-4x5.webp" alt="" width="1080" height="1350" loading="lazy" decoding="async">
+            <span class="especie__seta" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M9 7h8v8"/></svg></span>
             <span class="especie__rotulo">
               <strong>Bubalinos</strong>
               <span class="especie__contagem" data-especie-contagem>18 produtos</span>
@@ -193,6 +220,7 @@
         <li class="especie" data-especie="peixes" style="--i:8">
           <a class="papel" href="produtos.html?especie=peixes">
             <img src="assets/images/campo/especies/peixes-4x5.webp" alt="" width="1080" height="1350" loading="lazy" decoding="async">
+            <span class="especie__seta" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M9 7h8v8"/></svg></span>
             <span class="especie__rotulo">
               <strong>Peixes</strong>
               <span class="especie__contagem" data-especie-contagem>8 produtos</span>
@@ -437,10 +465,17 @@
               <img class="destaque__embalagem" src="assets/images/produtos/otimizados/Hagil_Bovinos_Bovinos 1ª Fase_Endecthon HP1000.webp" alt="" width="843" height="1100" loading="lazy" decoding="async">
             </span>
             <span class="destaque__texto">
+              <span class="destaque__etiqueta">Destaque da linha</span>
               <span class="nome-produto">Endecthon HP1000</span>
               <span class="subtitulo-produto">Multiespécie, 8 espécies</span>
               <span class="destaque__funcao">Controle de parasitas externos.</span>
               <span class="destaque__fases">Bovinos de 1ª fase, corte e leite. Aves de corte e postura.</span>
+              <span class="destaque__chips" aria-hidden="true">
+                <span>Bovinos</span>
+                <span>Equinos</span>
+                <span class="destaque__chip-mais">+6</span>
+              </span>
+              <span class="destaque__acao">Ver detalhes <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span>
             </span>
           </a>
         </li>
@@ -456,6 +491,12 @@
               <span class="nome-produto">Hepathor H1000</span>
               <span class="subtitulo-produto">Multiespécie, 8 espécies</span>
               <span class="destaque__fases">Bovinos de 1ª fase, corte e leite. Aves de corte e postura.</span>
+              <span class="destaque__chips" aria-hidden="true">
+                <span>Bovinos</span>
+                <span>Equinos</span>
+                <span class="destaque__chip-mais">+6</span>
+              </span>
+              <span class="destaque__acao">Ver detalhes <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span>
             </span>
           </a>
         </li>
@@ -471,6 +512,12 @@
               <span class="nome-produto">Curae HC1000</span>
               <span class="subtitulo-produto">Multiespécie, 8 espécies</span>
               <span class="destaque__fases">Bovinos de 1ª fase e corte. Aves de corte e postura. Também na Linha Pet.</span>
+              <span class="destaque__chips" aria-hidden="true">
+                <span>Bovinos</span>
+                <span>Equinos</span>
+                <span class="destaque__chip-mais">+6</span>
+              </span>
+              <span class="destaque__acao">Ver detalhes <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span>
             </span>
           </a>
         </li>
@@ -543,7 +590,12 @@
 
       <div class="prova__institucional">
         <details class="institucional">
-          <summary>Missão, visão e valores</summary>
+          <summary>
+            <span class="institucional__resumo-texto">
+              <strong>Missão, visão e valores</strong>
+              <small>Propósito, posicionamento no agronegócio e princípios da Hágil</small>
+            </span>
+          </summary>
           <div class="institucional__corpo">
             <h3>Missão</h3>
             <p>Desenvolver, produzir e comercializar medicamentos homeopáticos de qualidade, altamente eficazes para a saúde animal, gerando resultados que satisfaçam às necessidades dos clientes.</p>
@@ -559,7 +611,12 @@
         </details>
 
         <details class="institucional">
-          <summary>Política Integrada V.03</summary>
+          <summary>
+            <span class="institucional__resumo-texto">
+              <strong>Política Integrada V.03</strong>
+              <small>Escopo e sete compromissos de qualidade e gestão ambiental</small>
+            </span>
+          </summary>
           <div class="institucional__corpo">
             <p><strong>Escopo:</strong> projeto, desenvolvimento e produção de produtos veterinários homeopáticos em Teófilo Otoni, Minas Gerais; comercialização e prestação de assistência técnica em todo o território nacional.</p>
             <ol>
@@ -589,7 +646,7 @@
           <h2 class="titulo-secao" id="conteudo-titulo" data-mov="palavras">Informativos, artigos, notícias e vídeos do campo.</h2>
           <p class="apoio-secao">Acervo técnico da Hágil, com leitura na própria página e os produtos citados em cada texto.</p>
         </div>
-        <div class="pilulas" role="group" aria-label="Filtrar o acervo por tipo" id="editorial-abas">
+        <div class="pilulas segmentado" role="group" aria-label="Filtrar o acervo por tipo" id="editorial-abas">
           <button class="pilula" type="button" aria-pressed="true" data-editorial-tipo="todos">Todos</button>
           <button class="pilula" type="button" aria-pressed="false" data-editorial-tipo="informativo">Informativos</button>
           <button class="pilula" type="button" aria-pressed="false" data-editorial-tipo="artigo">Artigos</button>
@@ -609,6 +666,7 @@
           </span>
         </button>
 
+        <div class="editorial__coluna-lista">
         <ul class="editorial__lista" id="editorial-lista">
           <li>
             <button type="button" class="editorial__item" data-editorial-id="artigo-glandula-mamaria">
@@ -653,6 +711,8 @@
             </button>
           </li>
         </ul>
+        <button type="button" class="link-texto editorial__expandir" id="editorial-expandir" hidden>Ver todo o acervo</button>
+        </div>
       </div>
       <p class="visually-hidden" aria-live="polite" id="editorial-anuncio"></p>
     </div>
@@ -685,7 +745,7 @@
           <h2 class="titulo-secao" id="rede-titulo" data-mov="palavras">Uma rede de distribuidores que vai além da venda.</h2>
           <p class="apoio-secao"><span data-rede-total data-mov="contar" data-contar="72">72</span> distribuidores nas cinco regiões do Brasil. Cada um presta assistência técnica de acordo com a necessidade da propriedade.</p>
 
-          <div class="pilulas pilulas--luz" role="group" aria-label="Filtrar o mapa por linha">
+          <div class="pilulas pilulas--luz segmentado segmentado--escuro" role="group" aria-label="Filtrar o mapa por linha">
             <button type="button" class="pilula" data-segmento="todos" aria-pressed="true">Todos <span class="pilula__n" data-rede-n="todos">72</span></button>
             <button type="button" class="pilula" data-segmento="grandes" aria-pressed="false">Grandes animais <span class="pilula__n" data-rede-n="grandes">55</span></button>
             <button type="button" class="pilula" data-segmento="pet" aria-pressed="false">Pet <span class="pilula__n" data-rede-n="pet">17</span></button>
@@ -701,6 +761,11 @@
             </div>
           </form>
 
+          <div class="rede__ufs-wrap">
+            <span class="rede__ufs-rotulo">Acesso rápido por estado</span>
+            <div class="rede__ufs-rapidas" id="rede-ufs-rapidas" role="group" aria-label="Abrir distribuidores por estado"></div>
+          </div>
+
           <button class="link-texto link-texto--luz" type="button" id="abrir-modal-distribuidores">Ver a lista completa</button>
         </div>
       </div>
@@ -711,9 +776,25 @@
           <p>Segunda a quinta, das 7h30 às 18h30. Sexta, das 7h30 às 17h30. Fechado para almoço das 12h às 14h.</p>
         </div>
         <ul class="suporte__canais">
-          <li><a class="suporte__canal" href="https://wa.me/5533999709559" target="_blank" rel="noopener"><span class="suporte__tipo">WhatsApp</span><span class="suporte__valor">(33) 99970-9559</span><span class="visually-hidden"> (abre em nova aba)</span></a></li>
-          <li><a class="suporte__canal" href="tel:+553335211928"><span class="suporte__tipo">Telefone</span><span class="suporte__valor">(33) 3521-1928</span></a></li>
-          <li><a class="suporte__canal" href="mailto:contato@hagil.com.br"><span class="suporte__tipo">E-mail</span><span class="suporte__valor">contato@hagil.com.br</span></a></li>
+          <li>
+            <a class="suporte__canal" href="https://wa.me/5533999709559" target="_blank" rel="noopener">
+              <span class="suporte__canal-topo"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.5 7.4L3 20.5l1.6-5.2A8.4 8.4 0 1 1 21 11.5Z"/></svg><span class="suporte__tipo">WhatsApp</span></span>
+              <span class="suporte__valor">(33) 99970-9559</span>
+              <span class="visually-hidden"> (abre em nova aba)</span>
+            </a>
+          </li>
+          <li>
+            <a class="suporte__canal" href="tel:+553335211928">
+              <span class="suporte__canal-topo"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg><span class="suporte__tipo">Telefone</span></span>
+              <span class="suporte__valor">(33) 3521-1928</span>
+            </a>
+          </li>
+          <li>
+            <a class="suporte__canal" href="mailto:contato@hagil.com.br">
+              <span class="suporte__canal-topo"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg><span class="suporte__tipo">E-mail</span></span>
+              <span class="suporte__valor">contato@hagil.com.br</span>
+            </a>
+          </li>
         </ul>
       </div>
     </div>
@@ -894,6 +975,7 @@
 </footer>
 
 <script src="js/catalogo.js"></script>
+<script src="js/catalogo-visual.js"></script>
 <script src="js/distribuidores.js"></script>
 <script src="js/editorial.js"></script>
 <script src="js/banners-3d.js"></script>

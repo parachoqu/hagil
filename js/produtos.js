@@ -81,6 +81,12 @@
   const sentinela = document.getElementById("catalogo-sentinela");
   const gradeTitulo = document.getElementById("catalogo-grade-titulo");
   const gradeSub = document.getElementById("catalogo-grade-sub");
+  const ativosWrap = document.getElementById("catalogo-ativos");
+  const ordemSelect = document.getElementById("catalogo-ordem");
+  const barraEspWrap = document.getElementById("catalogo-barra-especie");
+  const barraEspBtn = document.getElementById("catalogo-barra-especie-btn");
+  const barraEspRotulo = document.getElementById("catalogo-barra-especie-rotulo");
+  const barraEspMenu = document.getElementById("catalogo-barra-especie-menu");
 
   if (!grid) return;
 
@@ -90,10 +96,12 @@
     segmento: "",
     busca: "",
     produto: "",
+    ordem: "az",
     visiveis: POR_PAGINA
   };
   let resultados = PRODUTOS;
   let ultimaChaveFases = null;
+  let recortesFora = false;
 
   /* ---------- Utilidades ---------- */
 
@@ -165,7 +173,7 @@
 
   function filtra() {
     const termo = normaliza(estado.busca);
-    return PRODUTOS.filter((p) => {
+    const lista = PRODUTOS.filter((p) => {
       if (!atendeLinha(p, estado.linha)) return false;
       if (!atendeEspecie(p, estado.especie)) return false;
       if (estado.segmento) {
@@ -178,6 +186,26 @@
       if (termo && p.busca.indexOf(termo) === -1) return false;
       return true;
     });
+
+    if (estado.ordem === "destaques") {
+      return [...lista].sort((a, b) => {
+        const ia = DESTAQUES_IDS.indexOf(a.id);
+        const ib = DESTAQUES_IDS.indexOf(b.id);
+        const pa = ia !== -1 ? ia : ehPremium(a) ? 10 : 50;
+        const pb = ib !== -1 ? ib : ehPremium(b) ? 10 : 50;
+        if (pa !== pb) return pa - pb;
+        return a.nome.localeCompare(b.nome, "pt-BR");
+      });
+    }
+    if (estado.ordem === "especies") {
+      return [...lista].sort((a, b) => {
+        const na = (a.especies || [a.especie]).length;
+        const nb = (b.especies || [b.especie]).length;
+        if (nb !== na) return nb - na;
+        return a.nome.localeCompare(b.nome, "pt-BR");
+      });
+    }
+    return lista;
   }
 
   // Fases aparecem exclusivamente quando a espécie selecionada possui subfases
@@ -538,9 +566,15 @@
     }
 
     if (gradeSub) {
+      const ordemTxt =
+        estado.ordem === "destaques"
+          ? "com destaques primeiro"
+          : estado.ordem === "especies"
+          ? "por alcance de espécies"
+          : "em ordem alfabética";
       gradeSub.textContent = estado.busca
         ? (total === 0 ? "Nada encontrado" : total + rotulo) + " para “" + estado.busca + "”"
-        : total + (total === 1 ? " solução única em ordem alfabética" : " soluções únicas em ordem alfabética");
+        : total + (total === 1 ? " solução única " : " soluções únicas ") + ordemTxt;
     }
 
     if (sentinela) sentinela.hidden = estado.visiveis >= total;
@@ -625,10 +659,22 @@
       '<h2 class="nome-produto" id="produto-modal-titulo"></h2>' +
       '<p class="subtitulo-produto" id="produto-modal-sub"></p>' +
       "</div>" +
+      '<div class="produto-modal__topo-acoes">' +
+      '<div class="modal-nav" role="group" aria-label="Navegar entre produtos">' +
+      '<button type="button" class="modal-nav__btn" id="produto-modal-ant" aria-label="Produto anterior">' +
+      '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>' +
+      "</button>" +
+      '<span class="modal-nav__pos" id="produto-modal-pos" aria-live="polite"></span>' +
+      '<button type="button" class="modal-nav__btn" id="produto-modal-prox" aria-label="Próximo produto">' +
+      '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>' +
+      "</button>" +
+      "</div>" +
       '<button class="produto-modal__fechar" type="button" id="fechar-modal-produto" aria-label="Fechar resumo do produto">' +
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg>' +
       "<span>Fechar</span>" +
+      '<kbd class="tecla-atalho" aria-hidden="true">Esc</kbd>' +
       "</button>" +
+      "</div>" +
       "</div>" +
       '<div class="produto-modal__taxonomia" id="produto-modal-taxonomia"></div>' +
       '<div class="produto-modal__acoes">' +
@@ -647,10 +693,66 @@
 
     const fecharBtn = document.getElementById("fechar-modal-produto");
     const distBtn = document.getElementById("produto-modal-dist");
+    const antBtn = document.getElementById("produto-modal-ant");
+    const proxBtn = document.getElementById("produto-modal-prox");
+    const taxBox = document.getElementById("produto-modal-taxonomia");
+    const pagLink = document.getElementById("produto-modal-pagina");
 
     if (fecharBtn) {
       fecharBtn.addEventListener("click", () => fechaModalProduto(true));
     }
+
+    if (antBtn) antBtn.addEventListener("click", () => navegaModalProduto(-1));
+    if (proxBtn) proxBtn.addEventListener("click", () => navegaModalProduto(1));
+
+    if (pagLink) {
+      pagLink.addEventListener("click", salvaOrigemCatalogo);
+    }
+
+    if (taxBox) {
+      taxBox.addEventListener("click", (e) => {
+        const espBtn = e.target.closest("[data-modal-filtrar-especie]");
+        if (espBtn) {
+          const esp = espBtn.dataset.modalFiltrarEspecie;
+          origemProduto = null;
+          fechaModalProduto(true);
+          if (esp === "pet") {
+            estado.linha = "pet";
+            estado.especie = "todos";
+            estado.segmento = "";
+          } else {
+            if (estado.linha === "pet") estado.linha = "todos";
+            estado.especie = esp;
+            estado.segmento = "";
+          }
+          aplica(false);
+          if (gradeTitulo) gradeTitulo.scrollIntoView({ block: "start" });
+          return;
+        }
+        const faseBtn = e.target.closest("[data-modal-filtrar-fase]");
+        if (faseBtn) {
+          const fase = faseBtn.dataset.modalFiltrarFase;
+          const esp = faseBtn.dataset.modalFiltrarEsp || estado.especie;
+          origemProduto = null;
+          fechaModalProduto(true);
+          if (estado.linha === "pet") estado.linha = "todos";
+          if (esp && esp !== "todos") estado.especie = esp;
+          estado.segmento = fase;
+          aplica(false);
+          if (gradeTitulo) gradeTitulo.scrollIntoView({ block: "start" });
+        }
+      });
+    }
+
+    modalProduto.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        navegaModalProduto(-1);
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        navegaModalProduto(1);
+      }
+    });
 
     if (distBtn) {
       distBtn.addEventListener("click", () => {
@@ -707,7 +809,49 @@
     return modalProduto;
   }
 
-  function abreModalProduto(id, origem, silenciosoNaUrl) {
+  function listaNavegacaoModal() {
+    if (produtoAberto && resultados.some((p) => p.id === produtoAberto.id)) return resultados;
+    return PRODUTOS;
+  }
+
+  function navegaModalProduto(delta) {
+    const lista = listaNavegacaoModal();
+    if (!lista.length || !produtoAberto) return;
+    const idx = lista.findIndex((p) => p.id === produtoAberto.id);
+    if (idx === -1) return;
+    const proximo = lista[(idx + delta + lista.length) % lista.length];
+    if (proximo) abreModalProduto(proximo.id, origemProduto, true, true);
+  }
+
+  function salvaOrigemCatalogo() {
+    try {
+      const partes = [];
+      if (estado.especie !== "todos") partes.push(ESP_ROTULOS[estado.especie] || estado.especie);
+      else if (estado.linha === "grandes") partes.push("Grandes animais");
+      else if (estado.linha === "pet") partes.push("Linha Pet");
+      if (estado.segmento) {
+        const seg = segmentosDisponiveis().find(([v]) => v === estado.segmento);
+        if (seg) partes.push(seg[1]);
+      }
+      if (estado.busca) partes.push("“" + estado.busca + "”");
+      const params = new URLSearchParams();
+      if (estado.linha !== "todos") params.set("linha", estado.linha);
+      if (estado.especie !== "todos") params.set("especie", estado.especie);
+      if (estado.segmento) params.set("segmento", estado.segmento);
+      if (estado.busca) params.set("q", estado.busca);
+      const q = params.toString();
+      window.sessionStorage.setItem(
+        "hagil_catalogo_origem",
+        JSON.stringify({
+          url: "produtos.html" + (q ? "?" + q : ""),
+          rotulo: partes.length ? partes.join(", ") : "Catálogo completo",
+          ids: resultados.map((p) => p.id)
+        })
+      );
+    } catch (_) {}
+  }
+
+  function abreModalProduto(id, origem, silenciosoNaUrl, manterFoco) {
     const p = PRODUTOS.find((item) => item.id === id);
     if (!p) return;
 
@@ -720,10 +864,17 @@
     const wa = document.getElementById("produto-modal-wa");
     const pag = document.getElementById("produto-modal-pagina");
     const fecharBtn = document.getElementById("fechar-modal-produto");
+    const posEl = document.getElementById("produto-modal-pos");
 
     const premium = ehPremium(p);
     const tinta = tintaDe(p);
     produtoAberto = p;
+
+    const listaNav = listaNavegacaoModal();
+    const idxNav = listaNav.findIndex((item) => item.id === p.id);
+    if (posEl && idxNav !== -1) {
+      posEl.textContent = idxNav + 1 + " de " + listaNav.length;
+    }
 
     modal.style.setProperty("--tinta", tinta);
     painel.classList.toggle("produto-modal__painel--premium", premium);
@@ -742,16 +893,46 @@
       ? '<div class="produto-modal__grupo">' +
         '<span class="produto-modal__rotulo">Espécies atendidas</span>' +
         '<ul class="produto-modal__lista">' +
-        especiesOrdenadas.map((e) => "<li>" + esc(ESP_ROTULOS[e] || e) + "</li>").join("") +
+        especiesOrdenadas
+          .map(
+            (e) =>
+              '<li><button type="button" data-modal-filtrar-especie="' +
+              esc(e) +
+              '" title="Filtrar catálogo por ' +
+              esc(ESP_ROTULOS[e] || e) +
+              '">' +
+              esc(ESP_ROTULOS[e] || e) +
+              "</button></li>"
+          )
+          .join("") +
         "</ul></div>"
       : "";
 
     const fases = p.segmentos || [];
+    const especieDaFase = (f) => {
+      const n = normaliza(f);
+      if (n.startsWith("bovino")) return "bovinos";
+      if (n.startsWith("ave")) return "aves";
+      return "";
+    };
     const blocoFases = fases.length
       ? '<div class="produto-modal__grupo">' +
         '<span class="produto-modal__rotulo">Fases do ciclo</span>' +
         '<ul class="produto-modal__lista produto-modal__lista--fases">' +
-        fases.map((f) => "<li>" + esc(f) + "</li>").join("") +
+        fases
+          .map(
+            (f) =>
+              '<li><button type="button" data-modal-filtrar-fase="' +
+              esc(slugSeg(f)) +
+              '" data-modal-filtrar-esp="' +
+              esc(especieDaFase(f)) +
+              '" title="Filtrar catálogo por ' +
+              esc(f) +
+              '">' +
+              esc(f) +
+              "</button></li>"
+          )
+          .join("") +
         "</ul></div>"
       : "";
 
@@ -780,9 +961,10 @@
       linhaPrincipal: linhaCtx
     };
 
-    origemProduto = origem || document.activeElement;
+    if (!manterFoco) origemProduto = origem || document.activeElement;
     estado.produto = p.id;
     if (!silenciosoNaUrl) atualizaUrl(true);
+    else if (manterFoco) atualizaUrl(false);
 
     if (typeof modal.showModal === "function") {
       if (!modal.open) modal.showModal();
@@ -790,7 +972,7 @@
       modal.setAttribute("open", "");
     }
     document.body.classList.add("dist-modal-aberto");
-    if (fecharBtn) fecharBtn.focus({ preventScroll: true });
+    if (!manterFoco && fecharBtn) fecharBtn.focus({ preventScroll: true });
   }
 
   function fechaModalProduto(atualizarHistorico) {
@@ -824,6 +1006,7 @@
       e.shiftKey ||
       e.altKey
     ) {
+      salvaOrigemCatalogo();
       return;
     }
     e.preventDefault();
@@ -833,6 +1016,201 @@
   grid.addEventListener("click", interceptaCliqueCard);
   if (vitrineGrid) vitrineGrid.addEventListener("click", interceptaCliqueCard);
 
+  /* ---------- Filtros ativos removíveis + dropdown de espécies na barra sticky ---------- */
+
+  function sincronizaAtivos() {
+    if (!ativosWrap) return;
+    const chips = [];
+    if (estado.linha === "grandes") chips.push({ chave: "linha", rotulo: "Grandes animais" });
+    if (estado.linha === "pet") chips.push({ chave: "linha", rotulo: "Linha Pet" });
+    if (estado.especie !== "todos") {
+      chips.push({ chave: "especie", rotulo: ESP_ROTULOS[estado.especie] || estado.especie });
+    }
+    if (estado.segmento) {
+      const seg = segmentosDisponiveis().find(([v]) => v === estado.segmento);
+      chips.push({ chave: "segmento", rotulo: seg ? seg[1] : estado.segmento });
+    }
+    if (estado.busca) {
+      chips.push({ chave: "busca", rotulo: "Busca: “" + estado.busca + "”" });
+    }
+
+    ativosWrap.hidden = chips.length === 0;
+    if (!chips.length) {
+      ativosWrap.innerHTML = "";
+      return;
+    }
+
+    const xSvg =
+      '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+    ativosWrap.innerHTML =
+      '<span class="catalogo__ativos-rotulo">Filtros ativos:</span>' +
+      chips
+        .map(
+          (c) =>
+            '<button type="button" class="catalogo__ativo-chip" data-remover-filtro="' +
+            esc(c.chave) +
+            '" aria-label="Remover filtro ' +
+            esc(c.rotulo) +
+            '">' +
+            esc(c.rotulo) +
+            xSvg +
+            "</button>"
+        )
+        .join("") +
+      '<button type="button" class="link-texto" data-remover-filtro="tudo">Limpar tudo</button>';
+  }
+
+  function sincronizaBarraEspecie() {
+    if (!barraEspWrap || !barraEspBtn || !barraEspRotulo || !barraEspMenu) return;
+    const podeMostrar = recortesFora && estado.linha !== "pet";
+    barraEspWrap.hidden = !podeMostrar;
+    if (!podeMostrar) {
+      barraEspMenu.hidden = true;
+      barraEspBtn.setAttribute("aria-expanded", "false");
+    }
+
+    const segAtual = estado.segmento
+      ? (segmentosDisponiveis().find(([v]) => v === estado.segmento) || [])[1] || ""
+      : "";
+    const rotulo =
+      estado.especie !== "todos"
+        ? (ESP_ROTULOS[estado.especie] || estado.especie) + (segAtual ? ", " + segAtual : "")
+        : "Espécies";
+    barraEspRotulo.textContent = rotulo;
+    barraEspBtn.classList.toggle("tem-filtro", estado.especie !== "todos");
+
+    const linhaRef = estado.linha === "pet" ? "todos" : estado.linha;
+    const fases = segmentosDisponiveis();
+    barraEspMenu.innerHTML =
+      '<div class="catalogo-pop__grupo">' +
+      '<p class="catalogo-pop__titulo">Espécies de produção</p>' +
+      '<div class="catalogo-pop__grade">' +
+      '<button type="button" class="catalogo-pop__chip" data-pop-especie="todos" aria-pressed="' +
+      (estado.especie === "todos") +
+      '">Todas</button>' +
+      ESPECIES_PRODUCAO.map(([valor, nome]) => {
+        const n = PRODUTOS.filter((p) => atendeLinha(p, linhaRef) && atendeEspecie(p, valor)).length;
+        if (!n) return "";
+        return (
+          '<button type="button" class="catalogo-pop__chip" data-pop-especie="' +
+          esc(valor) +
+          '" aria-pressed="' +
+          (estado.especie === valor) +
+          '">' +
+          esc(nome) +
+          " <span>" +
+          n +
+          "</span></button>"
+        );
+      }).join("") +
+      "</div></div>" +
+      (fases.length
+        ? '<div class="catalogo-pop__grupo">' +
+          '<p class="catalogo-pop__titulo">Fase do ciclo</p>' +
+          '<div class="catalogo-pop__grade">' +
+          '<button type="button" class="catalogo-pop__chip" data-pop-fase="" aria-pressed="' +
+          (estado.segmento === "") +
+          '">Todas</button>' +
+          fases
+            .map(
+              ([v, nome]) =>
+                '<button type="button" class="catalogo-pop__chip" data-pop-fase="' +
+                esc(v) +
+                '" aria-pressed="' +
+                (estado.segmento === v) +
+                '">' +
+                esc(nome) +
+                "</button>"
+            )
+            .join("") +
+          "</div></div>"
+        : "");
+  }
+
+  if (ativosWrap) {
+    ativosWrap.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-remover-filtro]");
+      if (!btn) return;
+      const chave = btn.dataset.removerFiltro;
+      if (chave === "tudo") {
+        limparFiltros(false);
+        return;
+      }
+      if (chave === "linha") estado.linha = "todos";
+      if (chave === "especie") {
+        estado.especie = "todos";
+        estado.segmento = "";
+      }
+      if (chave === "segmento") estado.segmento = "";
+      if (chave === "busca") {
+        estado.busca = "";
+        if (campoBusca) campoBusca.value = "";
+        if (limparBusca) limparBusca.hidden = true;
+      }
+      aplica(false);
+    });
+  }
+
+  if (ordemSelect) {
+    ordemSelect.addEventListener("change", () => {
+      estado.ordem = ordemSelect.value || "az";
+      aplica(true);
+    });
+  }
+
+  if (barraEspBtn && barraEspMenu) {
+    const alternaPopEspecie = (abrir) => {
+      const proximo = typeof abrir === "boolean" ? abrir : barraEspMenu.hidden;
+      barraEspMenu.hidden = !proximo;
+      barraEspBtn.setAttribute("aria-expanded", String(proximo));
+    };
+    barraEspBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      alternaPopEspecie();
+    });
+    barraEspMenu.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const bEsp = e.target.closest("[data-pop-especie]");
+      if (bEsp) {
+        const val = bEsp.dataset.popEspecie;
+        estado.especie = val === estado.especie ? "todos" : val;
+        if (estado.linha === "pet") estado.linha = "todos";
+        estado.segmento = "";
+        aplica(false);
+        if (!segmentosDisponiveis().length) alternaPopEspecie(false);
+        return;
+      }
+      const bFase = e.target.closest("[data-pop-fase]");
+      if (bFase) {
+        estado.segmento = bFase.dataset.popFase;
+        aplica(false);
+        alternaPopEspecie(false);
+      }
+    });
+    document.addEventListener("click", (e) => {
+      if (!barraEspMenu.hidden && !barraEspWrap.contains(e.target)) alternaPopEspecie(false);
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !barraEspMenu.hidden) {
+        alternaPopEspecie(false);
+        barraEspBtn.focus();
+      }
+    });
+  }
+
+  if (recortesWrap && "IntersectionObserver" in window) {
+    const ioRecortes = new IntersectionObserver(
+      (entradas) => {
+        entradas.forEach((entrada) => {
+          recortesFora = !entrada.isIntersecting && entrada.boundingClientRect.bottom < 160;
+          sincronizaBarraEspecie();
+        });
+      },
+      { rootMargin: "-132px 0px 0px 0px", threshold: 0 }
+    );
+    ioRecortes.observe(recortesWrap);
+  }
+
   /* ---------- Ações de filtro ---------- */
 
   function aplica(preservaUrl) {
@@ -841,6 +1219,8 @@
     sincronizaLinhas();
     sincronizaEspecies();
     sincronizaSegmentos();
+    sincronizaAtivos();
+    sincronizaBarraEspecie();
     montaVitrine();
     montaGrid(preservaUrl);
   }

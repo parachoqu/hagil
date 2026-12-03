@@ -251,13 +251,45 @@
     )
     .join("");
 
+  /* ---------- Origem do catálogo + navegação Anterior / Próximo ---------- */
+  const origemCatalogo = (() => {
+    try {
+      const raw = window.sessionStorage.getItem("hagil_catalogo_origem");
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed.url === "string" && typeof parsed.rotulo === "string") {
+        return parsed;
+      }
+    } catch (_) {}
+    return null;
+  })();
+
+  const listaSequencia = (() => {
+    if (origemCatalogo && Array.isArray(origemCatalogo.ids) && origemCatalogo.ids.includes(produto.id)) {
+      const mapeada = origemCatalogo.ids
+        .map((id) => PRODUTOS.find((p) => p.id === id))
+        .filter(Boolean);
+      if (mapeada.length > 1) return mapeada;
+    }
+    return PRODUTOS;
+  })();
+  const idxAtual = listaSequencia.findIndex((p) => p.id === produto.id);
+  const prodAnterior =
+    idxAtual !== -1 && listaSequencia.length > 1
+      ? listaSequencia[(idxAtual - 1 + listaSequencia.length) % listaSequencia.length]
+      : null;
+  const prodProximo =
+    idxAtual !== -1 && listaSequencia.length > 1
+      ? listaSequencia[(idxAtual + 1) % listaSequencia.length]
+      : null;
+
   /* ---------- Relacionados: mesma linha e espécie principal ---------- */
   const irmaos = PRODUTOS.filter((p) => {
     if (p.id === produto.id) return false;
     const pLinha = p.linhaPrincipal || (p.especie === "pet" ? "pet" : "grandes");
     if (linhaAtendimento === "pet") return pLinha === "pet";
     return p.especie === produto.especie || (p.especies && p.especies.includes(produto.especie));
-  }).slice(0, 5);
+  }).slice(0, 4);
 
   const heroClasses = [
     "produto-hero",
@@ -267,19 +299,27 @@
     .filter(Boolean)
     .join(" ");
 
+  const urlVoltar = origemCatalogo ? origemCatalogo.url : "produtos.html";
+  const rotuloVoltar =
+    origemCatalogo && origemCatalogo.rotulo && origemCatalogo.rotulo !== "Catálogo completo"
+      ? "Voltar para " + origemCatalogo.rotulo
+      : "Voltar ao catálogo";
+
   /* ---------- Montagem do documento ---------- */
   raiz.innerHTML =
     /* ===== 01 · HERO NA TINTA DA EMBALAGEM, FOLHAS ATRÁS DO PACOTE ===== */
     '<section class="' +
     heroClasses +
-    '" style="--tinta:' +
+    '" id="produto-topo" style="--tinta:' +
     esc(tinta) +
     '" aria-labelledby="produto-titulo" data-mov="abrir">' +
     '<div class="container produto-hero__inner">' +
     '<div class="produto-hero__texto">' +
     '<nav aria-label="Navegação estrutural">' +
     '<ol class="produto__migalhas">' +
-    '<li><a href="produtos.html">Catálogo</a></li>' +
+    '<li><a href="' +
+    esc(urlVoltar) +
+    '">Catálogo</a></li>' +
     '<li aria-hidden="true">/</li>' +
     '<li><a href="' +
     esc(urlEspecie(especiePrincipal)) +
@@ -329,12 +369,12 @@
     "</div>" +
     "</div>" +
     "</section>" +
-    /* ===== 02 · CORPO: FICHA + ORIENTAÇÃO + DISTRIBUIDORES + ASIDE ===== */
+    /* ===== 02 · CORPO: COLUNA EDITORIAL AMPLA + LATERAL FIXA + FAIXAS AMPLAS ===== */
     '<section class="produto-corpo folha">' +
     '<div class="container produto-corpo__grid">' +
     '<div class="ficha">' +
     /* Bloco 1: Ficha técnica em linhas rótulo/valor */
-    '<section class="ficha-painel papel" aria-labelledby="alcance-titulo">' +
+    '<section class="ficha-painel papel" id="ficha-produto" aria-labelledby="alcance-titulo">' +
     '<h2 id="alcance-titulo">Ficha do produto</h2>' +
     '<dl class="ficha-linhas">' +
     '<div class="ficha-linhas__item"><dt>Linha</dt><dd>' +
@@ -354,7 +394,7 @@
     "</dl>" +
     "</section>" +
     /* Bloco 2: Orientação de uso honesta */
-    '<section class="ficha-painel ficha-painel--orientacao papel" aria-labelledby="orientacao-titulo">' +
+    '<section class="ficha-painel ficha-painel--orientacao papel" id="orientacao-uso" aria-labelledby="orientacao-titulo">' +
     '<h2 id="orientacao-titulo">Orientação de uso</h2>' +
     '<p class="ficha-painel__lead">A bula impressa acompanha a embalagem de cada lote, com composição, modo de uso e registro oficial. Para ajustar o protocolo ao manejo da propriedade ou tirar dúvidas técnicas sobre o ' +
     esc(produto.nome) +
@@ -375,7 +415,7 @@
     "</h2>" +
     '<p class="ficha-painel__lead">Escolha o estado ou filtre pela cidade para falar direto com o distribuidor oficial.</p>' +
     "</div>" +
-    '<div class="pilulas prod-dist__linhas" id="prod-dist-linhas" role="group" aria-label="Alternar linha de distribuidores">' +
+    '<div class="pilulas segmentado prod-dist__linhas" id="prod-dist-linhas" role="group" aria-label="Alternar linha de distribuidores">' +
     '<button type="button" class="pilula" data-prod-linha="grandes" aria-pressed="' +
     (linhaAtendimento === "grandes") +
     '">Grandes animais</button>' +
@@ -398,7 +438,7 @@
     "</section>" +
     '<p class="produto__aviso">Uso veterinário. As informações técnicas completas seguem a bula e o rótulo da embalagem. Consulte sempre o distribuidor ou o médico-veterinário responsável antes da aplicação.</p>' +
     "</div>" +
-    /* ===== COLUNA LATERAL: ATENDIMENTO, RELACIONADOS E SELOS ===== */
+    /* ===== COLUNA LATERAL: ATENDIMENTO, ATALHOS (DESKTOP), RELACIONADOS E SELOS ===== */
     '<aside class="produto-lateral">' +
     '<div class="produto-cta papel papel--escuro">' +
     "<h2>Atendimento do laboratório</h2>" +
@@ -416,27 +456,58 @@
     '<li><a href="tel:+5533999709559">(33) 99970-9559</a><span>WhatsApp</span></li>' +
     "</ul>" +
     "</div>" +
+    '<nav class="produto-atalhos papel" aria-label="Nesta página">' +
+    "<h2>Nesta página</h2>" +
+    "<ul>" +
+    '<li><a href="#ficha-produto" data-prod-atalho="ficha-produto">Ficha do produto</a></li>' +
+    '<li><a href="#orientacao-uso" data-prod-atalho="orientacao-uso">Orientação de uso</a></li>' +
+    '<li><a href="#produto-distribuidores" data-prod-atalho="produto-distribuidores">Distribuidores</a></li>' +
     (irmaos.length > 0
-      ? '<nav class="produto-familia papel" aria-label="Produtos relacionados">' +
+      ? '<li><a href="#produto-relacionados" data-prod-atalho="produto-relacionados">Outras soluções</a></li>'
+      : "") +
+    "</ul>" +
+    '<a class="produto-atalhos__voltar" href="' +
+    esc(urlVoltar) +
+    '">' +
+    '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>' +
+    "<span>" +
+    esc(rotuloVoltar) +
+    "</span></a>" +
+    "</nav>" +
+    (irmaos.length > 0
+      ? '<nav class="produto-familia papel" id="produto-relacionados" aria-label="Produtos relacionados">' +
+        '<div class="produto-familia__cabecalho">' +
         "<h2>Outras soluções em " +
         esc(rotuloEspeciePrincipal) +
         "</h2>" +
+        '<a class="link-texto produto-familia__ver-todos" href="' +
+        esc(urlEspecie(especiePrincipal)) +
+        '">Ver linha completa</a>' +
+        "</div>" +
         "<ul>" +
         irmaos
           .map(
             (p) =>
-              '<li><a href="produto.html?id=' +
+              '<li class="' +
+              (p.largo ? "produto-familia__item--largo" : "") +
+              '" style="--tinta:' +
+              esc(tintaDe(p)) +
+              '"><a class="ouro-claro" href="produto.html?id=' +
               encodeURIComponent(p.id) +
               '">' +
-              '<span class="produto-familia__thumb" style="--tinta:' +
+              '<span class="produto-familia__thumb folhas" style="--tinta:' +
               esc(tintaDe(p)) +
               '">' +
+              '<span class="folhas__folha folhas__folha--tras" aria-hidden="true"></span>' +
+              '<span class="folhas__folha folhas__folha--frente" aria-hidden="true"></span>' +
               '<img src="' +
               esc(p.imagemCard) +
-              '" alt="" width="64" height="84" loading="lazy" decoding="async">' +
+              '" alt="" width="240" height="312" loading="lazy" decoding="async">' +
               "</span>" +
               '<span class="produto-familia__info">' +
-              '<span class="nome-produto">' +
+              '<span class="nome-produto' +
+              (ehPremium(p) ? " nome-produto--premium" : "") +
+              '">' +
               esc(p.nome) +
               "</span>" +
               '<span class="subtitulo-produto">' +
@@ -448,7 +519,7 @@
           .join("") +
         "</ul></nav>"
       : "") +
-    '<div class="produto__certs papel">' +
+    '<div class="produto__certs papel" id="produto-selos">' +
     '<div class="produto__certs-selos">' +
     '<img src="assets/images/certificacoes/iso-9001-14001.png" alt="Selo ISO 9001 e ISO 14001" width="1026" height="891" loading="lazy" decoding="async">' +
     '<img src="assets/images/certificacoes/ibd.jpeg" alt="Selo IBD, insumo aprovado" width="1043" height="1043" loading="lazy" decoding="async">' +
@@ -456,35 +527,91 @@
     "<p>Gestão da qualidade e ambiental certificada ISO 9001 e ISO 14001, com insumo aprovado IBD.</p>" +
     "</div>" +
     "</aside>" +
+    (prodAnterior && prodProximo
+      ? '<nav class="produto-seq" id="produto-seq" aria-label="Navegação entre produtos">' +
+        '<a class="produto-seq__link produto-seq__link--ant papel" href="produto.html?id=' +
+        encodeURIComponent(prodAnterior.id) +
+        '">' +
+        '<span class="produto-seq__ico" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></span>' +
+        '<span class="produto-seq__thumb" style="--tinta:' +
+        esc(tintaDe(prodAnterior)) +
+        '"><img src="' +
+        esc(prodAnterior.imagemCard) +
+        '" alt="" width="44" height="56" loading="lazy"></span>' +
+        '<span class="produto-seq__texto"><span class="produto-seq__dir">Produto anterior</span><strong class="nome-produto">' +
+        esc(prodAnterior.nome) +
+        "</strong></span></a>" +
+        '<a class="link-texto produto-seq__catalogo" href="' +
+        esc(urlVoltar) +
+        '">' +
+        esc(rotuloVoltar) +
+        "</a>" +
+        '<a class="produto-seq__link produto-seq__link--prox papel" href="produto.html?id=' +
+        encodeURIComponent(prodProximo.id) +
+        '">' +
+        '<span class="produto-seq__texto"><span class="produto-seq__dir">Próximo produto</span><strong class="nome-produto">' +
+        esc(prodProximo.nome) +
+        "</strong></span>" +
+        '<span class="produto-seq__thumb" style="--tinta:' +
+        esc(tintaDe(prodProximo)) +
+        '"><img src="' +
+        esc(prodProximo.imagemCard) +
+        '" alt="" width="44" height="56" loading="lazy"></span>' +
+        '<span class="produto-seq__ico" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span></a>' +
+        "</nav>"
+      : "") +
     "</div></section>";
 
-  // A faixa muda de posição no DOM para a navegação por Tab seguir a leitura.
-  const desktopAmplo = window.matchMedia("(min-width: 1280px) and (hover: hover) and (pointer: fine)");
+  // No desktop (>= 921px), reorganiza a ordem do DOM para que a navegação por Tab
+  // acompanhe a leitura visual: coluna editorial (Ficha + Orientação + Selos) ->
+  // lateral fixa (Atendimento + Atalhos) -> faixas amplas (Distribuidores ->
+  // Outras soluções -> Anterior/Próximo -> Aviso). Abaixo de 921px tudo fica
+  // exatamente na estrutura original do mobile/tablet.
+  const desktopProduto = window.matchMedia("(min-width: 921px)");
   const colunas = raiz.querySelector(".produto-corpo__grid");
   const ficha = colunas.querySelector(".ficha");
+  const lateral = colunas.querySelector(".produto-lateral");
   const distribuidores = ficha.querySelector("#produto-distribuidores");
   const aviso = ficha.querySelector(".produto__aviso");
+  const relacionados = lateral.querySelector("#produto-relacionados");
+  const selos = lateral.querySelector("#produto-selos");
+  const sequencia = colunas.querySelector("#produto-seq");
 
-  function posicionaDistribuidores() {
-    const destino = desktopAmplo.matches ? colunas : ficha;
-    if (distribuidores.parentNode === destino) return;
+  function posicionaBlocosProduto() {
+    const foco = colunas.contains(document.activeElement) ? document.activeElement : null;
+    const selecao =
+      foco && foco.id === "prod-dist-busca"
+        ? [foco.selectionStart, foco.selectionEnd, foco.selectionDirection]
+        : null;
 
-    const foco = distribuidores.contains(document.activeElement) ? document.activeElement : null;
-    const selecao = foco && foco.id === "prod-dist-busca"
-      ? [foco.selectionStart, foco.selectionEnd, foco.selectionDirection]
-      : null;
-    destino.append(distribuidores, aviso);
+    if (desktopProduto.matches) {
+      if (selos && selos.parentNode !== ficha) ficha.append(selos);
+      if (distribuidores && distribuidores.parentNode !== colunas) colunas.append(distribuidores);
+      if (relacionados && relacionados.parentNode !== colunas) colunas.append(relacionados);
+      if (sequencia) colunas.append(sequencia);
+      if (aviso) colunas.append(aviso);
+    } else {
+      if (distribuidores && distribuidores.parentNode !== ficha) ficha.append(distribuidores);
+      if (aviso && aviso.parentNode !== ficha) ficha.append(aviso);
+      if (relacionados && relacionados.parentNode !== lateral) lateral.append(relacionados);
+      if (selos && selos.parentNode !== lateral) lateral.append(selos);
+      if (sequencia) colunas.append(sequencia);
+    }
+
     if (foco) {
       foco.focus({ preventScroll: true });
       if (selecao) foco.setSelectionRange(...selecao);
     }
   }
 
-  posicionaDistribuidores();
-  desktopAmplo.addEventListener("change", posicionaDistribuidores);
+  posicionaBlocosProduto();
+  desktopProduto.addEventListener("change", posicionaBlocosProduto);
 
   if (window.HAGIL_MOV && typeof window.HAGIL_MOV.varrer === "function") {
     window.HAGIL_MOV.varrer(raiz);
+  }
+  if (typeof window.HAGIL_ATUALIZAR_RAIL === "function") {
+    window.HAGIL_ATUALIZAR_RAIL();
   }
 
   /* ---------- Lógica interativa dos distribuidores embutidos (preservando foco) ---------- */

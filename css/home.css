@@ -729,20 +729,45 @@
     border-top: 1px solid var(--hairline);
   }
 
-  /* Leitor no desktop (pedido de 03/12): mais largo, com o texto numa
-     coluna de leitura (66–72 letras por linha) e os produtos e botões numa
-     coluna lateral que fica parada enquanto o texto rola. O `top: 0` da
-     lateral já conta a partir do padding de cima do corpo (a área de
-     rolagem desconta o padding), então ela cola alinhada à primeira linha
-     do texto. Abaixo de 921px o leitor continua como antes. */
+  /* Leitor no desktop (unificado na casca "Campo em camadas" v5):
+     mesma sombra curta neutra dos 4 modais, coluna de leitura (66–72
+     letras por linha), lateral parada alinhada ao texto e navegação ←/→
+     no cabeçalho. Abaixo de 921px o leitor continua como antes. */
+  .editorial-modal__acoes-topo {
+    display: flex;
+    align-items: center;
+    gap: .55rem;
+    flex: none;
+  }
+
+  .editorial-modal__acoes-topo .modal-nav {
+    display: none;
+  }
+
   @media (min-width: 921px) {
     .editorial-modal {
       width: min(1040px, 100% - 4rem);
       max-height: min(90vh, 900px);
+      border: var(--modal-borda);
+      border-radius: var(--raio-painel);
+      box-shadow: var(--modal-sombra);
+    }
+
+    .editorial-modal::backdrop {
+      background: var(--modal-backdrop);
+      backdrop-filter: blur(6px);
     }
 
     .editorial-modal__painel {
       max-height: min(90vh, 900px);
+    }
+
+    .editorial-modal__cabecalho {
+      background: color-mix(in srgb, var(--creme) 62%, #fff);
+    }
+
+    .editorial-modal__acoes-topo .modal-nav {
+      display: inline-flex;
     }
 
     .editorial-modal__corpo {
@@ -750,6 +775,7 @@
       grid-template-columns: minmax(0, 1fr) 20rem;
       column-gap: 3rem;
       align-items: start;
+      background: #fff;
     }
 
     .editorial-modal__lateral {
@@ -3341,6 +3367,560 @@
     .paisagem__animal--suino {
       left: 6%;
       height: clamp(40px, 11vw, 56px);
+    }
+  }
+
+  /* ----------------------------------------------------------
+     REFINO DESKTOP v5 (>= 921px): mosaico de Espécies, Destaques
+     unificados ao catálogo, Bento institucional em Prova/Empresa,
+     Acervo com controle segmentado e Rede com chips rápidos de UF.
+     Abaixo de 921px (mobile/tablet) o layout segue intacto.
+     ---------------------------------------------------------- */
+  .especie__seta,
+  .especie__atalhos,
+  .destaque__etiqueta,
+  .destaque__chips,
+  .destaque__acao,
+  .institucional__resumo-texto small,
+  .editorial__item-resumo,
+  .editorial__seta,
+  .rede__ufs-wrap {
+    display: none;
+  }
+
+  .suporte__canal-topo {
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+    color: var(--lima);
+  }
+
+  .editorial__coluna-lista {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .editorial__expandir {
+    align-self: flex-start;
+    margin-top: .5rem;
+  }
+
+  html:not(.js) .rede__ufs-wrap {
+    display: none;
+  }
+
+  @media (min-width: 921px) {
+    /* ---------- 02 · ESPÉCIES: mosaico reequilibrado + sombras neutras + atalhos de fase ---------- */
+    .especies__mosaico {
+      grid-auto-rows: clamp(11.5rem, 15vw, 15.5rem);
+      gap: clamp(1.25rem, 2vw, 1.75rem);
+      padding: 0 8px 8px 0;
+    }
+
+    .especie {
+      position: relative;
+      grid-column: span 3;
+    }
+
+    .especie--destaque {
+      grid-column: span 4;
+      grid-row: span 2;
+    }
+
+    .especie:nth-child(2),
+    .especie:nth-child(3),
+    .especie:nth-child(4),
+    .especie:nth-child(5) {
+      grid-column: span 4;
+    }
+
+    .especie > a {
+      --pdx: var(--papel-passo-curto);
+      --pdy: var(--papel-passo-curto);
+      --papel-s1: color-mix(in srgb, var(--profundo) 22%, transparent);
+      --papel-s2: color-mix(in srgb, var(--profundo) 10%, transparent);
+    }
+
+    .especie__seta {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      z-index: 2;
+      display: grid;
+      place-items: center;
+      width: 36px;
+      height: 36px;
+      border: 1px solid rgba(255, 255, 255, .28);
+      border-radius: var(--raio-controle);
+      background: rgba(11, 33, 23, .46);
+      color: #fff;
+      opacity: .82;
+      transition: background-color var(--dur-2) var(--ease), border-color var(--dur-2) var(--ease),
+        color var(--dur-2) var(--ease), transform var(--dur-2) var(--ease), opacity var(--dur-2) var(--ease);
+    }
+
+    .especie > a:hover .especie__seta,
+    .especie > a:focus-visible .especie__seta {
+      border-color: var(--lima);
+      background: var(--lima);
+      color: var(--profundo);
+      opacity: 1;
+      transform: translate(2px, -2px);
+    }
+
+    .especie[data-especie="bovinos"] .especie__rotulo {
+      padding-bottom: 3.9rem;
+    }
+
+    .especie[data-especie="aves"] .especie__rotulo {
+      padding-bottom: 3.5rem;
+    }
+
+    .especie[data-especie="aves"] > a::after {
+      inset: 14% 0 0 0;
+    }
+
+    .especie__atalhos {
+      position: absolute;
+      right: 1.25rem;
+      bottom: .45rem;
+      left: 1.25rem;
+      z-index: 3;
+      display: flex;
+      flex-wrap: wrap;
+      gap: .35rem;
+      pointer-events: none;
+    }
+
+    .especie--destaque .especie__atalhos {
+      left: clamp(1.4rem, 2.4vw, 2.2rem);
+      right: clamp(1.4rem, 2.4vw, 2.2rem);
+      bottom: .75rem;
+    }
+
+    .especie__atalhos a {
+      position: relative;
+      isolation: isolate;
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 0 .7rem;
+      color: #fff;
+      font-size: .8125rem;
+      font-weight: 600;
+      text-decoration: none;
+      pointer-events: auto;
+      transition: color var(--dur-2) var(--ease);
+    }
+
+    .especie__atalhos a::before {
+      content: "";
+      position: absolute;
+      inset: 7px 0;
+      z-index: -1;
+      border: 1px solid rgba(255, 255, 255, .32);
+      border-radius: var(--raio-controle);
+      background: rgba(11, 33, 23, .72);
+      transition: background-color var(--dur-2) var(--ease), border-color var(--dur-2) var(--ease);
+    }
+
+    .especie__atalhos a:hover,
+    .especie__atalhos a:focus-visible {
+      color: var(--profundo);
+    }
+
+    .especie__atalhos a:hover::before,
+    .especie__atalhos a:focus-visible::before {
+      border-color: var(--lima);
+      background: var(--lima);
+    }
+
+    /* ---------- 03 · CAMPANHAS: polimento sutil do dock ---------- */
+    .campanhas__barra {
+      border: 1px solid rgba(255, 255, 255, .12);
+      box-shadow: 4px 4px 0 rgba(0, 0, 0, .34), 8px 8px 0 rgba(0, 0, 0, .16);
+    }
+
+    /* ---------- 04 · DESTAQUES: linguagem unificada ao catálogo ---------- */
+    .destaques__grade {
+      gap: clamp(1.25rem, 2vw, 1.75rem);
+      padding: 0 8px 8px 0;
+    }
+
+    .destaque a {
+      --pdx: var(--papel-passo-curto);
+      --pdy: var(--papel-passo-curto);
+      --papel-s1: color-mix(in srgb, var(--profundo) 22%, transparent);
+      --papel-s2: color-mix(in srgb, var(--profundo) 10%, transparent);
+    }
+
+    .destaque--amplo .destaque__palco {
+      flex: 1 1 52%;
+      min-height: 25rem;
+    }
+
+    .destaque--amplo .destaque__texto {
+      flex: 1 1 48%;
+      justify-content: flex-start;
+      padding: clamp(1.75rem, 2.8vw, 2.35rem);
+    }
+
+    .destaque__etiqueta {
+      display: inline-flex;
+      align-self: flex-start;
+      margin-bottom: .75rem;
+      padding: .22rem .65rem;
+      border-radius: var(--raio-etiqueta);
+      background: color-mix(in srgb, var(--floresta) 12%, var(--creme));
+      color: var(--floresta);
+      font-size: .8125rem;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .destaque__chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .35rem;
+      margin-top: .85rem;
+    }
+
+    .destaque__chips span {
+      display: inline-flex;
+      align-items: center;
+      padding: .22rem .58rem;
+      border-radius: var(--raio-etiqueta);
+      background: var(--creme);
+      color: var(--ink);
+      font-size: .8125rem;
+      font-weight: 500;
+      line-height: 1.25;
+    }
+
+    .destaque__chips .destaque__chip-mais {
+      background: color-mix(in srgb, var(--floresta) 12%, var(--creme));
+      color: var(--floresta);
+      font-weight: 700;
+    }
+
+    .destaque__acao {
+      display: inline-flex;
+      align-items: center;
+      gap: .35rem;
+      margin-top: auto;
+      padding-top: 1rem;
+      color: var(--floresta);
+      font-size: .9rem;
+      font-weight: 700;
+    }
+
+    .destaque__acao svg {
+      transition: transform var(--dur-2) var(--ease);
+    }
+
+    .destaque a:hover .destaque__acao svg,
+    .destaque a:focus-visible .destaque__acao svg {
+      transform: translateX(3px);
+    }
+
+    /* ---------- 05 · PROVA / EMPRESA: Bento institucional assimétrico ---------- */
+    .prova__abertura {
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
+      gap: clamp(2rem, 4vw, 4rem);
+    }
+
+    .prova__foto {
+      margin: 0 8px 8px 0;
+      border-radius: var(--raio-painel);
+      box-shadow: 5px 5px 0 var(--sombra-marinho-1), 10px 10px 0 var(--sombra-marinho-2);
+    }
+
+    .credenciais {
+      gap: 1.25rem;
+      margin-top: clamp(2.5rem, 4.5vw, 3.5rem);
+      padding: 0 8px 8px 0;
+    }
+
+    .credencial {
+      --pdx: 4px;
+      --pdy: 4px;
+      gap: .25rem;
+      padding: 1.15rem 1.25rem 1.25rem;
+    }
+
+    .credencial__marca {
+      height: 50px;
+      margin-bottom: .5rem;
+    }
+
+    .credencial__marca img {
+      height: 50px;
+    }
+
+    .credencial__marca--ano {
+      font-size: 2.35rem;
+    }
+
+    .credencial__marca--mapa {
+      font-size: 1.5rem;
+    }
+
+    .credencial__marca--mapa svg {
+      width: 36px;
+      height: 36px;
+    }
+
+    .prova__ciencia {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: 1.5rem;
+      align-items: stretch;
+      margin-top: 1.75rem;
+    }
+
+    .prova__foto--lab {
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+    }
+
+    .prova__foto--lab img {
+      height: 100%;
+      aspect-ratio: auto;
+    }
+
+    .prova__dif {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: clamp(1.75rem, 3vw, 2.5rem);
+      border: 1px solid rgba(255, 255, 255, .14);
+      border-radius: var(--raio-painel);
+      background: color-mix(in srgb, var(--marinho) 72%, #000);
+      box-shadow: 5px 5px 0 var(--sombra-marinho-1);
+    }
+
+    .prova__subtitulo {
+      max-width: 24ch;
+      font-size: clamp(1.7rem, 1.1rem + 1.6vw, 2.4rem);
+    }
+
+    .diferenciais {
+      counter-reset: dif;
+      gap: 1.4rem 2rem;
+      margin-top: 1.75rem;
+    }
+
+    .diferenciais > div {
+      counter-increment: dif;
+      padding-top: .85rem;
+      background: linear-gradient(var(--lima), var(--lima)) 0 0 / 2rem 2px no-repeat;
+      border-top: 1px solid rgba(255, 255, 255, .16);
+    }
+
+    .diferenciais dt {
+      display: flex;
+      align-items: baseline;
+      gap: .5rem;
+      font-size: 1.18rem;
+    }
+
+    .diferenciais dt::before {
+      content: "0" counter(dif);
+      font-family: var(--f-texto);
+      font-size: .8125rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--lima);
+    }
+
+    .diferenciais dd {
+      font-size: .95rem;
+      line-height: 1.48;
+    }
+
+    .prova__institucional {
+      gap: 1.5rem;
+      margin-top: 1.5rem;
+      padding: 0 6px 6px 0;
+    }
+
+    .institucional {
+      border: 1px solid rgba(255, 255, 255, .18);
+      box-shadow: 4px 4px 0 var(--sombra-marinho-1);
+      transition: border-color var(--dur-2) var(--ease);
+    }
+
+    .institucional:hover {
+      border-color: rgba(169, 200, 79, .5);
+    }
+
+    .institucional summary {
+      padding: 1.1rem 1.4rem;
+    }
+
+    .institucional__resumo-texto {
+      display: flex;
+      flex-direction: column;
+      gap: .2rem;
+    }
+
+    .institucional__resumo-texto strong {
+      font-family: var(--f-display);
+      font-size: 1.2rem;
+      font-stretch: 85%;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .institucional__resumo-texto small {
+      display: block;
+      font-family: var(--f-texto);
+      font-size: .875rem;
+      font-weight: 400;
+      color: rgba(255, 255, 255, .78);
+    }
+
+    /* ---------- 06 · CONTEÚDO: lista editorial rica + expansão ---------- */
+    .editorial__capa {
+      --pdx: var(--papel-passo-curto);
+      --pdy: var(--papel-passo-curto);
+      --papel-s1: color-mix(in srgb, var(--profundo) 24%, transparent);
+      --papel-s2: color-mix(in srgb, var(--profundo) 10%, transparent);
+      margin: 0 8px 8px 0;
+    }
+
+    .editorial__item {
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      grid-template-areas:
+        "tipo data seta"
+        "titulo titulo seta"
+        "resumo resumo seta";
+      align-items: center;
+      gap: .25rem 1rem;
+      padding: .95rem .35rem;
+    }
+
+    .editorial__item-resumo {
+      grid-area: resumo;
+      display: -webkit-box;
+      -webkit-line-clamp: 1;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      font-size: .875rem;
+      line-height: 1.4;
+      color: var(--texto-suave);
+    }
+
+    .editorial__seta {
+      grid-area: seta;
+      display: block;
+      color: var(--floresta);
+      opacity: .55;
+      transition: transform var(--dur-2) var(--ease), opacity var(--dur-2) var(--ease);
+    }
+
+    .editorial__item:hover {
+      padding-inline: .75rem .35rem;
+      background: color-mix(in srgb, #fff 55%, transparent);
+      border-radius: var(--raio-controle);
+    }
+
+    .editorial__item:hover .editorial__seta {
+      opacity: 1;
+      transform: translateX(3px);
+    }
+
+    /* ---------- 07 · REDE E SUPORTE: chips rápidos de UF + faixa integrada ---------- */
+    .rede__ufs-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: .4rem;
+      margin-top: 1.25rem;
+      max-width: 36rem;
+    }
+
+    .rede__ufs-rotulo {
+      font-size: .875rem;
+      font-weight: 600;
+      color: rgba(255, 255, 255, .82);
+    }
+
+    .rede__ufs-rapidas {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .15rem .4rem;
+    }
+
+    .rede__uf-chip {
+      position: relative;
+      isolation: isolate;
+      display: inline-flex;
+      align-items: center;
+      gap: .35rem;
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0 .68rem;
+      border: 0;
+      background: transparent;
+      color: #fff;
+      font-family: var(--f-texto);
+      font-size: .8125rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: color var(--dur-2) var(--ease);
+    }
+
+    .rede__uf-chip::before {
+      content: "";
+      position: absolute;
+      inset: 6px 0;
+      z-index: -1;
+      border: 1px solid rgba(255, 255, 255, .26);
+      border-radius: var(--raio-controle);
+      background: rgba(255, 255, 255, .06);
+      transition: border-color var(--dur-2) var(--ease), background-color var(--dur-2) var(--ease);
+    }
+
+    .rede__uf-chip-n {
+      opacity: .76;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .rede__uf-chip:hover,
+    .rede__uf-chip:focus-visible {
+      color: var(--profundo);
+    }
+
+    .rede__uf-chip:hover::before,
+    .rede__uf-chip:focus-visible::before {
+      border-color: var(--lima);
+      background: var(--lima);
+    }
+
+    .rede__uf-chip:focus-visible {
+      outline-color: transparent;
+    }
+
+    .rede__uf-chip:focus-visible::before {
+      outline: 2px solid var(--lima);
+      outline-offset: 2px;
+    }
+
+    .suporte {
+      margin: clamp(3rem, 5.5vw, 4.25rem) 6px 6px 0;
+      padding: clamp(1.4rem, 2.4vw, 1.9rem) clamp(1.5rem, 3vw, 2.25rem);
+      border: 1px solid rgba(255, 255, 255, .14);
+      box-shadow: 4px 4px 0 rgba(0, 0, 0, .34), 8px 8px 0 rgba(0, 0, 0, .16);
+    }
+
+    .suporte__canal {
+      border: 1px solid rgba(255, 255, 255, .12);
+      box-shadow: 0 2px 0 rgba(0, 0, 0, .34);
+    }
+
+    .suporte__canal:hover {
+      border-color: rgba(169, 200, 79, .45);
     }
   }
 
