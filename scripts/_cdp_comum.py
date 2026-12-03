@@ -229,6 +229,18 @@ class CDP:
     async def rolar(self, y):
         await self.js(f"window.scrollTo(0, {y})")
 
+    async def espera_fundos(self, limite=4.0):
+        """Espera os fundos compostos (js/fundos.js) desenharem as seções que
+        estão na tela. Com SwiftShader o desenho parado de uma seção alta pode
+        levar mais que a pausa da rolagem."""
+        gasto = 0.0
+        while gasto < limite:
+            if not await self.js("window.HAGIL_FUNDOS ? window.HAGIL_FUNDOS.pendentes : 0"):
+                return True
+            await asyncio.sleep(0.1)
+            gasto += 0.1
+        return False
+
     # ---------- captura ----------
 
     async def _png(self, clip=None, alem=True):
@@ -251,6 +263,7 @@ class CDP:
             print(f"  [!] seletor ausente: {seletor}")
             return False
         await asyncio.sleep(0.3)
+        await self.espera_fundos()
         caixa = await self.js(f"""
             (() => {{
                 const el = document.querySelector({json.dumps(seletor)});
@@ -277,6 +290,7 @@ class CDP:
         return True
 
     async def tela(self, destino):
+        await self.espera_fundos()
         destino.write_bytes(await self._png(alem=False))
         print(f"  [ok] {destino.name}")
 

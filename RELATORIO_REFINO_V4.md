@@ -7,8 +7,9 @@ Estado em 02/12/2026, ao fim da Fase 5. O plano original aprovado está em [PLAN
 - **Fases 0, 1 e 2:** feitas na sessão original.
 - **Fases 3 e 4:** feitas por outro agente a partir do relatório de passagem e verificadas aqui.
 - **Fase 5, ajuste do paper cut e header adaptativo:** feitos na sessão original. Estão no commit `472ab93` ("save" do cliente).
-- **Colinas do rodapé em papel 3D, títulos numa família só e fundos compostos em three.js:** pedidos seguintes ao commit; estão no working tree sobre `472ab93`.
-- Nenhum commit foi feito por mim. Os "save" são do cliente.
+- **Colinas do rodapé em papel 3D, títulos numa família só e fundos compostos em three.js:** pedidos seguintes ao `472ab93`. Entraram na `main` no commit `4a2651d`, feito por mim a pedido do cliente.
+- **Colinas sem borda clara e fundos em pasto ao vento:** pedidos seguintes ao `4a2651d`; estão no working tree.
+- Os "save" são do cliente. Eu só faço commit quando ele pede, direto na `main`.
 
 ## Ajuste do paper cut (pedido de 02/12)
 
@@ -32,15 +33,18 @@ Escolhas do cliente:
 - Animais e prateleira como estão.
 - O mesmo relevo nas três páginas.
 
-Cada camada de colina é um `<svg preserveAspectRatio="none">` com três `<use>` das formas que o próprio rodapé define (`.colinas-defs`, no começo de cada `<footer>`):
+Cada camada de colina é um `<svg preserveAspectRatio="none">` com dois `<use>` das formas que o próprio rodapé define (`.colinas-defs`, no começo de cada `<footer>`):
 - **Forma** (`.colinas__forma`): a cor da camada (`--c1…--c4`).
 - **Volume** (`.colinas__volume`, `#colina-volume`): luminância por cima da cor, com branco a 16% no topo e preto até 28% na base. Funciona sobre qualquer cor. O plano que emenda no fundo do rodapé (`.colinas__camada--fecho`) usa `#colina-volume-fecho`, só com a luz do topo, para não criar degrau.
-- **Borda da crista** (`.colinas__borda`): traço claro (`--colina-luz`, 2,5px; 1,75px no celular). Fica no path `colina-hN-crista`, sem o fechamento, com `vector-effect="non-scaling-stroke"`.
 - **Profundidade:** duas sombras para cima, sobre a camada de trás. Um filete nítido de 1px (o corte do papel) e uma oclusão suave (`--colina-oclusao` e `--colina-desfoque`, metade no celular). O `clip-path: inset(-60% 0 0 0)` corta o que o desfoque espalharia abaixo da base.
 
 `assets/svg/colinas.svg` saiu. As formas vivem no HTML de cada rodapé porque `fill: url(#gradiente)` herdado por um `<use>` que aponta para um arquivo externo não é confiável entre navegadores.
 
+**Sem borda clara na crista (pedido de 02/12, depois dos fundos).** A crista de cada camada tinha um traço claro: `.colinas__borda`, branco a 34%, com 2,5px (1,75px no celular), sobre um path `colina-hN-crista`. A pedido do cliente, saíram o traço, os oito paths de crista e os tokens `--colina-luz` e `--colina-borda`. O recorte agora aparece só pelo filete escuro de 1px e pelo volume. O `validar_sistema.py` confere que nenhuma peça das camadas tem traço. Comparativo: `prints/refino_v4/comparativos/colinas_sem_borda_antes_depois.png`.
+
 ## Fundos compostos em three.js (pedido de 02/12, depois do commit)
+
+O grafismo desta seção (curvas de nível e plantio) foi trocado pelo pasto ao vento, na seção seguinte. Carga, fallbacks, canvas por seção e a exceção da chamada continuam valendo.
 
 Escolhas do cliente, em duas rodadas:
 - **Composição:** luz de fim de tarde mais o grafismo do campo, em todas as seções. Os heros com foto e as cenas das campanhas ficam como estão.
@@ -63,6 +67,84 @@ Escolhas do cliente, em duas rodadas:
   - a deriva anda;
   - a escala é a esperada;
   - com movimento reduzido, o quadro fica parado.
+
+## Pasto ao vento: um estilo só para os fundos (pedido de 02/12, depois do `4a2651d`)
+
+O cliente pediu para padronizar a animação dos fundos e, numa rodada de perguntas, trocou o grafismo da seção anterior por um estilo único, mais elaborado, ainda em three.js. Carga, fallbacks, canvas por seção e a exceção da chamada continuam como descritos acima.
+
+O que não era igual entre as seções (medido no `4a2651d`):
+
+| O que | Como estava |
+| --- | --- |
+| Motivo | Curvas de nível nas folhas escuras; linhas de plantio nas claras |
+| Ritmo | Curvas a ~1,3 px/s (mediana), com pontos a ~16 px/s onde anéis nasciam e sumiam; fileiras a ~0,35 px/s, quase paradas |
+| Traço | 1,5–2,5 px no desktop; 2,3–3,8 px no celular e na grade do catálogo, que caía para a escala 0,504 pelo teto de pixels |
+| Sol | A 22% da altura de cada seção: de 27 px a 1.365 px do topo |
+
+Escolhas do cliente:
+
+| Tema | Escolha |
+| --- | --- |
+| Estilo | Pasto ao vento: capim visto de cima, em traços finos na cor da seção, com rajadas que deitam o capim |
+| Movimento | Deriva + rolagem |
+| Presença | Média: o capim se lê como o material da folha, sem disputar com o texto |
+| Cor | Tom sobre tom e dourado: o ouro deixa de ser exclusivo do premium e aparece no brilho das rajadas |
+
+**Como ficou (`js/fundos.js`):**
+- **Capim:**
+  - touceiras numa grade de 24 px, com sorteio estável por célula, de 3 a 6 folhas;
+  - folhas de ~15 a 37 px de comprimento e 1,3 a 1,8 px de largura, afinando até a ponta;
+  - a direção de repouso segue um fluxo suave a favor do vento (redemoinhos largos), e manchas largas deixam o capim mais ralo ou mais denso;
+  - a base de cada folha nasce transparente, então a touceira não acumula um ponto.
+- **Vento:**
+  - um só para o site, em coordenadas da página, da esquerda para a direita e descendo 8°;
+  - rajadas de ~600 × 300 px atravessam a ~50 px/s e deitam o capim; entre elas, o capim balança de leve.
+- **Cor:**
+  - tom sobre tom da cor de cada folha: mais claro nas escuras, mais escuro nas claras, com 20% das touceiras em palha;
+  - na rajada, o traço fica mais forte e puxa para o ouro;
+  - as pontas deitadas ganham o brilho de `--ouro-3` (folhas escuras) ou `--ouro-1` (claras), mais forte perto do sol.
+- **Luz:**
+  - o sol fica no canto superior direito de cada folha, a 150 px do topo, com raio de 320 a 1.000 px conforme a largura;
+  - saiu o escurecimento da base;
+  - um ruído de meio nível desfaz os anéis que o gradiente fazia em 8 bits.
+- **Movimento:**
+  - o chão desliza 1,5 px/s a favor do vento;
+  - na rolagem, o chão anda 85% da página e as pontas abrem a partir do centro da tela (perspectiva de cima);
+  - com movimento reduzido, fica o quadro parado em T0 = 37 s, sem parallax.
+- **Desenho:**
+  - um `InstancedBufferGeometry` com uma folha-modelo (fita de 4 segmentos); touceira, folha e célula saem de `gl_InstanceID`, e não há buffer por seção;
+  - cobertura analítica na largura do traço, para não serrilhar, e alfa pré-multiplicado;
+  - cada seção desenha só a faixa na tela (mais 160 px), sempre na escala 0,75; o quadro parado desenha a seção inteira, em faixas;
+  - o laço roda a 30 quadros por segundo parado (24 no celular) e a todo quadro durante a rolagem.
+- **Tokens em `css/nucleo.css`:**
+  - `--fundo-capim` (0,17) e `--fundo-capim-claro` (0,13);
+  - `--fundo-ouro` (até 0,7, só nas pontas);
+  - `--fundo-luz` (0,09) e `--fundo-luz-claro` (0,12);
+  - `--fundo-vento` (1), `--fundo-deriva` (1,5 px/s) e `--fundo-profundidade` (1);
+  - saíram `--fundo-linha-*` e `--fundo-base*`.
+- **API de teste:** `HAGIL_FUNDOS` ganhou `estilo`, `secoes`, `folhas`, `pendentes`, `congela(t)` e `solta()`.
+
+**Verificação:**
+- `validar_sistema` 91/91. O check de fundos foi refeito. Em cada seção das 3 páginas, a 1440 e 390px, ele confere:
+  - o canvas desenhado e abaixo do conteúdo;
+  - o estilo capim, na escala 0,75 em todas as seções;
+  - o vento andando;
+  - com o vento congelado, só a rolagem muda o desenho.
+
+  Com movimento reduzido, o quadro fica parado e a rolagem não muda nada.
+- `validar_contraste`: os 84 pares no AA.
+- `validar_viewports`: as 48 combinações, com o console limpo.
+- `validar_interacoes`: 94/94.
+- Com os quatro rodando em paralelo, a carga do SwiftShader atrasou o handler de rolagem e o desenho do rodapé do catálogo, e 7 checks do sistema falharam por tempo. Agora o header e os fundos esperam o estado assentar (até 3 e 4s) em vez de pausas fixas, e o sistema passa rodando sozinho.
+- Instâncias por faixa desenhada: cerca de 22 a 23 mil no desktop e 8 mil no celular.
+- `capturar_refino_v4.py tudo` refeito, com o console limpo.
+  - Três prints de hero voltaram à versão anterior, porque só mudaram por enquadramento ou tempo de entrada: `bp360_hero`, `mobile_01_hero` e `mov_hero_t015`.
+  - A grade em 768px foi recapturada, porque o recorte tinha saído desalinhado.
+  - A prova em 360px e a campanha, a prova, o conteúdo e a rede no celular, que estavam desalinhadas antes, saíram certas.
+
+**Arquivos:**
+- comparativos em `prints/refino_v4/comparativos/`: `fundos_capim_home_desktop_antes_depois.png`, `fundos_capim_home_celular_antes_depois.png`, `fundos_capim_catalogo_produto_desktop_antes_depois.png`, `fundos_capim_catalogo_produto_celular_antes_depois.png` e `fundos_capim_rajada_0s_5s_10s.png`;
+- vídeo `prints/refino_v4/fundos_capim_rajada.mp4` (20 s: rede, depois espécies) e GIF `prints/refino_v4/fundos_capim_rajada_rede.gif` (8 s). Foram montados a partir de quadros congelados a cada 1/20 s, com `ffmpeg`.
 
 ## Títulos numa família só (pedido de 02/12, depois do commit)
 
@@ -158,7 +240,8 @@ Cada script sobe o próprio servidor e o Chromium headless. Rodar da raiz:
 
 ```
 python3 -B scripts/validar_sistema.py      # fontes, H1, 12px e caixa alta (seções e modais), ouro, CLS, reduced-motion,
-                                           # botão de atendimento, colinas só no rodapé e com relevo, header, camadas e !important
+                                           # botão de atendimento, colinas só no rodapé e com relevo, header, camadas e !important,
+                                           # fundos em pasto ao vento (escala, vento, parallax, quadro parado)
 python3 -B scripts/validar_interacoes.py   # 94 verificações
 python3 -B scripts/validar_contraste.py    # 84 pares no AA
 python3 -B scripts/validar_viewports.py    # 48 combinações
@@ -168,6 +251,7 @@ python3 -B scripts/capturar_refino_v4.py tudo
 Comparativos em `prints/refino_v4/comparativos/`:
 - `fase5_*_antes_depois.png`: colinas × folhas, por seção.
 - `fase5_rodape3d_*_antes_depois.png`: rodapé chapado × papel 3D.
+- `fundos_capim_*`: curvas e plantio × pasto ao vento, e uma rajada atravessando a rede.
 
 ## Armadilhas conhecidas
 
@@ -181,7 +265,12 @@ Comparativos em `prints/refino_v4/comparativos/`:
 - **Colinas:**
   - A paisagem da home é absoluta sobre a borda de cima do rodapé.
   - A chamada final reserva a altura dela e não pode isolar camadas (`isolation`), senão o texto fica abaixo da paisagem.
-- **Fundos compostos:** o shader entrega alfa pré-multiplicado, então o material usa `NoBlending`. Com a mistura normal do three.js, a cor sai multiplicada pelo alfa duas vezes: a luz vira uma névoa escura e as linhas brancas somem. No headless, o Chromium precisa de `--enable-unsafe-swiftshader` para ter WebGL. Por ser software, a página fica mais lenta ali, e checks com transição precisam de tolerância.
+- **Fundos compostos:**
+  - Tudo sai em alfa pré-multiplicado. O quad da luz usa `NoBlending`, e o capim usa a mistura `One`/`OneMinusSrcAlpha`. Com a mistura normal do three.js, a cor sai multiplicada pelo alfa duas vezes, e a luz vira uma névoa escura.
+  - Com alfa baixo, um gradiente grande tem poucos degraus em 8 bits e faz anéis. O quad da luz soma um ruído de meio nível.
+  - No headless, o Chromium precisa de `--enable-unsafe-swiftshader` para ter WebGL. Por ser software, a página fica mais lenta ali, e checks com transição precisam de tolerância.
+  - O desenho parado de uma seção alta pode passar da pausa de 0,3s das capturas. `recorta` e `tela` esperam `HAGIL_FUNDOS.pendentes` zerar.
+  - Para quadros do vento que não dependam da velocidade do SwiftShader, usar `HAGIL_FUNDOS.congela(t)`.
 - **Ouro do Dynamis na campanha:** a medição tem uma flutuação rara (2,97:1 numa rodada, 3,95:1 nas outras). Rodar de novo antes de mexer.
 
 ## Pendências de conteúdo
