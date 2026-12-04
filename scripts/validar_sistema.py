@@ -18,9 +18,8 @@
  10. Arquivos: toda regra dentro de @layer, !important só na camada reset,
      nenhuma página carregando o legado e nenhuma Spline Sans Mono.
  11. Colinas em papel grosso iluminado: forma, volume e borda em cada camada.
- 12. Fundos compostos (js/fundos.js): canvas desenhado em cada seção-alvo,
-     abaixo do conteúdo, deriva andando, escala leve no celular e quadro
-     parado com movimento reduzido.
+ 12. Fundos compostos (js/fundos.js): colinas desenhadas nas três páginas, entrada
+     em tinta, parallax, repouso e preferência por movimento reduzido.
  13. Modais no desktop (a partir de 921px): diretório com filtros na
      lateral, UFs à vista e lista em 3 colunas; leitor com 60–75 letras por
      linha e coluna lateral parada ao rolar; resumo do produto mais largo e
@@ -536,129 +535,103 @@ async def header_adaptativo(cdp, amb):
 FUNDOS_ALVOS = (".especies, .campanhas, .destaques, .prova, .conteudo, .rede, .chamada, .rodape, "
                 ".catalogo-recortes, .catalogo-vitrine, .catalogo, .produto-hero, .produto-corpo")
 
-# Assinatura de uma faixa do canvas de fundo: as linhas que estavam no centro
-# da tela antes de rolar (continuam dentro da faixa desenhada depois de rolar
-# 200px, então só mudam se o desenho mudar).
-FUNDOS_ASSINATURA = """
-  const assinatura = (c, y0, alt) => {
-    const d = c.getContext('2d').getImageData(0, y0, c.width, alt).data;
-    let h = 0;
-    for (let i = 0; i < d.length; i += 7) h = (h * 31 + d[i]) >>> 0;
-    return h;
-  };
-  // Espera as seções na tela serem desenhadas (até 4s; com SwiftShader o
-  // desenho pode passar de um quadro).
-  const espera = async () => {
-    const fim = performance.now() + 4000;
-    await new Promise(r => setTimeout(r, 150));
-    while (window.HAGIL_FUNDOS.pendentes && performance.now() < fim) await new Promise(r => setTimeout(r, 50));
-  };
-  const faixa = (el, c) => {
-    const r = el.getBoundingClientRect();
-    const y = Math.round((innerHeight / 2 - r.top) * c.height / r.height);
-    const alt = Math.min(60, c.height);
-    return [Math.max(0, Math.min(c.height - alt, y - 30)), alt];
+# A soma usa o alfa para verificar a pintura mesmo em fundos de cores diferentes.
+FUNDOS_MEDIR = """
+  const pausa = ms => new Promise(resolve => setTimeout(resolve, ms));
+  const medir = (c) => {
+    const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+    let soma = 0, assinatura = 0;
+    for (let i = 3; i < d.length; i += 28) {
+      soma += d[i];
+      assinatura = (Math.imul(assinatura, 31) + d[i]) >>> 0;
+    }
+    return { soma, assinatura };
   };
 """
 
 
 async def fundos(cdp, amb):
-    print("\n--- fundos compostos (three.js): pasto ao vento ---")
+    print("\n--- fundos: colinas em tinta ---")
     for pagina in ("index.html", "produtos.html", "produto.html?id=dynamis-mh1000"):
-        for larg, alt, mobile in [(1440, 900, False), (390, 844, True)]:
+        for largura, altura, movel in [(1440, 900, False), (390, 844, True)]:
             await cdp.movimento_reduzido(False)
-            await cdp.viewport(larg, alt, dsf=1, mobile=mobile, sem_barras=True)
+            await cdp.viewport(largura, altura, dsf=1, mobile=movel, sem_barras=True)
             await cdp.ir(amb.url(pagina))
             r = await cdp.js("""
-                (async (sel) => {
-                  const f = window.HAGIL_FUNDOS;
-                  if (!f) return { erro: 'sem HAGIL_FUNDOS' };
-                  %s
-                  const nome = (el) => el.className.split(' ')[0];
-                  const sem = [], vazio = [], acima = [], escalas = [];
-                  for (const el of document.querySelectorAll(sel)) {
-                    if (el.hidden || el.closest('[hidden]')) continue;
-                    const c = el.querySelector(':scope > canvas.fundo-campo');
-                    if (!c) { sem.push(nome(el)); continue; }
-                    el.scrollIntoView({ block: 'center', behavior: 'instant' });
-                    await espera();
-                    // A faixa no centro da tela tem de estar desenhada.
-                    const [y0, h] = faixa(el, c);
-                    const d = c.getContext('2d').getImageData(0, y0, c.width, h).data;
-                    let m = 0;
-                    for (let i = 3; i < d.length; i += 16) if (d[i] > m) m = d[i];
-                    if (m === 0) vazio.push(nome(el));
-                    escalas.push(nome(el) + ' ' + (c.width / el.getBoundingClientRect().width).toFixed(3));
-                    const z = getComputedStyle(c).zIndex;
-                    if (!(z === '-1' || (el.classList.contains('chamada') && z === '0'))) acima.push(nome(el) + ' z=' + z);
-                  }
-                  const q0 = f.quadros;
-                  await new Promise(r => setTimeout(r, 1200));
-                  const avancou = f.quadros > q0;
-                  // Parallax: com o vento congelado, parado não muda; rolar muda.
-                  const el = [...document.querySelectorAll('.tem-fundo-campo')]
-                    .find((x) => x.getBoundingClientRect().height > innerHeight) || document.querySelector('.tem-fundo-campo');
-                  el.scrollIntoView({ block: 'start', behavior: 'instant' });
-                  await new Promise(r => setTimeout(r, 400));
-                  f.congela(50);
-                  await new Promise(r => setTimeout(r, 400));
+              (async (seletor) => {
+                %s
+                const f = window.HAGIL_FUNDOS;
+                if (!f) return { erro: 'sem HAGIL_FUNDOS' };
+                await f.pronto;
+                f.congela(3);
+                const falhas = [];
+                const alvos = [...document.querySelectorAll(seletor)]
+                  .filter(el => el.dataset.fundo !== 'nenhum' && el.getClientRects().length);
+                for (const el of alvos) {
                   const c = el.querySelector(':scope > canvas.fundo-campo');
-                  const [y0, h] = faixa(el, c);
-                  const a = assinatura(c, y0, h);
-                  await new Promise(r => setTimeout(r, 400));
-                  const a2 = assinatura(c, y0, h);
-                  const q1 = f.quadros;
-                  window.scrollBy(0, 200);
-                  // Espera o quadro da rolagem (até 3s com SwiftShader).
-                  const fimR = performance.now() + 3000;
-                  await new Promise(r => setTimeout(r, 200));
-                  while (f.quadros === q1 && performance.now() < fimR) await new Promise(r => setTimeout(r, 50));
-                  await new Promise(r => setTimeout(r, 100));
-                  const b = assinatura(c, y0, h);
-                  f.solta();
-                  return { modo: f.modo, estilo: f.estilo, sem, vazio, acima, escalas, avancou,
-                           parado: a === a2, rolagem: a !== b, alvo: nome(el) };
-                })(%s)
-            """ % (FUNDOS_ASSINATURA, json.dumps(FUNDOS_ALVOS)), aguarda=True)
-            rot = f"{pagina} {larg}px"
-            if "erro" in r:
-                checa(f"{rot}: fundos compostos", False, r["erro"])
-                continue
-            checa(f"{rot}: fundo composto desenhado em cada seção, abaixo do conteúdo",
-                  r["modo"] == "animado" and not r["sem"] and not r["vazio"] and not r["acima"],
-                  "; ".join(r["sem"] + r["vazio"] + r["acima"]) or f"modo {r['modo']}")
-            fora = [e for e in r["escalas"] if abs(float(e.split()[-1]) - 0.75) > 0.006]
-            checa(f"{rot}: pasto ao vento na mesma escala (0,75) em todas as seções",
-                  r["estilo"] == "capim" and r["escalas"] and not fora,
-                  "; ".join(fora) or f"estilo {r['estilo']}, {len(r['escalas'])} seções")
-            checa(f"{rot}: o vento anda e, com ele parado, só a rolagem muda o desenho",
-                  r["avancou"] and r["parado"] and r["rolagem"],
-                  f"quadros {'andaram' if r['avancou'] else 'parados'}, parado {'igual' if r['parado'] else 'mudou'}, "
-                  f"rolagem {'mudou' if r['rolagem'] else 'não mudou'} ({r['alvo']})")
-    await cdp.movimento_reduzido(True)
+                  if (!c) { falhas.push(el.className); continue; }
+                  c.scrollIntoView({ block: 'center', behavior: 'instant' });
+                  // Aguarda o IntersectionObserver e o primeiro quadro da seção.
+                  const prazo = performance.now() + 2000;
+                  let pintou = false;
+                  do {
+                    await pausa(50);
+                    pintou = Math.abs(c.width - c.clientWidth * f.escala) <= 1 && medir(c).soma > 0;
+                  } while (!pintou && performance.now() < prazo);
+                  const css = getComputedStyle(c);
+                  if (!pintou || css.pointerEvents !== 'none' ||
+                      c.getAttribute('aria-hidden') !== 'true' ||
+                      !(css.zIndex === '-1' || (el.matches('.chamada') && css.zIndex === '0'))) {
+                    falhas.push(el.className);
+                  }
+                }
+                const recursos = performance.getEntriesByType('resource');
+                return { falhas, total: alvos.length, estilo: f.estilo,
+                         webgl: recursos.some(r => /three[.](core|module)/.test(r.name)) };
+              })(%s)
+            """ % (FUNDOS_MEDIR, json.dumps(FUNDOS_ALVOS)), aguarda=True)
+            rot = f"{pagina} {largura}px"
+            checa(f"{rot}: colinas visíveis e decorativas, sem carregar Three.js",
+                  r.get("estilo") == "colinas-em-tinta" and r["total"] > 0
+                  and not r["webgl"] and not r["falhas"], str(r))
+
     await cdp.viewport(1440, 900, dsf=1, sem_barras=True)
     await cdp.ir(amb.url("index.html"))
     r = await cdp.js("""
-        (async () => {
-          const f = window.HAGIL_FUNDOS;
-          %s
-          const el = document.querySelector('.prova');
-          el.scrollIntoView({ block: 'start', behavior: 'instant' });
-          await new Promise(r => setTimeout(r, 600));
-          const c = el.querySelector(':scope > canvas.fundo-campo');
-          const [y0, h] = faixa(el, c);
-          const a = assinatura(c, y0, h);
-          const q0 = f.quadros;
-          await new Promise(r => setTimeout(r, 1200));
-          const parado = f.quadros === q0 && assinatura(c, y0, h) === a;
-          window.scrollBy(0, 200);
-          await new Promise(r => setTimeout(r, 500));
-          return { modo: f.modo, parado, rolagem: assinatura(c, y0, h) !== a, quadros: f.quadros };
-        })()
-    """ % FUNDOS_ASSINATURA, aguarda=True)
-    checa("movimento reduzido: fundos em quadro parado, sem parallax na rolagem",
-          r["modo"] == "estatico" and r["parado"] and not r["rolagem"],
-          f"modo {r['modo']}, quadros {r['quadros']}, rolagem {'mudou' if r['rolagem'] else 'não mudou'}")
+      (async () => {
+        %s
+        const f = window.HAGIL_FUNDOS;
+        const c = document.querySelector('.prova > .fundo-campo');
+        c.scrollIntoView({ block: 'center', behavior: 'instant' });
+        await pausa(500);
+        const inicio = medir(c).soma;
+        await pausa(3000);
+        const fim = medir(c);
+        const q = f.quadros;
+        await pausa(350);
+        const repouso = f.quadros === q;
+        window.scrollBy({ top: 100, behavior: 'instant' });
+        await pausa(150);
+        return { entrada: inicio > 0 && inicio < fim.soma, repouso,
+                 parallax: medir(c).assinatura !== fim.assinatura };
+      })()
+    """ % FUNDOS_MEDIR, aguarda=True)
+    checa("pintura progressiva, repouso e parallax na rolagem", all(r.values()), str(r))
+    await cdp.movimento_reduzido(True)
+    r = await cdp.js("""
+      (async () => {
+        %s
+        const c = document.querySelector('.prova > .fundo-campo');
+        await pausa(150);
+        const a = medir(c);
+        window.scrollBy({ top: -80, behavior: 'instant' });
+        await pausa(250);
+        const b = medir(c);
+        return a.soma > 0 && a.assinatura === b.assinatura &&
+               window.HAGIL_FUNDOS.modo === 'estatico';
+      })()
+    """ % FUNDOS_MEDIR, aguarda=True)
+    checa("movimento reduzido: pintura pronta e parada durante a rolagem", r)
     await cdp.movimento_reduzido(False)
 
 
