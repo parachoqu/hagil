@@ -3142,7 +3142,7 @@
     z-index: 6;
   }
 
-  .chamada > .fundo-campo {
+  .chamada > :is(.fundo-campo, .ceu-campo) {
     z-index: 0;
   }
 
