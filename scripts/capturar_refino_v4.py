@@ -201,19 +201,16 @@ async def movimento(cdp, amb):
             inicio = t
             await cdp.tela(SAIDA / f"mov_{nome}_t{int(t * 100):03d}.png")
 
-    # Pasto ao vento (js/fundos.js): uma rajada atravessando a rede, com o
-    # vento congelado (HAGIL_FUNDOS.congela) a 0, 5 e 10 s do quadro parado
-    # (T0 = 37 s). Quadros determinísticos: não dependem da velocidade do
-    # SwiftShader.
-    await cdp.movimento_reduzido(True)
+    # Mesma paisagem em três momentos da entrada da tinta.
+    await cdp.movimento_reduzido(False)
     await cdp.ir(amb.url("index.html"))
     await cdp.assentar(neutralizar=True)
     await cdp.js("document.querySelector('.rede').scrollIntoView({ block: 'start', behavior: 'instant' })")
     await asyncio.sleep(0.4)
-    for s in (0, 5, 10):
-        await cdp.js(f"window.HAGIL_FUNDOS.congela({37 + s})")
-        await cdp.tela(SAIDA / f"mov_capim_rajada_t{s:02d}.png")
-    await cdp.movimento_reduzido(False)
+    for segundos in (0.5, 1.5, 2.8):
+        await cdp.js(f"window.HAGIL_FUNDOS.congela({segundos})")
+        await cdp.tela(SAIDA / f"mov_serras_t{round(segundos * 10):02d}.png")
+    await cdp.js("window.HAGIL_FUNDOS.solta()")
 
 
 async def main(modo):

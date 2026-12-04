@@ -166,20 +166,9 @@
     --colina-desfoque: 14px;
     --colinas-h: clamp(110px, 17vh, 200px);
 
-    /* Fundos compostos (js/fundos.js): pasto ao vento visto de cima, no
-       fim da tarde, por cima da cor de cada seção. Lidos pelo módulo:
-       alfas do capim (folhas escuras e claras), teto do brilho dourado
-       nas pontas (cor de --ouro-3 sobre escuro e --ouro-1 sobre claro),
-       luz do sol, velocidade das rajadas (multiplicador), deriva do chão
-       (px/s) e força da perspectiva na rolagem (0 desliga). */
-    --fundo-capim: .17;
-    --fundo-capim-claro: .13;
-    --fundo-ouro: .7;
-    --fundo-luz: .09;
-    --fundo-luz-claro: .12;
-    --fundo-vento: 1;
-    --fundo-deriva: 1.5;
-    --fundo-profundidade: 1;
+    /* Pigmento sobre o papel claro e o sol ocre da paisagem. */
+    --serra-tinta: 48, 85, 67;
+    --serra-astro: #b17c45;
 
     /* Folhas: cada seção se apoia sobre a anterior. O raio também é o
        quanto ela sobe; a sombra dura dupla cai para cima, sobre a de trás. */
@@ -1153,25 +1142,37 @@
       0 calc(var(--papel-passo) * -2) 0 var(--folha-s2);
   }
 
-  /* ---------- Fundo composto (js/fundos.js) ----------
-     O módulo põe um canvas transparente como primeiro filho de cada seção:
-     o pasto ao vento (capim tom sobre tom, rajadas com brilho dourado) e a
-     luz de fim de tarde, sobre a cor da seção e abaixo de todo o conteúdo,
-     recortado pelos cantos da folha. Sem o módulo, fica a cor chapada. */
+  /* Aguadas na cabeceira de cada folha. O limite de altura mantém a
+     paisagem na escala do título, inclusive nas listas longas do catálogo. */
   .tem-fundo-campo {
     position: relative;
     isolation: isolate;
   }
 
+  :is(.campanhas, .rede, .rodape, .produto-hero).tem-fundo-campo {
+    --serra-tinta: 131, 164, 140;
+    --serra-astro: #e0cf99;
+  }
+
+  .prova.tem-fundo-campo {
+    --serra-tinta: 136, 167, 187;
+  }
+
   .fundo-campo {
     position: absolute;
-    inset: 0;
+    --serra-topo: min(2.75rem, 8%);
+    inset: var(--serra-topo) 0 auto;
     z-index: -1;
     display: block;
     width: 100%;
-    height: 100%;
+    height: clamp(195px, 23vw, 360px);
+    max-height: calc(100% - var(--serra-topo));
     border-radius: inherit;
     pointer-events: none;
+  }
+
+  @media (max-width: 640px) {
+    .fundo-campo { opacity: .68; }
   }
 
   /* ---------- Folhas sobrepostas: o palco das embalagens ----------

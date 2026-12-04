@@ -231,8 +231,7 @@ class CDP:
 
     async def espera_fundos(self, limite=4.0):
         """Espera os fundos compostos (js/fundos.js) desenharem as seções que
-        estão na tela. Com SwiftShader o desenho parado de uma seção alta pode
-        levar mais que a pausa da rolagem."""
+        estão na tela, incluindo a última camada de tinta."""
         gasto = 0.0
         while gasto < limite:
             if not await self.js("window.HAGIL_FUNDOS ? window.HAGIL_FUNDOS.pendentes : 0"):
@@ -328,10 +327,7 @@ class Ambiente:
         # rodada anterior deixa um SingletonLock e o novo processo sai na hora.
         self.perfil = tempfile.mkdtemp(prefix="cdp-hagil-")
         self.chrome = subprocess.Popen([
-            # SwiftShader dá WebGL por software ao headless sem GPU: os fundos
-            # compostos (js/fundos.js, three.js) precisam dele para desenhar.
             "/usr/bin/chromium", "--headless=new", "--no-sandbox", "--disable-gpu",
-            "--enable-unsafe-swiftshader",
             f"--remote-debugging-port={porta_dbg}",
             f"--user-data-dir={self.perfil}", "about:blank",
         ], stderr=subprocess.PIPE, text=True)
