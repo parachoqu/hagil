@@ -10,6 +10,7 @@ const LARGURA = 1200;
 const ALTURA = 320;
 const ESCALA = .75;
 const DURACAO = 2.8;
+const OPACIDADE_GRAO = .22;
 const limitar = (n, min = 0, max = 1) => Math.max(min, Math.min(max, n));
 const suavizar = (n) => n * n * (3 - 2 * n);
 const reduzido = matchMedia("(prefers-reduced-motion: reduce)");
@@ -49,6 +50,24 @@ window.HAGIL_FUNDOS = api;
 function amostra(n, semente) {
   const v = Math.sin(n * 127.1 + semente * 311.7) * 43758.5453;
   return v - Math.floor(v);
+}
+
+// Uma amostra fixa de papel para todas as aguadas, inclusive o quadro parado.
+function criarGrao() {
+  const papel = document.createElement("canvas");
+  papel.width = papel.height = 128;
+  const ctx = papel.getContext("2d");
+  if (!ctx) return null;
+  const imagem = ctx.createImageData(papel.width, papel.height);
+  const pixels = imagem.data;
+  for (let i = 0; i < pixels.length; i += 4) {
+    const variacao = amostra(i / 4, 83) * 2 - 1;
+    const tom = variacao < 0 ? 0 : 255;
+    pixels.fill(tom, i, i + 3);
+    pixels[i + 3] = 255 * OPACIDADE_GRAO * variacao * variacao;
+  }
+  ctx.putImageData(imagem, 0, 0);
+  return ctx.createPattern(papel, "repeat");
 }
 
 function ruido(x, passo, semente) {
@@ -106,7 +125,7 @@ function aguada(ctx, y, tinta, intensidade) {
 }
 
 function pintar(cena, tempo, deslocamento) {
-  const { canvas, ctx, serras, tinta, disco } = cena;
+  const { canvas, ctx, serras, tinta, disco, grao } = cena;
   const largura = canvas.clientWidth;
   const altura = canvas.clientHeight;
   if (!largura || !altura) return;
@@ -164,6 +183,17 @@ function pintar(cena, tempo, deslocamento) {
     ctx.restore();
   });
 
+  // O grão só adere à tinta já pintada. Em pixels do canvas ele mantém
+  // a mesma escala no celular e no desktop, sem cintilar na rolagem.
+  if (grao) {
+    ctx.save();
+    ctx.resetTransform();
+    ctx.globalCompositeOperation = "source-atop";
+    ctx.fillStyle = grao;
+    ctx.fillRect(0, 0, w, h);
+    ctx.restore();
+  }
+
   const mascara = ctx.createLinearGradient(esquerda, 0, LARGURA, 0);
   mascara.addColorStop(0, "rgba(0,0,0,.035)");
   mascara.addColorStop(.38, "rgba(0,0,0,.11)");
@@ -211,6 +241,7 @@ function atualizar() {
 
 function iniciar() {
   const porCanvas = new Map();
+  const grao = criarGrao();
   for (const [i, el] of [...document.querySelectorAll(ALVOS)].entries()) {
     if (el.dataset.fundo === "nenhum") continue;
     const canvas = document.createElement("canvas");
@@ -222,7 +253,7 @@ function iniciar() {
     el.prepend(canvas);
     const css = getComputedStyle(el);
     const cena = {
-      canvas, ctx, tempo: 0, suja: true,
+      canvas, ctx, grao, tempo: 0, suja: true,
       tinta: css.getPropertyValue("--serra-tinta").trim(),
       disco: el.matches(".especies, .rede, .catalogo-vitrine, .produto-hero")
         ? css.getPropertyValue("--serra-astro").trim() : null,
