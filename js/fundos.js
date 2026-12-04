@@ -1,6 +1,7 @@
 /* Colinas em tinta. A paisagem ocupa a cabeceira de cada folha, com uma
    aguada mais leve no lado do texto. A geometria fica pronta uma vez.
-   Só a entrada das camadas e a rolagem pedem novos quadros. */
+   O céu usa um segundo canvas: a deriva das nuvens e o voo do bando
+   continuam sem redesenhar a tinta e o grão das quatro serras. */
 const ALVOS = [
   ".especies", ".campanhas", ".destaques", ".prova", ".conteudo", ".rede",
   ".chamada", ".rodape", ".catalogo-recortes", ".catalogo-vitrine",
@@ -11,6 +12,13 @@ const ALTURA = 320;
 const ESCALA = .75;
 const DURACAO = 2.8;
 const OPACIDADE_GRAO = .22;
+const TOPO_SERRAS = 62;
+const ALTURA_SERRAS = .80;
+const CICLO_BANDO = 14; // segundos entre duas travessias
+const DURACAO_VOO = 7.8;
+const FPS_CEU = 24;
+// Distâncias ao líder, em pixels de referência. As duas filas abrem um V.
+const FORMACAO = [[0, 0], [26, -9], [48, -18], [31, 10], [58, 18]];
 const limitar = (n, min = 0, max = 1) => Math.max(min, Math.min(max, n));
 const suavizar = (n) => n * n * (3 - 2 * n);
 const reduzido = matchMedia("(prefers-reduced-motion: reduce)");
@@ -33,7 +41,8 @@ const api = {
       (congelado === null && api.modo === "animado" && c.tempo < DURACAO)).length;
   },
   congela(segundos) {
-    congelado = limitar(Number(segundos) || 0, 0, DURACAO);
+    const tempo = Number(segundos);
+    congelado = Number.isFinite(tempo) ? Math.max(0, tempo) : 0;
     atualizar();
     return api.quadros;
   },
@@ -113,7 +122,7 @@ function criarSerra(indice, semente) {
     veios.moveTo(x - dx - 1, y + h + 2);
     veios.lineTo(x - dx - 4, y + h + 7);
   });
-  return { crista, massa, pigmento, veios, base };
+  return { crista, massa, pigmento, veios, base, borda };
 }
 
 function aguada(ctx, y, tinta, intensidade) {
@@ -124,36 +133,21 @@ function aguada(ctx, y, tinta, intensidade) {
   return g;
 }
 
-function pintar(cena, tempo, deslocamento) {
-  const { canvas, ctx, serras, tinta, disco, grao } = cena;
-  const largura = canvas.clientWidth;
-  const altura = canvas.clientHeight;
-  if (!largura || !altura) return;
-  const w = Math.max(1, Math.round(largura * ESCALA));
-  const h = Math.max(1, Math.round(altura * ESCALA));
-  if (canvas.width !== w || canvas.height !== h) {
-    canvas.width = w;
-    canvas.height = h;
+function prepararCanvas(ctx, vista) {
+  const { w, h, janela, esquerda } = vista;
+  if (ctx.canvas.width !== w || ctx.canvas.height !== h) {
+    ctx.canvas.width = w;
+    ctx.canvas.height = h;
   }
-  // No celular o recorte mantém a escala do pincel e o disco circular.
-  const janela = limitar(largura, 670, LARGURA);
-  const esquerda = LARGURA - janela;
+  ctx.resetTransform();
+  ctx.clearRect(0, 0, w, h);
   ctx.setTransform(w / janela, 0, 0, h / ALTURA, -esquerda * w / janela, 0);
-  ctx.clearRect(esquerda, 0, janela, ALTURA);
+}
 
-  if (disco && tempo > 1.65) {
-    const entrada = suavizar(limitar((tempo - 1.65) / .95));
-    const x = esquerda + janela * .84;
-    const y = 49 + deslocamento * 11;
-    const raio = 22 * (.87 + .13 * entrada);
-    ctx.beginPath();
-    ctx.ellipse(x, y, raio, raio * (w / janela) / (h / ALTURA), 0, 0, Math.PI * 2);
-    ctx.fillStyle = disco;
-    ctx.globalAlpha = entrada * .68;
-    ctx.fill();
-    ctx.globalAlpha = 1;
-  }
-
+function pintarSerras(cena, vista, tempo, deslocamento) {
+  const { ctx, serras, tinta } = cena;
+  const { esquerda, janela } = vista;
+  prepararCanvas(ctx, vista);
   serras.forEach((serra, i) => {
     const p = suavizar(limitar((tempo - i * .29) / 1.55));
     if (p === 0) return;
@@ -170,7 +164,8 @@ function pintar(cena, tempo, deslocamento) {
       ctx.closePath();
       ctx.clip();
     }
-    ctx.translate(0, deslocamento * (11 - i * 2.7));
+    ctx.translate(0, TOPO_SERRAS + deslocamento * (11 - i * 2.7));
+    ctx.scale(1, ALTURA_SERRAS);
     ctx.fillStyle = aguada(ctx, serra.base, tinta, .22 + i * .058);
     ctx.fill(serra.massa);
     ctx.strokeStyle = `rgba(${tinta},.16)`;
@@ -183,6 +178,10 @@ function pintar(cena, tempo, deslocamento) {
     ctx.restore();
   });
 
+  acabamento(ctx, vista, cena.grao);
+}
+
+function acabamento(ctx, { w, h, esquerda, janela }, grao) {
   // O grão só adere à tinta já pintada. Em pixels do canvas ele mantém
   // a mesma escala no celular e no desktop, sem cintilar na rolagem.
   if (grao) {
@@ -205,28 +204,145 @@ function pintar(cena, tempo, deslocamento) {
   ctx.globalCompositeOperation = "source-over";
 }
 
+// O disco segue a rolagem local da seção. O recorte usa a mesma silhueta
+// e a mesma transformação da serra distante, até nas partes translúcidas.
+function pintarAstro(cena, vista, tempo, deslocamento, ocaso) {
+  if (!cena.disco || tempo <= 1.65 || ocaso >= 1) return;
+  const ctx = cena.ceu;
+  const serra = cena.serras[0];
+  const x = vista.esquerda + vista.janela * .84;
+  const crista = TOPO_SERRAS + serra.borda[Math.round((x + 12) / 3)] * ALTURA_SERRAS;
+  const entrada = suavizar(limitar((tempo - 1.65) / .95));
+  const rx = Math.min(22, 34 / vista.aspecto) * (.87 + .13 * entrada);
+  const ry = rx * vista.aspecto;
+  const alto = Math.min(65, crista - ry - 9);
+  const y = alto + (crista + ry + 18 - alto) * ocaso + deslocamento * 11;
+  ctx.save();
+  ctx.globalAlpha = entrada * .78;
+  ctx.fillStyle = cena.disco;
+  ctx.beginPath();
+  ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.globalAlpha = 1;
+  ctx.globalCompositeOperation = "destination-out";
+  ctx.translate(0, TOPO_SERRAS + deslocamento * 11);
+  ctx.scale(1, ALTURA_SERRAS);
+  ctx.fill(serra.massa);
+  ctx.restore();
+}
+
+// Faixas de aguada com pontas afiladas. Cada faixa só volta ao início
+// depois de sair inteira do quadro, inclusive no recorte do celular.
+const FAIXA_NUVEM = new Path2D(
+  "M -1 .18 Q -.78 -.16 -.59 -.1 Q -.37 -.82 -.11 -.58 " +
+  "Q .08 -1 .32 -.5 Q .47 -.45 .59 -.18 Q .78 -.22 1 .12 " +
+  "Q .68 .24 .44 .3 Q .15 .76 -.06 .48 Q -.39 .7 -.64 .35 Z"
+);
+
+function pintarNuvens(cena, vista, tempo, deslocamento) {
+  const ctx = cena.ceu;
+  const entrada = suavizar(limitar(tempo / 1.3));
+  for (const nuvem of cena.nuvens) {
+    const raio = vista.janela * nuvem.largura;
+    const volta = vista.janela + 2 * raio;
+    const x = vista.esquerda - raio +
+      (nuvem.inicio * vista.janela + raio + tempo * nuvem.vento) % volta;
+    const y = nuvem.y + 2.2 * Math.sin(tempo * .23 + nuvem.inicio * 8) + deslocamento * 4;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(raio, nuvem.altura);
+    const tinta = ctx.createRadialGradient(0, 0, .06, 0, 0, 1);
+    tinta.addColorStop(0, `rgba(${cena.tinta},.27)`);
+    tinta.addColorStop(.52, `rgba(${cena.tinta},.15)`);
+    tinta.addColorStop(1, `rgba(${cena.tinta},0)`);
+    ctx.globalAlpha = entrada;
+    ctx.fillStyle = tinta;
+    ctx.fill(FAIXA_NUVEM);
+    // Filete de luz: cruza o disco quando a nuvem passa pela sua frente.
+    ctx.translate(-.1, .26);
+    ctx.scale(.78, .43);
+    const luz = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+    luz.addColorStop(0, "rgba(248,247,229,.53)");
+    luz.addColorStop(1, "rgba(248,247,229,0)");
+    ctx.fillStyle = luz;
+    ctx.fill(FAIXA_NUVEM);
+    ctx.restore();
+  }
+}
+
+function pintarBando(cena, vista, tempo) {
+  const voo = tempo - cena.primeiroVoo;
+  const fase = voo % CICLO_BANDO;
+  if (voo < 0 || fase >= DURACAO_VOO) return;
+  const ctx = cena.ceu;
+  const p = fase / DURACAO_VOO;
+  const escala = limitar(vista.largura / 1150, .82, 1.30) * vista.janela / vista.largura;
+  const x = vista.esquerda + vista.janela + 12 * escala - p * (vista.janela + 90 * escala);
+  // O voo ganha altura nas telas estreitas para passar acima do título.
+  const alturaVoo = Math.min(57, vista.largura * .075);
+  const y = alturaVoo + 14 * Math.sin(Math.PI * p) + 6 * Math.sin(p * 5 + cena.primeiroVoo);
+  ctx.fillStyle = `rgb(${cena.tinta})`;
+  FORMACAO.forEach(([dx, dy], i) => {
+    const px = x + dx * escala;
+    const batida = Math.sin(tempo * (6.2 + i * .22) + i * 1.9);
+    const asa = 8.3 + batida * .9 - i * .27;
+    const ponta = -2.8 - batida * 3.8;
+    const dobra = -3.3 + batida * 1.8;
+    ctx.save();
+    ctx.translate(px, y + (dy + 2.2 * Math.sin(tempo * 1.6 + i)) * escala * vista.aspecto);
+    ctx.scale(escala, escala * vista.aspecto);
+    // A formação continua legível ao atravessar a parte mais clara da aguada.
+    ctx.globalAlpha = .31 + .58 * suavizar(limitar((px - vista.esquerda) / vista.janela));
+    ctx.beginPath();
+    ctx.moveTo(-asa, ponta);
+    ctx.quadraticCurveTo(-asa * .46, dobra, 0, .4);
+    ctx.quadraticCurveTo(asa * .48, dobra - .5, asa, ponta + .5);
+    ctx.quadraticCurveTo(asa * .47, dobra + 2.7, 0, 2.3);
+    ctx.quadraticCurveTo(-asa * .48, dobra + 2.5, -asa, ponta);
+    ctx.fill();
+    ctx.restore();
+  });
+}
+
 function quadro(agora) {
   raf = 0;
   if (document.hidden) return;
   const delta = anterior === null ? 0 : limitar((agora - anterior) / 1000, 0, .1);
   anterior = agora;
-  let continua = false;
+  const estatico = api.modo === "estatico";
+  const animar = !estatico && congelado === null;
   for (const cena of visiveis) {
-    const estatico = api.modo === "estatico";
-    if (!estatico && congelado === null) cena.tempo = Math.min(DURACAO, cena.tempo + delta);
-    const tempo = estatico ? DURACAO : congelado ?? cena.tempo;
-    const topo = cena.canvas.getBoundingClientRect().top;
-    const deslocamento = estatico ? 0 : limitar(topo / innerHeight, -1, 1);
-    if (cena.suja || cena.ultimoTempo !== tempo || cena.ultimoDesl !== deslocamento) {
-      pintar(cena, tempo, deslocamento);
-      cena.ultimoTempo = tempo;
-      cena.ultimoDesl = deslocamento;
-      cena.suja = false;
-      api.quadros++;
-    }
-    if (!estatico && congelado === null && tempo < DURACAO) continua = true;
+    if (animar) cena.tempo += delta;
+    // A versão de movimento reduzido já abre com o céu e a pintura prontos.
+    const tempo = estatico ? 5.2 : congelado ?? cena.tempo;
+    const tinta = Math.min(DURACAO, tempo);
+    const r = cena.canvas.getBoundingClientRect();
+    if (!r.width || !r.height) continue;
+    const deslocamento = estatico ? 0 : limitar(r.top / innerHeight, -1, 1);
+    const ocaso = estatico ? 0 : suavizar(limitar((Math.min(72, r.height * .30) - r.top) / (r.height * .29)));
+    const repintar = cena.suja || cena.ultimaTinta !== tinta || cena.ultimoDesl !== deslocamento;
+    const passoCeu = Math.floor(tempo * FPS_CEU);
+    if (!repintar && cena.ultimoPasso === passoCeu && cena.ultimoOcaso === ocaso) continue;
+
+    const largura = cena.canvas.clientWidth;
+    const w = Math.max(1, Math.round(largura * ESCALA));
+    const h = Math.max(1, Math.round(cena.canvas.clientHeight * ESCALA));
+    const janela = limitar(largura, 670, LARGURA);
+    const vista = { w, h, largura, janela, esquerda: LARGURA - janela, aspecto: (w / janela) / (h / ALTURA) };
+    if (repintar) pintarSerras(cena, vista, tinta, deslocamento);
+    prepararCanvas(cena.ceu, vista);
+    pintarAstro(cena, vista, tinta, deslocamento, ocaso);
+    pintarNuvens(cena, vista, tempo, deslocamento);
+    acabamento(cena.ceu, vista, cena.grao);
+    pintarBando(cena, vista, tempo);
+    cena.ultimaTinta = tinta;
+    cena.ultimoDesl = deslocamento;
+    cena.ultimoPasso = passoCeu;
+    cena.ultimoOcaso = ocaso;
+    cena.suja = false;
+    api.quadros++;
   }
-  if (continua) agendar();
+  if (animar && visiveis.size) agendar();
   else anterior = null;
 }
 
@@ -246,14 +362,26 @@ function iniciar() {
     if (el.dataset.fundo === "nenhum") continue;
     const canvas = document.createElement("canvas");
     const ctx = canvas.getContext("2d");
-    if (!ctx) continue;
+    const fundoCeu = document.createElement("canvas");
+    const ceu = fundoCeu.getContext("2d");
+    if (!ctx || !ceu) continue;
+    fundoCeu.className = "ceu-campo";
+    fundoCeu.setAttribute("aria-hidden", "true");
     canvas.className = "fundo-campo";
     canvas.setAttribute("aria-hidden", "true");
     el.classList.add("tem-fundo-campo");
-    el.prepend(canvas);
+    el.prepend(fundoCeu, canvas);
     const css = getComputedStyle(el);
     const cena = {
-      canvas, ctx, grao, tempo: 0, suja: true,
+      canvas, ctx, ceu, grao, tempo: 0, suja: true,
+      primeiroVoo: 1.20 + amostra(i, 13) * .65,
+      nuvens: [.72, .23, .94, .48].map((inicio, j) => ({
+        inicio: inicio + .08 * amostra(i, j + 22),
+        y: [52, 30, 85, 133][j] + 9 * amostra(i, j + 15),
+        largura: .11 + .09 * amostra(j, i + 31),
+        altura: j === 3 ? 15 : 6 + 5 * amostra(i, j + 5),
+        vento: 4.8 + 4 * amostra(j, i + 17)
+      })),
       tinta: css.getPropertyValue("--serra-tinta").trim(),
       disco: el.matches(".especies, .rede, .catalogo-vitrine, .produto-hero")
         ? css.getPropertyValue("--serra-astro").trim() : null,

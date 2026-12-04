@@ -1158,7 +1158,8 @@
     --serra-tinta: 136, 167, 187;
   }
 
-  .fundo-campo {
+  .fundo-campo,
+  .ceu-campo {
     position: absolute;
     --serra-topo: min(2.75rem, 8%);
     inset: var(--serra-topo) 0 auto;
@@ -1172,7 +1173,8 @@
   }
 
   @media (max-width: 640px) {
-    .fundo-campo { opacity: .68; }
+    .fundo-campo,
+    .ceu-campo { opacity: .68; }
   }
 
   /* ---------- Folhas sobrepostas: o palco das embalagens ----------
