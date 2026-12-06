@@ -168,7 +168,7 @@
 
     /* Pigmento sobre o papel claro e o sol ocre da paisagem. */
     --serra-tinta: 48, 85, 67;
-    --serra-astro: #b17c45;
+    --serra-astro: #b5402a;
 
     /* Folhas: cada seção se apoia sobre a anterior. O raio também é o
        quanto ela sobe; a sombra dura dupla cai para cima, sobre a de trás. */
@@ -1150,31 +1150,34 @@
   }
 
   :is(.campanhas, .rede, .rodape, .produto-hero).tem-fundo-campo {
-    --serra-tinta: 131, 164, 140;
-    --serra-astro: #e0cf99;
+    --serra-tinta: 166, 189, 170;
   }
 
   .prova.tem-fundo-campo {
     --serra-tinta: 136, 167, 187;
   }
 
-  .fundo-campo,
-  .ceu-campo {
+  .fundo-campo {
     position: absolute;
     --serra-topo: min(2.75rem, 8%);
+    --tinta-lateral: linear-gradient(90deg, rgb(0 0 0 / 7%), rgb(0 0 0 / 19%) 37%, rgb(0 0 0 / 86%) 69%, #000 84%);
+    --tinta-vertical: linear-gradient(to bottom, transparent, #000 10%, #000 75%, transparent);
     inset: var(--serra-topo) 0 auto;
     z-index: -1;
     display: block;
     width: 100%;
-    height: clamp(195px, 23vw, 360px);
+    height: clamp(225px, 30vw, 420px);
     max-height: calc(100% - var(--serra-topo));
     border-radius: inherit;
     pointer-events: none;
+    mask-image: var(--tinta-lateral), var(--tinta-vertical);
+    mask-composite: intersect;
   }
 
   @media (max-width: 640px) {
-    .fundo-campo,
-    .ceu-campo { opacity: .68; }
+    .fundo-campo {
+      --tinta-lateral: linear-gradient(90deg, rgb(0 0 0 / 9%), rgb(0 0 0 / 20%) 38%, rgb(0 0 0 / 83%) 76%, #000);
+    }
   }
 
   /* ---------- Folhas sobrepostas: o palco das embalagens ----------

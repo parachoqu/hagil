@@ -535,18 +535,29 @@ async def header_adaptativo(cdp, amb):
 FUNDOS_ALVOS = (".especies, .campanhas, .destaques, .prova, .conteudo, .rede, .chamada, .rodape, "
                 ".catalogo-recortes, .catalogo-vitrine, .catalogo, .produto-hero, .produto-corpo")
 
-# A soma usa o alfa para verificar a pintura mesmo em fundos de cores diferentes.
+# Lê a impressão que realmente chegou à página, em qualquer um dos renderizadores.
 FUNDOS_MEDIR = """
   const pausa = ms => new Promise(resolve => setTimeout(resolve, ms));
-  const medir = (c) => {
-    const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
-    let soma = 0, assinatura = 0;
-    for (let i = 3; i < d.length; i += 28) {
-      soma += d[i];
-      assinatura = (Math.imul(assinatura, 31) + d[i]) >>> 0;
+  const dados = c => c.getContext('2d').getImageData(0, 0, c.width, c.height);
+  function assinatura(im, topo = 0, base = 1) {
+    let hash = 0;
+    for (let y = Math.floor(im.height * topo); y < im.height * base; y += 3) {
+      for (let x = 0; x < im.width; x += 5) {
+        const i = (y * im.width + x) * 4;
+        hash = (Math.imul(31, hash) + im.data[i] + 3 * im.data[i+1] + im.data[i+2]) >>> 0;
+      }
     }
-    return { soma, assinatura };
-  };
+    return hash;
+  }
+  async function posicionar(c, y) {
+    window.scrollBy({ top: c.getBoundingClientRect().top - y, behavior: 'instant' });
+    await pausa(150);
+  }
+  async function pintar(c, t) {
+    window.HAGIL_FUNDOS.congela(t);
+    await new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok)));
+    return dados(c);
+  }
 """
 
 
@@ -554,47 +565,54 @@ async def ceu_em_tinta(cdp, largura):
     r = await cdp.js("""
       (async () => {
         %s
-        const f = window.HAGIL_FUNDOS;
-        const ceu = document.querySelector('#especies > .ceu-campo');
-        if (!ceu || !f) return { ceu: false };
-        const pintar = async t => { f.congela(t); await pausa(80); };
-        const topo = async y => {
-          window.scrollBy({ top: ceu.getBoundingClientRect().top - y, behavior: 'instant' });
-          await pausa(120);
-        };
-        // Cobre do sol e verde das silhuetas. As nuvens têm tinta translúcida.
-        function amostra() {
-          const d = ceu.getContext('2d').getImageData(0, 0, ceu.width, ceu.height).data;
-          let disco = 0, asas = 0, somaX = 0;
-          for (let i = 0; i < d.length; i += 4) {
-            const r = d[i], g = d[i + 1], b = d[i + 2], a = d[i + 3];
-            if (r > g + 17 && g > b + 15 && a > 45) disco++;
-            if (g > r + 18 && g > b + 7 && a > 102) {
-              asas++;
-              somaX += (i / 4) %% ceu.width;
+        const c = document.querySelector('#especies > .fundo-campo');
+        if (!c) return { ceu: false };
+        function disco(im) {
+          let n = 0;
+          for (let i = 0; i < im.data.length; i += 4) {
+            const r = im.data[i], g = im.data[i+1], b = im.data[i+2];
+            if (r > g + 44 && g > b + 9) n++;
+          }
+          return n;
+        }
+        // A diferença entre impressões localiza a tinta das asas em voo.
+        // A janela exclui o disco solar e as encostas mais próximas.
+        function asas(im, vazio) {
+          let total = 0, soma = 0;
+          const faixa = innerWidth < 640 ? [.025, .23] : [.26, .48];
+          for (let y = Math.floor(im.height * faixa[0]); y < im.height * faixa[1]; y++) {
+            for (let x = Math.floor(im.width * .20); x < im.width * .77; x++) {
+              const i = (y * im.width + x) * 4;
+              if (vazio.data[i] - im.data[i] > 44 && vazio.data[i+1] - im.data[i+1] > 30) {
+                total++; soma += x;
+              }
             }
           }
-          return { disco, asas, x: asas ? somaX / asas : 0 };
+          return { total, x: soma / Math.max(1, total) };
         }
-        await topo(115);
-        await pintar(3.4); const primeiro = amostra();
-        await pintar(5.2); const adiante = amostra();
-        await pintar(10.7); const intervalo = amostra(), nuvens = medir(ceu).assinatura;
-        await pintar(12.2); const nuvensMoveram = !amostra().asas && medir(ceu).assinatura !== nuvens;
-        await pintar(18.2); const seguinte = amostra();
-        await pintar(4.2); const cheio = amostra().disco;
-        await topo(innerWidth < 600 ? 27 : 19); const parcial = amostra().disco;
-        await topo(-40); const posto = amostra().disco;
-        await topo(115); const volta = amostra().disco;
+        await posicionar(c, 130);
+        const primeiro = await pintar(c, 7.8), segundo = await pintar(c, 10);
+        const vazio = await pintar(c, 18), depois = await pintar(c, 20);
+        const a = asas(primeiro, vazio), b = asas(segundo, vazio), pausaVoo = asas(depois, vazio);
+        const cheio = disco(await pintar(c, 9));
+        await posicionar(c, innerWidth < 640 ? 29 : 15); const parcial = disco(dados(c));
+        await posicionar(c, -45); const posto = disco(dados(c));
+        await posicionar(c, 130); const volta = disco(dados(c));
+        const noite = document.querySelector('.campanhas > .fundo-campo');
+        await posicionar(noite, 130);
+        const lua = await pintar(noite, 3);
+        const verde = x => lua.data[4 * (Math.floor(.24*lua.height)*lua.width + Math.floor(x)) + 1];
         return {
-          voo: primeiro.asas > 0 && adiante.asas > 0 && primeiro.x > adiante.x,
-          intervalo: !intervalo.asas && seguinte.asas > 0,
-          nuvens: nuvensMoveram,
-          ocaso: cheio > parcial && parcial > 0 && posto === 0 && volta === cheio
+          voo: a.total > 2 && b.total > 2 && a.x - b.x > .14 * c.width,
+          intervalo: pausaVoo.total < Math.min(a.total, b.total),
+          nuvens: assinatura(vazio, .08, .26) !== assinatura(depois, .08, .26),
+          nevoa: assinatura(vazio, .68, .90) !== assinatura(depois, .68, .90),
+          ocaso: cheio > parcial && parcial > 0 && posto === 0 && cheio === volta,
+          lua: verde(.8*lua.width) - verde(.8*lua.width-.13*lua.height) > 25
         };
       })()
     """ % FUNDOS_MEDIR, aguarda=True)
-    checa(f"céu {largura}px: bando em voo, intervalo, nuvens e ocaso reversível", all(r.values()), str(r))
+    checa(f"céu {largura}px: bando entre as serras, nuvens, névoa, ocaso e lua", all(r.values()), str(r))
 
 
 async def fundos(cdp, amb):
@@ -616,35 +634,25 @@ async def fundos(cdp, amb):
                   .filter(el => el.dataset.fundo !== 'nenhum' && el.getClientRects().length);
                 for (const el of alvos) {
                   const c = el.querySelector(':scope > canvas.fundo-campo');
-                  const ceu = el.querySelector(':scope > canvas.ceu-campo');
-                  if (!c || !ceu) { falhas.push(el.className); continue; }
+                  if (!c) { falhas.push(el.className); continue; }
                   c.scrollIntoView({ block: 'center', behavior: 'instant' });
-                  // Aguarda o IntersectionObserver e o primeiro quadro da seção.
                   const prazo = performance.now() + 2000;
-                  let pintou = false;
+                  let pintou;
                   do {
                     await pausa(50);
-                    pintou = [ceu, c].every(tela =>
-                      Math.abs(tela.width - tela.clientWidth * f.escala) <= 1 && medir(tela).soma > 0);
+                    pintou = Math.abs(c.width - c.clientWidth * f.escala) <= 1 && assinatura(dados(c)) !== 0;
                   } while (!pintou && performance.now() < prazo);
-                  const decorativas = [ceu, c].every(tela => {
-                    const css = getComputedStyle(tela);
-                    return css.pointerEvents === 'none' && tela.getAttribute('aria-hidden') === 'true' &&
-                      (css.zIndex === '-1' || (el.matches('.chamada') && css.zIndex === '0'));
-                  });
-                  if (!pintou || !decorativas || ceu.width !== c.width || ceu.height !== c.height) {
-                    falhas.push(el.className);
-                  }
+                  const css = getComputedStyle(c);
+                  if (!pintou || css.pointerEvents !== 'none' || c.getAttribute('aria-hidden') !== 'true' ||
+                      !(css.zIndex === '-1' || (el.matches('.chamada') && css.zIndex === '0'))) falhas.push(el.className);
                 }
-                const recursos = performance.getEntriesByType('resource');
-                return { falhas, total: alvos.length, estilo: f.estilo,
-                         webgl: recursos.some(r => /three[.](core|module)/.test(r.name)) };
+                return { falhas, total: alvos.length, estilo: f.estilo, motor: f.renderizador,
+                  three: performance.getEntriesByType('resource').some(r => /three[.](core|module)/.test(r.name)) };
               })(%s)
             """ % (FUNDOS_MEDIR, json.dumps(FUNDOS_ALVOS)), aguarda=True)
-            rot = f"{pagina} {largura}px"
-            checa(f"{rot}: colinas visíveis e decorativas, sem carregar Three.js",
+            checa(f"{pagina} {largura}px: colinas visíveis e decorativas, sem carregar Three.js",
                   r.get("estilo") == "colinas-em-tinta" and r["total"] > 0
-                  and not r["webgl"] and not r["falhas"], str(r))
+                  and not r["three"] and not r["falhas"], str(r))
             if pagina == "index.html":
                 await ceu_em_tinta(cdp, largura)
 
@@ -653,46 +661,38 @@ async def fundos(cdp, amb):
     r = await cdp.js("""
       (async () => {
         %s
-        const f = window.HAGIL_FUNDOS;
-        const c = document.querySelector('.prova > .fundo-campo');
-        const ceu = document.querySelector('.prova > .ceu-campo');
-        c.scrollIntoView({ block: 'center', behavior: 'instant' });
-        await pausa(500);
-        const inicio = medir(c).soma;
-        await pausa(3000);
-        const fim = medir(c), ceuAntes = medir(ceu).assinatura;
-        await pausa(350);
-        const terrenoParado = medir(c).assinatura === fim.assinatura;
-        const ceuEmMovimento = medir(ceu).assinatura !== ceuAntes;
-        window.scrollBy({ top: 100, behavior: 'instant' });
-        await pausa(150);
-        const parallax = medir(c).assinatura !== fim.assinatura;
-        window.scrollTo({ top: 0, behavior: 'instant' });
-        await pausa(200);
+        const f = window.HAGIL_FUNDOS, c = document.querySelector('.prova > .fundo-campo');
+        await posicionar(c, 130);
+        const papel = assinatura(await pintar(c, 0));
+        const pincel = assinatura(await pintar(c, 1.3)), fim = assinatura(await pintar(c, 3));
+        await posicionar(c, -45);
+        const profundidade = assinatura(dados(c)) !== fim;
+        f.solta();
         const q = f.quadros;
+        await pausa(350);
+        const animado = f.quadros > q;
+        window.scrollTo({ top: 0, behavior: 'instant' });
+        await pausa(220);
+        const fora = f.quadros;
         await pausa(250);
-        return { entrada: inicio > 0 && inicio < fim.soma, terrenoParado, ceuEmMovimento,
-                 parallax, pausadoForaDaTela: f.quadros === q };
+        return { entrada: papel !== pincel && pincel !== fim, profundidade, animado, foraDaTela: f.quadros === fora };
       })()
     """ % FUNDOS_MEDIR, aguarda=True)
-    checa("pintura progressiva, céu em movimento, parallax e pausa fora da tela", all(r.values()), str(r))
+    checa("pincelada progressiva, profundidade, animação e pausa fora da tela", all(r.values()), str(r))
+
     await cdp.movimento_reduzido(True)
     r = await cdp.js("""
       (async () => {
         %s
-        const c = document.querySelector('.prova > .fundo-campo');
-        const ceu = document.querySelector('.prova > .ceu-campo');
-        c.scrollIntoView({ block: 'center', behavior: 'instant' });
-        await pausa(150);
-        const a = medir(c), b = medir(ceu);
-        window.scrollBy({ top: -80, behavior: 'instant' });
-        await pausa(250);
-        return a.soma > 0 && a.assinatura === medir(c).assinatura &&
-               b.soma > 0 && b.assinatura === medir(ceu).assinatura &&
-               window.HAGIL_FUNDOS.modo === 'estatico';
+        const c = document.querySelector('.especies > .fundo-campo');
+        await posicionar(c, 130);
+        const a = assinatura(await pintar(c, 8));
+        await posicionar(c, -45);
+        const b = assinatura(await pintar(c, 12));
+        return a !== 0 && a === b && window.HAGIL_FUNDOS.modo === 'estatico';
       })()
     """ % FUNDOS_MEDIR, aguarda=True)
-    checa("movimento reduzido: pintura pronta e parada durante a rolagem", r)
+    checa("movimento reduzido: pintura estável durante o voo e a rolagem", r)
     await cdp.movimento_reduzido(False)
 
 
