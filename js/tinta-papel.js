@@ -191,8 +191,14 @@ export function pintarEmPapel(ctx, f, cena) {
     }
     if (i === f.birdLayer) pintarAves(ctx, f, w, h, tinta);
   }
-  ctx.globalAlpha = f.grain;
+  granularPapel(ctx, f.grain);
+}
+
+// O grão fica na resolução do papel, inclusive se a paisagem for ampliada
+// para manter o movimento fluido em uma GPU mais lenta.
+export function granularPapel(ctx, intensidade) {
+  ctx.globalAlpha = intensidade;
   ctx.fillStyle = amostraPapel().grao;
-  ctx.fillRect(0, 0, w, h);
+  ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
   ctx.globalAlpha = 1;
 }
