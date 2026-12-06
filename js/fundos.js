@@ -4,7 +4,7 @@ import {
   birdsAt, criarPintorGL, damp, hash2, ink, inkScaleFor, layerAt, moonFor,
   paintAt, scrollDrop, sunBloom
 } from "./ink-ridges.js";
-import { pintarEmPapel } from "./tinta-papel.js";
+import { granularPapel, pintarEmPapel } from "./tinta-papel.js";
 
 const ALVOS = [
   ".especies", ".campanhas", ".destaques", ".prova", ".conteudo", ".rede",
@@ -148,7 +148,9 @@ function quadro(agora) {
     }
     if (!c.tema) c.tema = temaDaSecao(c.el);
     const f = prepararQuadro(c, r, t, estatico);
-    if (!pintor?.pintar(c.ctx, f)) pintarEmPapel(c.ctx, f, c);
+    const escala = pintor?.pintar(c.ctx, f, animar && dt > 0 ? agora : null);
+    if (!escala) pintarEmPapel(c.ctx, f, c);
+    else if (escala < 1) granularPapel(c.ctx, f.grain);
     c.suja = false;
     c.passo = passo;
     api.quadros++;

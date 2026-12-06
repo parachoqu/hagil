@@ -383,6 +383,38 @@ export function criarPintorGL(aoMudar) {
   let u;
   const dadosCamadas = new Float32Array(MAX_LAYERS * 4);
   const dadosAves = new Float32Array(8 * 4);
+  const intervalos = new WeakMap();
+  let limitePixels = Infinity;
+
+  // Mede quadros realmente apresentados. Se a GPU atrasa várias pinturas
+  // seguidas, reduz o custo do shader. Impressões paradas usam a resolução cheia.
+  function escalaDaPintura(tela, agora) {
+    const area = tela.width * tela.height;
+    if (agora === null || area < 75000) {
+      intervalos.delete(tela);
+      return 1;
+    }
+    let m = intervalos.get(tela);
+    if (!m) {
+      m = { ultimo: agora, soma: 0, amostras: 0 };
+      intervalos.set(tela, m);
+    }
+    const atraso = Math.min(350, agora - m.ultimo);
+    m.ultimo = agora;
+    if (atraso > 0) {
+      m.soma += atraso;
+      m.amostras++;
+      if (m.amostras === 6) {
+        const media = m.soma / m.amostras;
+        if (media > 61) {
+          const atual = Math.min(area, limitePixels);
+          limitePixels = Math.min(limitePixels, Math.max(75000, atual * 40 / media));
+        }
+        m.soma = m.amostras = 0;
+      }
+    }
+    return Math.sqrt(Math.min(1, limitePixels / area));
+  }
 
   function preparar() {
     const shaders = [];
@@ -428,9 +460,11 @@ export function criarPintorGL(aoMudar) {
 
   return {
     get disponivel() { return Boolean(programa) && !gl.isContextLost(); },
-    pintar(ctx, f) {
+    pintar(ctx, f, agora) {
       if (!this.disponivel) return false;
-      const { width, height } = ctx.canvas;
+      const escala = escalaDaPintura(ctx.canvas, agora);
+      const width = Math.max(1, Math.round(ctx.canvas.width * escala));
+      const height = Math.max(1, Math.round(ctx.canvas.height * escala));
       if (canvas.width !== width || canvas.height !== height) {
         canvas.width = width;
         canvas.height = height;
@@ -441,7 +475,7 @@ export function criarPintorGL(aoMudar) {
       gl.uniform1f(u.uSeed, f.seed);
       gl.uniform1f(u.uMist, f.mist);
       gl.uniform1f(u.uDrift, f.drift);
-      gl.uniform1f(u.uGrain, f.grain);
+      gl.uniform1f(u.uGrain, escala === 1 ? f.grain : 0);
       f.layers.forEach((l, i) => dadosCamadas.set([l.base, l.amp, l.freq, l.ink], i * 4));
       gl.uniform1i(u.uLayers, f.layers.length);
       gl.uniform4fv(u.uLayer, dadosCamadas);
@@ -466,8 +500,8 @@ export function criarPintorGL(aoMudar) {
       gl.uniform1f(u.uSunGrow, f.sunGrow);
       gl.uniform1f(u.uDrop, f.drop);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-      ctx.drawImage(canvas, 0, 0);
-      return true;
+      ctx.drawImage(canvas, 0, 0, ctx.canvas.width, ctx.canvas.height);
+      return escala;
     }
   };
 }
