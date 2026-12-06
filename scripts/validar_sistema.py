@@ -571,7 +571,8 @@ async def ceu_em_tinta(cdp, largura):
           let n = 0;
           for (let i = 0; i < im.data.length; i += 4) {
             const r = im.data[i], g = im.data[i+1], b = im.data[i+2];
-            if (r > g + 44 && g > b + 9) n++;
+            // No pigmento amarelo, vermelho e verde ficam próximos e acima do azul.
+            if (r >= g && r - g < 55 && g - b > 55) n++;
           }
           return n;
         }
